@@ -2,6 +2,7 @@
  * @see https://nextjs.org/docs/app/api-reference/functions/redirect
  */
 import { redirect } from "next/navigation";
+import { Footer } from "@/components/Footer";
 import { Landing } from "@/components/Landing";
 import { Workspace } from "@/components/Workspace";
 import { accountUrl, authPageUrl } from "@/lib/env";
@@ -32,18 +33,20 @@ export async function HomePage({ locale, searchParams }: HomePageProps) {
     }
     redirect(authPageUrl("/sign-in", `${LOCALES[locale]}?${query}`));
   }
+  if (!session) {
+    return <Landing locale={locale} />;
+  }
   return (
-    <div lang={locale}>
-      {session ? (
-        <Workspace
-          locale={locale}
-          account={session.account}
-          initialTeams={session.teams}
-          accountUrl={accountUrl()}
-        />
-      ) : (
-        <Landing locale={locale} />
-      )}
+    <div className="flex min-h-svh flex-col">
+      <Workspace
+        locale={locale}
+        account={session.account}
+        initialTeams={session.teams}
+        accountUrl={accountUrl()}
+      />
+      <div className="mx-auto mt-auto w-full max-w-6xl px-6 pt-10 pb-6">
+        <Footer locale={locale} />
+      </div>
     </div>
   );
 }

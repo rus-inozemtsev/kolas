@@ -1,0 +1,58 @@
+Effective from 24 December 2026.
+
+Kolas keeps the tasks and files of your teams on our server, so that every member of a team can see them. There are no ads and no analytics.
+
+## Your account
+
+You sign in with a plotno account. It works on all plotno.by sites, and [auth.plotno.by](https://auth.plotno.by) stores its data:
+
+- your name and email address
+- a hash of your password, not the password itself
+- your sign-ins with their time, IP address and browser details
+
+Emails that confirm the address or reset the password are sent through Resend. It receives your address and the text of the email and handles them under its [privacy policy](https://resend.com/legal/privacy-policy).
+
+## Teams, tasks and files
+
+Kolas stores:
+
+- the names of your teams, their members and the date when each of them joined
+- the name and email address of each member. The other members of the team see them
+- tasks with their title, description, status, assignee, author and creation time
+- the files that you add to tasks: their contents, name, type, size, upload time and the account that uploaded them
+- a hash of the current invitation link and its expiry time
+
+Only the members of a team can open its tasks and files. Files have no public links. **Anyone who has an invitation link can join the team until the link expires or the owner revokes it.**
+
+Tasks and files are not encrypted on the server, and the people who maintain it are technically able to read them. Do not keep passwords in tasks.
+
+If a request fails, the server writes the error to its log. The log entry may contain part of the data from that request.
+
+## Deleting data
+
+- When you delete a task, its files are deleted too. When the owner deletes a team, all its tasks and files are deleted. We cannot bring them back.
+- When you leave a team, your name and email address disappear from its list of members. The tasks and files that you added stay with the team, together with the internal identifier of your account.
+- There is no button that deletes the account yet. You can ask us to delete it: see “Contact” below.
+
+Copies of files may remain with the members who have already downloaded them.
+
+## The Mac app
+
+- The app keeps the key that signs you in in the macOS keychain. It also remembers the last team that you chose.
+- When you add a task, the app sends its title and the chosen team to Kolas. It does not read anything else on your computer.
+- At the start and at regular intervals, the app asks GitHub whether there is a new version and downloads it from there. GitHub receives your IP address and handles it under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+## Cookies
+
+- When you sign in, your browser stores the sign-in cookies. They work on all plotno.by sites and are deleted when you sign out.
+- We do not set cookies for ads or analytics and do not track visitors.
+- The local storage of your browser keeps one record: that you have closed the message about cookies. You can delete it in the browser settings.
+- The site works through Cloudflare. It receives your IP address and browser details to deliver the pages and protect them from attacks, and may set its own technical cookies for that. All data between your browser and Kolas pass through it. See its [privacy policy](https://www.cloudflare.com/privacypolicy/).
+
+## Contact
+
+Write to us through [GitHub issues](https://github.com/rus-inozemtsev/kolas/issues). Issues are public, so do not put your email address, invitation links or the contents of tasks there: say what you need, and we will agree on how to send the details.
+
+## Changes
+
+If the way we handle data changes, we will update this page and the date at the top.

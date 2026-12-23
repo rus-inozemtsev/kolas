@@ -37,6 +37,16 @@ Every main function of the board works without a mouse. The `?` key shows the li
 | `⌘` / `Ctrl` + `Enter` | Save the task                       |
 | `Esc`                  | Close the window or leave the field |
 
+## Pages
+
+| Language   | Home  | Legal documents                        |
+| ---------- | ----- | -------------------------------------- |
+| English    | `/`   | `/legal/privacy`, `/legal/terms`       |
+| Belarusian | `/be` | `/be/legal/privacy`, `/be/legal/terms` |
+| Russian    | `/ru` | `/ru/legal/privacy`, `/ru/legal/terms` |
+
+`/en` redirects to the address without a prefix. The texts of the documents are in `web/content/legal`. Update them and their date when the service starts to handle data in another way.
+
 ## Sign-in
 
 Accounts belong to [plotno-auth](https://github.com/rus-inozemtsev/plotno-auth).

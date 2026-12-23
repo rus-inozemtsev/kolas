@@ -2,10 +2,11 @@
  * @see https://tailwindcss.com/docs/responsive-design
  */
 import { Brand } from "@/components/Brand";
+import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Sheaf } from "@/components/Sheaf";
 import { authPageUrl } from "@/lib/env";
-import { LOCALES, STUDIO_URLS, type Locale } from "@/lib/locales";
+import { LOCALES, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import { PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
 
@@ -55,17 +56,7 @@ export function Landing({ locale }: { locale: Locale }) {
           ))}
         </ul>
       </main>
-      <footer className="flex gap-6 text-base text-muted">
-        <a href={STUDIO_URLS[locale]} className="hover:text-foreground">
-          plotno.by
-        </a>
-        <a
-          href={`${STUDIO_URLS[locale]}/privacy`}
-          className="hover:text-foreground"
-        >
-          {texts.privacy}
-        </a>
-      </footer>
+      <Footer locale={locale} />
     </div>
   );
 }

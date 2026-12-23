@@ -1,7 +1,12 @@
 /**
  * @see https://tailwindcss.com/docs/theme
+ * @see https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants
+ * @see https://github.com/tailwindlabs/tailwindcss-typography
  */
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
 
 @theme inline {
   --color-background: var(--color-orange-50);

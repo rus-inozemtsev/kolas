@@ -71,7 +71,7 @@ export interface Messages {
   start: string;
   signIn: string;
   download: string;
-  privacy: string;
+  cookies: { title: string; text: string; more: string; close: string };
   app: AppMessages;
 }
 
@@ -114,7 +114,12 @@ export const messages: Record<Locale, Messages> = {
     start: "Пачаць",
     signIn: "Увайсці",
     download: "Спампаваць для Mac",
-    privacy: "Прыватнасць",
+    cookies: {
+      title: "Паведамленне пра cookie",
+      text: "Нам патрэбныя толькі cookie для ўваходу. Cookie для рэкламы і аналітыкі мы не ставім. Яшчэ браўзер запомніць, што вы закрылі гэта паведамленне.",
+      more: "Падрабязней",
+      close: "Зразумела",
+    },
     app: {
       account: "Акаўнт",
       add: "Дадаць",
@@ -212,7 +217,12 @@ export const messages: Record<Locale, Messages> = {
     start: "Начать",
     signIn: "Войти",
     download: "Скачать для Mac",
-    privacy: "Конфиденциальность",
+    cookies: {
+      title: "Сообщение о cookie",
+      text: "Нам нужны только cookie для входа. Cookie для рекламы и аналитики мы не ставим. Ещё браузер запомнит, что вы закрыли это сообщение.",
+      more: "Подробнее",
+      close: "Понятно",
+    },
     app: {
       account: "Аккаунт",
       add: "Добавить",
@@ -311,7 +321,12 @@ export const messages: Record<Locale, Messages> = {
     start: "Get started",
     signIn: "Sign in",
     download: "Download for Mac",
-    privacy: "Privacy",
+    cookies: {
+      title: "Cookie notice",
+      text: "We only use the cookies that keep you signed in. We do not set cookies for ads or analytics. Your browser will also remember that you closed this message.",
+      more: "Learn more",
+      close: "Got it",
+    },
     app: {
       account: "Account",
       add: "Add",

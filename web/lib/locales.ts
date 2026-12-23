@@ -1,12 +1,24 @@
-/** Languages of the website with the paths of their pages. */
-export const LOCALES = { be: "/", ru: "/ru", en: "/en" } as const;
+/** Languages of the website with the paths of their home pages. */
+export const LOCALES = { en: "/", be: "/be", ru: "/ru" } as const;
 
 /** Language of the website. */
 export type Locale = keyof typeof LOCALES;
 
+/** Language of the pages without a prefix in the path. */
+export const DEFAULT_LOCALE: Locale = "en";
+
 /** Addresses of the website of the studio in each language. */
 export const STUDIO_URLS: Record<Locale, string> = {
-  be: "https://plotno.by",
+  en: "https://plotno.by",
+  be: "https://plotno.by/be",
   ru: "https://plotno.by/ru",
-  en: "https://plotno.by/en",
 };
+
+/** Returns the addresses of one page in each language. The path starts with a slash. */
+export function pagePaths(path: string): Record<Locale, string> {
+  return {
+    en: path,
+    be: `${LOCALES.be}${path}`,
+    ru: `${LOCALES.ru}${path}`,
+  };
+}
