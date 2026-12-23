@@ -1,6 +1,7 @@
 {
   "name": "kolas",
   "private": true,
+  "license": "Apache-2.0",
   "scripts": {
     "check": "bun run --cwd api check && bun run --cwd web check",
     "prepare": "husky"
