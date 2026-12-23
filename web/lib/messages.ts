@@ -1,14 +1,57 @@
 import type { Locale } from "@/lib/locales";
 
-/** Texts of the waitlist form. */
-export interface WaitlistMessages {
-  title: string;
-  email: string;
-  submit: string;
+/** Texts of the task manager. */
+export interface AppMessages {
+  account: string;
+  add: string;
+  addFile: string;
+  assignee: string;
+  cancel: string;
+  close: string;
+  copied: string;
+  copy: string;
+  createTeam: string;
+  deleteFile: string;
+  deleteTask: string;
+  deleteTeam: string;
+  deleteTeamConfirm: string;
+  description: string;
+  doing: string;
   done: string;
-  invalid: string;
-  tooMany: string;
+  empty: string;
   failed: string;
+  files: string;
+  fileTooLarge: string;
+  firstTeam: string;
+  invite: string;
+  inviteHint: string;
+  inviteInvalid: string;
+  inviteTitle: string;
+  join: string;
+  leave: string;
+  leaveConfirm: string;
+  loading: string;
+  members: string;
+  mine: string;
+  more: string;
+  name: string;
+  newTask: string;
+  newTeam: string;
+  noAssignee: string;
+  owner: string;
+  remove: string;
+  removeMember: string;
+  revoke: string;
+  revoked: string;
+  save: string;
+  search: string;
+  signOut: string;
+  status: string;
+  task: string;
+  taskMissing: string;
+  team: string;
+  todo: string;
+  uploading: string;
 }
 
 /** Texts of the website in one language. */
@@ -20,7 +63,11 @@ export interface Messages {
   languages: string;
   ornament: string;
   features: { title: string; text: string }[];
-  waitlist: WaitlistMessages;
+  start: string;
+  signIn: string;
+  download: string;
+  privacy: string;
+  app: AppMessages;
 }
 
 /** Texts of the website in each language. */
@@ -51,14 +98,63 @@ export const messages: Record<Locale, Messages> = {
         text: "На Mac націсніце ⌃⌥⌘K, запішыце задачу і вярніцеся да справы.",
       },
     ],
-    waitlist: {
-      title: "Kolas хутка адкрыецца. Пакіньце пошту, і мы напішам.",
-      email: "Электронная пошта",
-      submit: "Запісацца",
-      done: "Дзякуй! Напішам, калі Kolas адкрыецца.",
-      invalid: "Праверце адрас пошты.",
-      tooMany: "Занадта шмат спроб. Паспрабуйце пазней.",
+    start: "Пачаць",
+    signIn: "Увайсці",
+    download: "Спампаваць для Mac",
+    privacy: "Прыватнасць",
+    app: {
+      account: "Акаўнт",
+      add: "Дадаць",
+      addFile: "Дадаць файлы",
+      assignee: "Выканаўца",
+      cancel: "Скасаваць",
+      close: "Зачыніць",
+      copied: "Скапіявана",
+      copy: "Скапіяваць",
+      createTeam: "Стварыць каманду",
+      deleteFile: "Выдаліць файл? Вярнуць яго будзе нельга.",
+      deleteTask: "Выдаліць задачу разам з файламі? Вярнуць яе будзе нельга.",
+      deleteTeam: "Выдаліць каманду",
+      deleteTeamConfirm:
+        "Выдаліць каманду з усімі задачамі і файламі? Вярнуць іх будзе нельга.",
+      description: "Апісанне",
+      doing: "У працы",
+      done: "Гатова",
+      empty: "Пуста",
       failed: "Не атрымалася. Паспрабуйце яшчэ раз.",
+      files: "Файлы",
+      fileTooLarge: "Файл занадта вялікі. Найбольшы памер — 50 МБ.",
+      firstTeam: "Стварыце першую каманду. Яна можа быць і з аднаго чалавека.",
+      invite: "Стварыць спасылку-запрашэнне",
+      inviteHint: "Спасылка працуе 7 дзён. Новая адмяняе папярэднюю.",
+      inviteInvalid: "Запрашэнне больш не дзейнічае. Папрасіце новае.",
+      inviteTitle: "Вас запрасілі ў каманду",
+      join: "Далучыцца",
+      leave: "Выйсці з каманды",
+      leaveConfirm:
+        "Выйсці з каманды? Вярнуцца можна будзе толькі па запрашэнні.",
+      loading: "Загрузка…",
+      members: "Удзельнікі",
+      mine: "Толькі мае",
+      more: "Паказаць яшчэ",
+      name: "Назва",
+      newTask: "Новая задача",
+      newTeam: "Новая каманда",
+      noAssignee: "Нікога",
+      owner: "уладальнік",
+      remove: "Выдаліць",
+      removeMember: "Выдаліць удзельніка з каманды?",
+      revoke: "Адмяніць запрашэнне",
+      revoked: "Запрашэнне адменена.",
+      save: "Захаваць",
+      search: "Пошук",
+      signOut: "Выйсці",
+      status: "Статус",
+      task: "Задача",
+      taskMissing: "Задачы больш няма або ў вас няма доступу.",
+      team: "Каманда",
+      todo: "Зрабіць",
+      uploading: "Загружаем файлы…",
     },
   },
   ru: {
@@ -87,14 +183,64 @@ export const messages: Record<Locale, Messages> = {
         text: "На Mac нажмите ⌃⌥⌘K, запишите задачу и вернитесь к делу.",
       },
     ],
-    waitlist: {
-      title: "Kolas скоро откроется. Оставьте почту, и мы напишем.",
-      email: "Электронная почта",
-      submit: "Записаться",
-      done: "Спасибо! Напишем, когда Kolas откроется.",
-      invalid: "Проверьте адрес почты.",
-      tooMany: "Слишком много попыток. Попробуйте позже.",
+    start: "Начать",
+    signIn: "Войти",
+    download: "Скачать для Mac",
+    privacy: "Конфиденциальность",
+    app: {
+      account: "Аккаунт",
+      add: "Добавить",
+      addFile: "Добавить файлы",
+      assignee: "Исполнитель",
+      cancel: "Отмена",
+      close: "Закрыть",
+      copied: "Скопировано",
+      copy: "Скопировать",
+      createTeam: "Создать команду",
+      deleteFile: "Удалить файл? Вернуть его будет нельзя.",
+      deleteTask: "Удалить задачу вместе с файлами? Вернуть её будет нельзя.",
+      deleteTeam: "Удалить команду",
+      deleteTeamConfirm:
+        "Удалить команду со всеми задачами и файлами? Вернуть их будет нельзя.",
+      description: "Описание",
+      doing: "В работе",
+      done: "Готово",
+      empty: "Пусто",
       failed: "Не получилось. Попробуйте ещё раз.",
+      files: "Файлы",
+      fileTooLarge: "Файл слишком большой. Предел — 50 МБ.",
+      firstTeam:
+        "Создайте первую команду. Она может быть и из одного человека.",
+      invite: "Создать ссылку-приглашение",
+      inviteHint: "Ссылка работает 7 дней. Новая отменяет предыдущую.",
+      inviteInvalid: "Приглашение больше не действует. Попросите новое.",
+      inviteTitle: "Вас пригласили в команду",
+      join: "Вступить",
+      leave: "Выйти из команды",
+      leaveConfirm:
+        "Выйти из команды? Вернуться можно будет только по приглашению.",
+      loading: "Загрузка…",
+      members: "Участники",
+      mine: "Только мои",
+      more: "Показать ещё",
+      name: "Название",
+      newTask: "Новая задача",
+      newTeam: "Новая команда",
+      noAssignee: "Никого",
+      owner: "владелец",
+      remove: "Удалить",
+      removeMember: "Удалить участника из команды?",
+      revoke: "Отменить приглашение",
+      revoked: "Приглашение отменено.",
+      save: "Сохранить",
+      search: "Поиск",
+      signOut: "Выйти",
+      status: "Статус",
+      task: "Задача",
+      taskMissing: "Задачи больше нет или у вас нет доступа.",
+      team: "Команда",
+      todo: "Сделать",
+      uploading: "Загружаем файлы…",
     },
   },
   en: {
@@ -123,14 +269,77 @@ export const messages: Record<Locale, Messages> = {
         text: "On a Mac, press ⌃⌥⌘K, write the task down and get back to what you were doing.",
       },
     ],
-    waitlist: {
-      title: "Kolas opens soon. Leave your email and we will write to you.",
-      email: "Email",
-      submit: "Join the waitlist",
-      done: "Thank you! We will write to you when Kolas opens.",
-      invalid: "Check the email address.",
-      tooMany: "Too many attempts. Please try again later.",
+    start: "Get started",
+    signIn: "Sign in",
+    download: "Download for Mac",
+    privacy: "Privacy",
+    app: {
+      account: "Account",
+      add: "Add",
+      addFile: "Add files",
+      assignee: "Assignee",
+      cancel: "Cancel",
+      close: "Close",
+      copied: "Copied",
+      copy: "Copy",
+      createTeam: "Create a team",
+      deleteFile: "Delete this file? You cannot undo this.",
+      deleteTask: "Delete this task with its files? You cannot undo this.",
+      deleteTeam: "Delete the team",
+      deleteTeamConfirm:
+        "Delete the team with all its tasks and files? You cannot undo this.",
+      description: "Description",
+      doing: "In progress",
+      done: "Done",
+      empty: "Nothing here",
       failed: "Something went wrong. Please try again.",
+      files: "Files",
+      fileTooLarge: "The file is too large. The limit is 50 MB.",
+      firstTeam: "Create your first team. A team of one is fine too.",
+      invite: "Create an invitation link",
+      inviteHint:
+        "The link works for 7 days. A new one replaces the previous one.",
+      inviteInvalid: "This invitation no longer works. Ask for a new one.",
+      inviteTitle: "You are invited to a team",
+      join: "Join",
+      leave: "Leave the team",
+      leaveConfirm: "Leave the team? You will need an invitation to come back.",
+      loading: "Loading…",
+      members: "Members",
+      mine: "Only mine",
+      more: "Show more",
+      name: "Name",
+      newTask: "New task",
+      newTeam: "New team",
+      noAssignee: "Nobody",
+      owner: "owner",
+      remove: "Delete",
+      removeMember: "Remove this member from the team?",
+      revoke: "Revoke the invitation",
+      revoked: "The invitation is revoked.",
+      save: "Save",
+      search: "Search",
+      signOut: "Sign out",
+      status: "Status",
+      task: "Task",
+      taskMissing: "The task is gone or you have no access to it.",
+      team: "Team",
+      todo: "To do",
+      uploading: "Uploading…",
     },
   },
 };
+
+/** Returns the text of an API error for the user. */
+export function errorText(texts: AppMessages, code: string): string {
+  switch (code) {
+    case "file_too_large":
+      return texts.fileTooLarge;
+    case "invite_not_found":
+      return texts.inviteInvalid;
+    case "task_not_found":
+      return texts.taskMissing;
+    default:
+      return texts.failed;
+  }
+}
