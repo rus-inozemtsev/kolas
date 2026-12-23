@@ -1,5 +1,6 @@
 /**
  * @see https://tailwindcss.com/docs/responsive-design
+ * @see https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases
  */
 import { Brand } from "@/components/Brand";
 import { Footer } from "@/components/Footer";
@@ -9,6 +10,10 @@ import { authPageUrl } from "@/lib/env";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import { PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
+
+/** Address of the disk image with the latest version of the Mac app. */
+const DOWNLOAD_URL =
+  "https://github.com/rus-inozemtsev/kolas-desktop/releases/latest/download/kolas_aarch64.dmg";
 
 /** Page for visitors who are not signed in. */
 export function Landing({ locale }: { locale: Locale }) {
@@ -38,6 +43,12 @@ export function Landing({ locale }: { locale: Locale }) {
                 className={PRIMARY_BUTTON}
               >
                 {texts.start}
+              </a>
+              <a
+                href={DOWNLOAD_URL}
+                className={`hidden sm:inline ${TEXT_BUTTON}`}
+              >
+                {texts.download}
               </a>
             </div>
           </div>
