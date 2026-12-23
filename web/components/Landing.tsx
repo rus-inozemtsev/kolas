@@ -21,7 +21,7 @@ export function Landing({ locale }: { locale: Locale }) {
           <Brand locale={locale} />
         </span>
         <LanguageSwitcher current={locale} label={texts.languages} />
-        <a href={authPageUrl("/sign-in", path)} className={TEXT_BUTTON}>
+        <a href={authPageUrl(locale, "/sign-in", path)} className={TEXT_BUTTON}>
           {texts.signIn}
         </a>
       </header>
@@ -34,7 +34,7 @@ export function Landing({ locale }: { locale: Locale }) {
             <p className="max-w-xl text-xl">{texts.lead}</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
-                href={authPageUrl("/sign-up", path)}
+                href={authPageUrl(locale, "/sign-up", path)}
                 className={PRIMARY_BUTTON}
               >
                 {texts.start}

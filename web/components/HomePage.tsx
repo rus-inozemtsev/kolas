@@ -31,7 +31,7 @@ export async function HomePage({ locale, searchParams }: HomePageProps) {
         query.set(name, value);
       }
     }
-    redirect(authPageUrl("/sign-in", `${LOCALES[locale]}?${query}`));
+    redirect(authPageUrl(locale, "/sign-in", `${LOCALES[locale]}?${query}`));
   }
   if (!session) {
     return <Landing locale={locale} />;
@@ -42,7 +42,7 @@ export async function HomePage({ locale, searchParams }: HomePageProps) {
         locale={locale}
         account={session.account}
         initialTeams={session.teams}
-        accountUrl={accountUrl()}
+        accountUrl={accountUrl(locale)}
       />
       <div className="mx-auto mt-auto w-full max-w-6xl px-6 pt-10 pb-6">
         <Footer locale={locale} />
