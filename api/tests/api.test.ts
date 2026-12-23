@@ -1,0 +1,329 @@
+/**
+ * @see https://bun.sh/docs/test
+ * @see https://elysiajs.com/patterns/unit-test.html
+ * @see https://github.com/panva/jose/blob/main/docs/jwt/sign/classes/SignJWT.md
+ */
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { migrate } from "drizzle-orm/bun-sql/migrator";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
+
+const ORIGIN = "https://kolas.test";
+const ISSUER = "https://auth.test/api/auth";
+
+const { publicKey, privateKey } = await generateKeyPair("EdDSA");
+
+/** Auth API that accepts any user name as a session and knows one public key. */
+const authServer = Bun.serve({
+  port: 0,
+  routes: {
+    "/api/auth/jwks": async () =>
+      Response.json({
+        keys: [{ ...(await exportJWK(publicKey)), kid: "k", alg: "EdDSA" }],
+      }),
+    "/api/auth/get-session": (request) => {
+      const user = request.headers.get("cookie")?.match(/session=(\w+)/)?.[1];
+      return Response.json(
+        user
+          ? { user: { id: user, name: user, email: `${user}@a.test` } }
+          : null,
+      );
+    },
+  },
+});
+
+process.env.AUTH_API_URL = authServer.url.href;
+process.env.AUTH_ISSUER = ISSUER;
+process.env.PUBLIC_URL = ORIGIN;
+
+const { app } = await import("../src/app");
+const { db } = await import("../src/db/client");
+const { createBucket, getObject } = await import("../src/storage");
+
+/** Sends a request to the application on behalf of a user of the website. */
+function request(
+  user: string,
+  method: string,
+  path: string,
+  body?: BodyInit,
+  headers: Record<string, string> = {
+    cookie: `session=${user}`,
+    origin: ORIGIN,
+  },
+) {
+  return app.handle(
+    new Request(`${ORIGIN}/api${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...headers },
+      body,
+    }),
+  );
+}
+
+/** Sends JSON and decodes the answer. */
+async function call(
+  user: string,
+  method: string,
+  path: string,
+  body?: unknown,
+  headers?: Record<string, string>,
+) {
+  const response = await request(
+    user,
+    method,
+    path,
+    body === undefined ? undefined : JSON.stringify(body),
+    headers,
+  );
+  const text = await response.text();
+  return { status: response.status, body: text ? JSON.parse(text) : null };
+}
+
+/** Creates a team and returns its identifier. */
+async function createTeam(owner: string): Promise<string> {
+  return (await call(owner, "POST", "/teams", { name: "Team" })).body.id;
+}
+
+/** Adds a user to a team with an invitation. */
+async function join(owner: string, user: string, teamId: string) {
+  const { body } = await call(owner, "POST", `/teams/${teamId}/invite`);
+  return call(user, "POST", `/invites/${body.token}`);
+}
+
+/** Creates a task and returns it. */
+async function createTask(user: string, teamId: string, title = "Task") {
+  return (await call(user, "POST", `/teams/${teamId}/tasks`, { title })).body;
+}
+
+/** Uploads a file to a task. */
+function upload(user: string, teamId: string, taskId: string, name: string) {
+  return request(
+    user,
+    "POST",
+    `/teams/${teamId}/tasks/${taskId}/files?name=${encodeURIComponent(name)}`,
+    "contents",
+    {
+      cookie: `session=${user}`,
+      origin: ORIGIN,
+      "content-type": "text/html",
+    },
+  );
+}
+
+/** Returns a name that no other test uses. */
+const unique = (name: string) => `${name}${crypto.randomUUID().slice(0, 8)}`;
+
+beforeAll(async () => {
+  await migrate(db, { migrationsFolder: "drizzle" });
+  await createBucket();
+  await createBucket();
+});
+afterAll(() => authServer.stop(true));
+
+test("rejects requests without a user and changes from another origin", async () => {
+  expect((await call("", "GET", "/teams", undefined, {})).status).toBe(401);
+  const headers = { cookie: "session=a", origin: "https://other.test" };
+  const { status } = await call("a", "POST", "/teams", { name: "T" }, headers);
+  expect(status).toBe(401);
+});
+
+test("accepts only access tokens issued for this service", async () => {
+  const sign = (audience: string) =>
+    new SignJWT({ azp: "kolas-desktop" })
+      .setProtectedHeader({ alg: "EdDSA", kid: "k", typ: "at+jwt" })
+      .setSubject("tokenuser")
+      .setIssuer(ISSUER)
+      .setAudience(audience)
+      .setExpirationTime("5m")
+      .sign(privateKey);
+  const send = async (audience: string) =>
+    (
+      await call("", "GET", "/teams", undefined, {
+        authorization: `Bearer ${await sign(audience)}`,
+      })
+    ).status;
+  expect(await send(ORIGIN)).toBe(200);
+  expect(await send("https://other.test")).toBe(401);
+});
+
+test("hides everything in a team from other users", async () => {
+  const owner = unique("o");
+  const stranger = unique("s");
+  const teamId = await createTeam(owner);
+  const ownTeamId = await createTeam(stranger);
+  const task = await createTask(owner, teamId);
+  const file = await (await upload(owner, teamId, task.id, "a.txt")).json();
+
+  const paths = [
+    ["PATCH", "", { name: "X" }],
+    ["DELETE", ""],
+    ["GET", "/members"],
+    ["DELETE", `/members/${owner}`],
+    ["POST", "/invite"],
+    ["DELETE", "/invite"],
+    ["GET", "/tasks"],
+    ["POST", "/tasks", { title: "X" }],
+    ["GET", `/tasks/${task.id}`],
+    ["PATCH", `/tasks/${task.id}`, { title: "X" }],
+    ["DELETE", `/tasks/${task.id}`],
+    ["GET", `/tasks/${task.id}/files`],
+    ["GET", `/files/${file.id}`],
+    ["DELETE", `/files/${file.id}`],
+  ] as const;
+  for (const [method, path, body] of paths) {
+    const { status } = await call(
+      stranger,
+      method,
+      `/teams/${teamId}${path}`,
+      body,
+    );
+    expect([method, path, status]).toEqual([method, path, 404]);
+  }
+  expect((await upload(stranger, teamId, task.id, "b")).status).toBe(404);
+
+  const own = `/teams/${ownTeamId}`;
+  const viaOwnTeam = [
+    ["GET", `/tasks/${task.id}`],
+    ["PATCH", `/tasks/${task.id}`, { title: "X" }],
+    ["DELETE", `/tasks/${task.id}`],
+    ["GET", `/files/${file.id}`],
+    ["DELETE", `/files/${file.id}`],
+  ] as const;
+  for (const [method, path, body] of viaOwnTeam) {
+    const { status } = await call(stranger, method, `${own}${path}`, body);
+    expect([method, path, status]).toEqual([method, path, 404]);
+  }
+  expect((await upload(stranger, ownTeamId, task.id, "b")).status).toBe(404);
+  expect(
+    (await call(stranger, "GET", `${own}/tasks/${task.id}/files`)).body,
+  ).toEqual([]);
+
+  const teams = await call(stranger, "GET", "/teams");
+  expect(teams.body.map(({ id }: { id: string }) => id)).toEqual([ownTeamId]);
+  expect(
+    (await call(owner, "GET", `/teams/${teamId}/tasks/${task.id}`)).body.title,
+  ).toBe("Task");
+});
+
+test("lets a user be in several teams and limits members", async () => {
+  const owner = unique("o");
+  const user = unique("m");
+  const teamId = await createTeam(owner);
+  await createTeam(user);
+  expect((await join(owner, user, teamId)).status).toBe(200);
+  expect((await join(owner, user, teamId)).status).toBe(200);
+  expect((await call(user, "GET", "/teams")).body).toHaveLength(2);
+
+  const path = `/teams/${teamId}`;
+  expect((await call(user, "PATCH", path, { name: "X" })).status).toBe(403);
+  expect((await call(user, "DELETE", path)).status).toBe(403);
+  expect((await call(user, "POST", `${path}/invite`)).status).toBe(403);
+  const removeOwner = await call(user, "DELETE", `${path}/members/${owner}`);
+  expect(removeOwner.status).toBe(403);
+  const leave = await call(owner, "DELETE", `${path}/members/${owner}`);
+  expect(leave.status).toBe(409);
+});
+
+test("replaces and revokes invitations", async () => {
+  const owner = unique("o");
+  const teamId = await createTeam(owner);
+  const invite = async () =>
+    (await call(owner, "POST", `/teams/${teamId}/invite`)).body.token;
+  const first = await invite();
+  const second = await invite();
+  expect((await call("b", "GET", `/invites/${first}`)).status).toBe(404);
+  expect((await call("b", "GET", `/invites/${second}`)).body).toEqual({
+    name: "Team",
+  });
+  await call(owner, "DELETE", `/teams/${teamId}/invite`);
+  expect((await call("b", "POST", `/invites/${second}`)).status).toBe(404);
+});
+
+test("numbers tasks inside a team, also when they are created together", async () => {
+  const owner = unique("o");
+  const teamId = await createTeam(owner);
+  const tasks = await Promise.all(
+    Array.from({ length: 8 }, () => createTask(owner, teamId)),
+  );
+  expect(tasks.map(({ number }) => number).sort()).toEqual([
+    1, 2, 3, 4, 5, 6, 7, 8,
+  ]);
+});
+
+test("assigns tasks only to members and frees them when a member leaves", async () => {
+  const owner = unique("o");
+  const user = unique("m");
+  const teamId = await createTeam(owner);
+  const task = await createTask(owner, teamId);
+  const path = `/teams/${teamId}/tasks/${task.id}`;
+  const assign = () => call(owner, "PATCH", path, { assigneeId: user });
+  expect((await assign()).status).toBe(422);
+  await join(owner, user, teamId);
+  expect((await assign()).body.assigneeId).toBe(user);
+  const list = `/teams/${teamId}/tasks?assignee=${user}`;
+  expect((await call(owner, "GET", list)).body.items).toHaveLength(1);
+
+  const leave = await call(user, "DELETE", `/teams/${teamId}/members/${user}`);
+  expect(leave.status).toBe(204);
+  expect((await call(owner, "GET", path)).body.assigneeId).toBeNull();
+  expect((await call(user, "GET", path)).status).toBe(404);
+});
+
+test("filters by status and searches by all words", async () => {
+  const owner = unique("o");
+  const teamId = await createTeam(owner);
+  const path = `/teams/${teamId}/tasks`;
+  await call(owner, "POST", path, { title: "Купіць Лён", description: "100%" });
+  await call(owner, "POST", path, { title: "Лён", status: "done" });
+  const count = async (query: string) =>
+    (await call(owner, "GET", `${path}?${query}`)).body.items.length;
+  expect(await count("status=todo")).toBe(1);
+  expect(await count(`q=${encodeURIComponent("лён 100%")}`)).toBe(1);
+  expect(await count(`q=${encodeURIComponent("лён")}`)).toBe(2);
+  expect((await call(owner, "GET", `${path}?status=x`)).status).toBe(422);
+});
+
+test("stores files, counts them and deletes them with the task", async () => {
+  const owner = unique("o");
+  const teamId = await createTeam(owner);
+  const task = await createTask(owner, teamId);
+  await createTask(owner, teamId, "Without files");
+  const name = "Справаздача (1).html";
+  const file = await (await upload(owner, teamId, task.id, name)).json();
+  await upload(owner, teamId, task.id, "second");
+  expect(file).toMatchObject({ name, size: 8 });
+
+  const response = await request(
+    owner,
+    "GET",
+    `/teams/${teamId}/files/${file.id}`,
+  );
+  expect(await response.text()).toBe("contents");
+  expect(response.headers.get("content-type")).toBe("application/octet-stream");
+  const disposition = response.headers.get("content-disposition") ?? "";
+  expect(disposition).toStartWith("attachment");
+  expect(decodeURIComponent(disposition)).toEndWith(name);
+
+  const list = await call(owner, "GET", `/teams/${teamId}/tasks`);
+  expect(
+    list.body.items.map(({ fileCount }: { fileCount: number }) => fileCount),
+  ).toEqual([0, 2]);
+
+  const path = `/teams/${teamId}/tasks/${task.id}`;
+  expect((await call(owner, "DELETE", path)).status).toBe(204);
+  await expect(getObject(`${teamId}/${file.id}`)).rejects.toThrow("404");
+});
+
+test("deletes a team with everything in it", async () => {
+  const owner = unique("o");
+  const user = unique("m");
+  const teamId = await createTeam(owner);
+  await join(owner, user, teamId);
+  const task = await createTask(owner, teamId);
+  await call(owner, "PATCH", `/teams/${teamId}/tasks/${task.id}`, {
+    assigneeId: user,
+  });
+  const file = await (await upload(owner, teamId, task.id, "a")).json();
+  expect((await call(owner, "DELETE", `/teams/${teamId}`)).status).toBe(204);
+  expect((await call(user, "GET", "/teams")).body).toEqual([]);
+  await expect(getObject(`${teamId}/${file.id}`)).rejects.toThrow("404");
+});
