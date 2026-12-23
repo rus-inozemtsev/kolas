@@ -1,0 +1,47 @@
+/**
+ * @see https://tailwindcss.com/docs/theme
+ */
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--color-orange-50);
+  --color-foreground: var(--color-neutral-950);
+  --color-muted: var(--color-neutral-600);
+  --color-line: var(--color-orange-200);
+  --color-hover: var(--color-orange-100);
+  --color-danger: var(--color-red-700);
+  --font-sans: var(--font-kurale), serif;
+  --font-heading: var(--font-manrope), sans-serif;
+}
+
+@theme {
+  --animate-stitch: stitch 350ms ease-out backwards;
+
+  @keyframes stitch {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-lg text-foreground;
+  }
+
+  h1,
+  h2 {
+    @apply font-heading font-semibold tracking-tight;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}

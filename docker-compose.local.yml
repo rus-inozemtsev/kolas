@@ -1,0 +1,10 @@
+# Overrides for running the whole service on a developer's computer.
+# @see https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
+services:
+  kolas-web:
+    ports:
+      - "127.0.0.1:3340:3000"
+
+networks:
+  dokploy-network: !override
+    name: kolas-local
