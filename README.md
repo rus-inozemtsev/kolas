@@ -1,3 +1,83 @@
 # kolas
 
-Task manager for several teams. The landing page is at <https://kolas.plotno.by>.
+Task manager for several teams with files, available at <https://kolas.plotno.by>. The Mac app that writes a task down with a shortcut is in [kolas-desktop](https://github.com/rus-inozemtsev/kolas-desktop).
+
+## Services
+
+| Service     | Folder | Purpose                                                                               | Knows only                                                          |
+| ----------- | ------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `kolas-web` | `web`  | Next.js pages: the landing page and the board. Forwards `/api/*` to the API           | `KOLAS_API_URL`, `AUTH_URL`, `PUBLIC_URL`                           |
+| `kolas-api` | `api`  | Elysia. Checks the access, applies migrations and creates the file storage on startup | `DATABASE_URL`, `S3_*`, `AUTH_API_URL`, `AUTH_ISSUER`, `PUBLIC_URL` |
+| `kolas-pg`  | none   | Postgres. Only the API connects to it                                                 | nothing                                                             |
+| `kolas-s3`  | none   | RustFS with the files of the tasks. Only the API connects to it                       | nothing                                                             |
+
+Only `kolas-web` has a public domain. The services share no files, so each of them can move to another server: run it there and change the address in the variable.
+
+## Access
+
+- A user can be in any number of teams. Tasks, files and members belong to one team.
+- The API checks the membership on every request. For everyone else the team does not exist, and the answer is 404.
+- Files have no public addresses. The API sends them after the same check, always as a download.
+- The owner renames and deletes the team, invites and removes members. Members do everything with tasks and files.
+- An invitation is a link. The database keeps only the hash of its token.
+
+## Sign-in
+
+Accounts belong to [plotno-auth](https://github.com/rus-inozemtsev/plotno-auth).
+
+- The website uses the session cookie of `*.plotno.by`. The API checks it with a request to the auth API.
+- Applications send an access token in the `Authorization: Bearer` header. The API checks its signature with the public keys of the auth API.
+
+## API
+
+All paths start with `/api`.
+
+| Request                                    | Action                                                                                    |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `GET /me`                                  | Identifier, name and email of the user                                                    |
+| `POST /sign-out`                           | Ends the session on all sites of `*.plotno.by`                                            |
+| `GET /teams`, `POST /teams`                | Teams of the user; creates a team: `name`                                                 |
+| `PATCH /teams/:id`, `DELETE /teams/:id`    | Renames or deletes a team. Only for the owner                                             |
+| `GET /teams/:id/members`                   | Members of the team                                                                       |
+| `DELETE /teams/:id/members/:userId`        | Removes a member, or leaves the team                                                      |
+| `POST /teams/:id/invite`, `DELETE …`       | Creates a new invitation instead of the previous one, or revokes it. Only for the owner   |
+| `GET /invites/:token`, `POST …`            | Name of the team of an invitation; joins the team                                         |
+| `GET /teams/:id/tasks`                     | Tasks, newest first. Filters: `status`, `assignee`, `q`, `offset`                         |
+| `POST /teams/:id/tasks`                    | Creates a task: `title`, `description`, `status` (`todo`, `doing`, `done`), `assigneeId`  |
+| `GET`, `PATCH`, `DELETE …/tasks/:taskId`   | Returns, changes or deletes a task with its files                                         |
+| `GET /teams/:id/tasks/:taskId/files`       | Files of a task                                                                           |
+| `POST /teams/:id/tasks/:taskId/files`      | Uploads a file of up to 50 MB: the name in `?name=`, the contents as the body             |
+| `GET`, `DELETE /teams/:id/files/:fileId`   | Downloads or deletes a file                                                               |
+
+## Run locally
+
+1. Copy `.env.example` to `.env`.
+2. Start the services and open <http://localhost:3340>:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+```
+
+## Checks
+
+Install the pre-commit hook once. It runs the linter, the formatter and the type checker of Bun in `api` and in `web`:
+
+```bash
+bun install
+```
+
+Run the same checks by hand:
+
+```bash
+bun run check
+```
+
+The tests of the API need an empty Postgres database and an S3 storage. Set `DATABASE_URL` and the `S3_*` variables and run in `api`:
+
+```bash
+bun test
+```
+
+## Deployment
+
+Compose `kolas` in Dokploy, project plotno.by, branch `main`. A push to `main` starts a deployment through the GitHub webhook. The variables are described in `.env.example`.

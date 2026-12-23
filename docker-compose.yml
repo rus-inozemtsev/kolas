@@ -1,15 +1,97 @@
 # Deployment through Dokploy.
 # @see https://docs.dokploy.com/docs/core/docker-compose
 # @see https://docs.docker.com/reference/compose-file/services/
+# @see https://hub.docker.com/_/postgres
+# @see https://docs.rustfs.com/installation/docker/
 services:
-  # Website. The only service with a public domain.
+  # Website. The only service with a public domain. Forwards /api/* to the API.
   kolas-web:
     build: ./web
     environment:
+      KOLAS_API_URL: ${KOLAS_API_URL:?}
+      AUTH_URL: ${AUTH_URL:?}
       PUBLIC_URL: ${PUBLIC_URL:?}
     restart: unless-stopped
     networks:
       - dokploy-network
+
+  # Tasks API. Reachable only by services in the same Docker network.
+  kolas-api:
+    build: ./api
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?}
+      AUTH_API_URL: ${AUTH_API_URL:?}
+      AUTH_ISSUER: ${AUTH_ISSUER:?}
+      PUBLIC_URL: ${PUBLIC_URL:?}
+      S3_ENDPOINT: ${S3_ENDPOINT:?}
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
+    depends_on:
+      kolas-pg:
+        condition: service_healthy
+      kolas-s3:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - default
+      - dokploy-network
+
+  # Database. Reachable only by the API.
+  kolas-pg:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: kolas
+      POSTGRES_DB: kolas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kolas -d kolas"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - kolas-pg:/var/lib/postgresql
+    restart: unless-stopped
+    networks:
+      - default
+
+  # Storage of the files. Reachable only by the API.
+  kolas-s3:
+    image: ghcr.io/rustfs/rustfs:1.1.0
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:?}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:?}
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-fsS",
+          "--max-time",
+          "5",
+          "http://127.0.0.1:9000/health/ready",
+        ]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+      start_period: 40s
+    volumes:
+      - kolas-s3:/data
+    restart: unless-stopped
+    networks:
+      - default
+
+volumes:
+  kolas-pg:
+    name: kolas-pg
+  kolas-s3:
+    name: kolas-s3
 
 networks:
   dokploy-network:

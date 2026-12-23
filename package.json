@@ -2,7 +2,7 @@
   "name": "kolas",
   "private": true,
   "scripts": {
-    "check": "bun run --cwd web check",
+    "check": "bun run --cwd api check && bun run --cwd web check",
     "prepare": "husky"
   },
   "packageManager": "bun@1.5.0",
