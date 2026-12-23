@@ -70,9 +70,9 @@ export function Workspace({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-6">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6">
         <span className="mr-auto">
-          <Brand />
+          <Brand locale={locale} />
         </span>
         <LanguageSwitcher current={locale} label={messages[locale].languages} />
         <AccountMenu
