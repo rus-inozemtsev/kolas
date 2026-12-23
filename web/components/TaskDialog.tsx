@@ -91,6 +91,7 @@ export function TaskDialog({
                     <span className="block">{texts.name}</span>
                     <input
                       name="title"
+                      autoFocus
                       required
                       maxLength={500}
                       pattern=".*\S.*"

@@ -5,7 +5,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import useSWR from "swr";
 import { AccountMenu } from "@/components/AccountMenu";
 import { Board } from "@/components/Board";
@@ -47,6 +47,7 @@ export function Workspace({
 }: WorkspaceProps) {
   const texts = messages[locale].app;
   const params = useSearchParams();
+  const teamSelect = useRef<HTMLSelectElement>(null);
   const [dialog, setDialog] = useState<"team" | "newTeam" | null>(null);
   const { data: teams = initialTeams, mutate } = useSWR<Team[]>(
     "/api/teams",
@@ -88,6 +89,12 @@ export function Workspace({
           <>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <select
+                ref={teamSelect}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.currentTarget.blur();
+                  }
+                }}
                 aria-label={texts.team}
                 value={team.id}
                 onChange={(event) => {
@@ -121,6 +128,7 @@ export function Workspace({
               accountId={account.id}
               locale={locale}
               texts={texts}
+              onSelectTeam={() => teamSelect.current?.focus()}
               onOpenTask={(task) =>
                 setParams(task ? { team: team.id, task } : { team: team.id })
               }

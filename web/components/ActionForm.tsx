@@ -16,7 +16,7 @@ interface ActionFormProps {
   children: (isPending: boolean) => ReactNode;
 }
 
-/** Form that shows the error of a failed submission. */
+/** Form that shows the error of a failed submission. Enter with Command or Control submits it from any field. */
 export function ActionForm({
   texts,
   className,
@@ -37,6 +37,14 @@ export function ActionForm({
   return (
     <form
       className={className}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+          event.preventDefault();
+          if (!isPending) {
+            event.currentTarget.requestSubmit();
+          }
+        }
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);

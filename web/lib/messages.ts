@@ -28,6 +28,11 @@ export interface AppMessages {
   inviteInvalid: string;
   inviteTitle: string;
   join: string;
+  keyMove: string;
+  keyOpen: string;
+  keys: string;
+  keySave: string;
+  keySelect: string;
   leave: string;
   leaveConfirm: string;
   loading: string;
@@ -77,10 +82,14 @@ export const messages: Record<Locale, Messages> = {
     description:
       "Задачы для адной або некалькіх каманд. З файламі, выканаўцамі і хуткім запісам на Mac.",
     headline: "Задачы ўсіх вашых каманд у\u00a0адным месцы",
-    lead: "Праца, сям’я, свой праект. У кожнай каманды ў Kolas свае задачы і ўдзельнікі, а вы пераключаецеся паміж імі адным націскам.",
+    lead: "Праца, сям’я, свой праект. У кожнай каманды ў Kolas свае задачы і ўдзельнікі, а вы пераключаецеся паміж імі адным націскам. Усё асноўнае даступна з клавіятуры.",
     languages: "Мова",
     ornament: "Арнамент «Колас»: сноп з чырвоных крыжыкаў",
     features: [
+      {
+        title: "Усё з клавіятуры",
+        text: "Стварыць, знайсці, адкрыць і перанесці задачу можна без мышы. Спіс клавіш адкрывае «?».",
+      },
       {
         title: "Некалькі каманд",
         text: "Адзін акаўнт для ўсіх каманд. Чужыя задачы каманда не бачыць.",
@@ -96,6 +105,10 @@ export const messages: Record<Locale, Messages> = {
       {
         title: "Запіс за секунду",
         text: "На Mac націсніце ⌃⌥⌘K, запішыце задачу і вярніцеся да справы.",
+      },
+      {
+        title: "Хутка знайсці",
+        text: "Пошук па назве і апісанні. Адзін націск пакідае толькі вашы задачы.",
       },
     ],
     start: "Пачаць",
@@ -130,6 +143,11 @@ export const messages: Record<Locale, Messages> = {
       inviteInvalid: "Запрашэнне больш не дзейнічае. Папрасіце новае.",
       inviteTitle: "Вас запрасілі ў каманду",
       join: "Далучыцца",
+      keyMove: "Перанесці задачу ў суседнюю калонку",
+      keyOpen: "Адкрыць задачу",
+      keys: "Клавішы",
+      keySave: "Захаваць задачу",
+      keySelect: "Выбраць задачу",
       leave: "Выйсці з каманды",
       leaveConfirm:
         "Выйсці з каманды? Вярнуцца можна будзе толькі па запрашэнні.",
@@ -162,10 +180,14 @@ export const messages: Record<Locale, Messages> = {
     description:
       "Задачи для одной или нескольких команд. С файлами, исполнителями и быстрой записью на Mac.",
     headline: "Задачи всех ваших команд в\u00a0одном месте",
-    lead: "Работа, семья, свой проект. У каждой команды в Kolas свои задачи и участники, а вы переключаетесь между ними одним нажатием.",
+    lead: "Работа, семья, свой проект. У каждой команды в Kolas свои задачи и участники, а вы переключаетесь между ними одним нажатием. Всё основное доступно с клавиатуры.",
     languages: "Язык",
     ornament: "Орнамент «Колас»: сноп из красных крестиков",
     features: [
+      {
+        title: "Всё с клавиатуры",
+        text: "Создать, найти, открыть и перенести задачу можно без мыши. Список клавиш открывает «?».",
+      },
       {
         title: "Несколько команд",
         text: "Один аккаунт для всех команд. Чужие задачи команда не видит.",
@@ -181,6 +203,10 @@ export const messages: Record<Locale, Messages> = {
       {
         title: "Запись за секунду",
         text: "На Mac нажмите ⌃⌥⌘K, запишите задачу и вернитесь к делу.",
+      },
+      {
+        title: "Быстро найти",
+        text: "Поиск по названию и описанию. Одно нажатие оставляет только ваши задачи.",
       },
     ],
     start: "Начать",
@@ -216,6 +242,11 @@ export const messages: Record<Locale, Messages> = {
       inviteInvalid: "Приглашение больше не действует. Попросите новое.",
       inviteTitle: "Вас пригласили в команду",
       join: "Вступить",
+      keyMove: "Перенести задачу в соседнюю колонку",
+      keyOpen: "Открыть задачу",
+      keys: "Клавиши",
+      keySave: "Сохранить задачу",
+      keySelect: "Выбрать задачу",
       leave: "Выйти из команды",
       leaveConfirm:
         "Выйти из команды? Вернуться можно будет только по приглашению.",
@@ -248,10 +279,14 @@ export const messages: Record<Locale, Messages> = {
     description:
       "Tasks for one team or several. With files, assignees and quick capture on a Mac.",
     headline: "The tasks of all your teams in\u00a0one place",
-    lead: "Work, family, a project of your own. Every team in Kolas has its own tasks and members, and you switch between them with one click.",
+    lead: "Work, family, a project of your own. Every team in Kolas has its own tasks and members, and you switch between them in a moment. Everything essential works from the keyboard.",
     languages: "Language",
     ornament: "The “Kolas” ornament: a sheaf of red cross-stitches",
     features: [
+      {
+        title: "Keyboard friendly",
+        text: "Create, find, open and move a task without a mouse. Press “?” for the list of keys.",
+      },
       {
         title: "Several teams",
         text: "One account for all your teams. A team never sees the tasks of another.",
@@ -267,6 +302,10 @@ export const messages: Record<Locale, Messages> = {
       {
         title: "Captured in a second",
         text: "On a Mac, press ⌃⌥⌘K, write the task down and get back to what you were doing.",
+      },
+      {
+        title: "Easy to find",
+        text: "Search by title and description. One key press leaves only your tasks.",
       },
     ],
     start: "Get started",
@@ -302,6 +341,11 @@ export const messages: Record<Locale, Messages> = {
       inviteInvalid: "This invitation no longer works. Ask for a new one.",
       inviteTitle: "You are invited to a team",
       join: "Join",
+      keyMove: "Move the task to the next column",
+      keyOpen: "Open the task",
+      keys: "Keys",
+      keySave: "Save the task",
+      keySelect: "Select a task",
       leave: "Leave the team",
       leaveConfirm: "Leave the team? You will need an invitation to come back.",
       loading: "Loading…",

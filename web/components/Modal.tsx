@@ -12,14 +12,20 @@ interface ModalProps {
   children: ReactNode;
 }
 
-/** Modal window that is open while it is rendered. */
+/** Modal window that is open while it is rendered. After it the focus returns to the previous element. */
 export function Modal({ title, onClose, children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const dialog = ref.current;
+    const opener = document.activeElement;
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      if (opener instanceof HTMLElement) {
+        opener.focus();
+      }
+    };
   }, []);
 
   return (

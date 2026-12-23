@@ -34,6 +34,7 @@ export function TaskColumn({
   const [isTarget, setIsTarget] = useState(false);
   return (
     <section
+      data-column={list.status}
       onDragOver={(event) => {
         if (event.dataTransfer.types.includes(TASK_TYPE)) {
           event.preventDefault();
@@ -69,6 +70,7 @@ export function TaskColumn({
               >
                 <a
                   href={`?${new URLSearchParams({ team: teamId, task: task.id })}`}
+                  data-task={task.id}
                   draggable={false}
                   onClick={(event) => {
                     if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
@@ -76,7 +78,7 @@ export function TaskColumn({
                       onOpen(task.id);
                     }
                   }}
-                  className="block rounded-xl border border-line bg-white px-3 py-2 outline-none hover:border-foreground/40 focus-visible:border-foreground"
+                  className="block rounded-xl border border-line bg-white px-3 py-2 outline-none hover:border-foreground/40 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/20"
                 >
                   <span
                     className={`block break-words ${task.status === "done" ? "text-muted line-through" : ""}`}

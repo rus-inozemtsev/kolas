@@ -21,6 +21,22 @@ Only `kolas-web` has a public domain. The services share no files, so each of th
 - The owner renames and deletes the team, invites and removes members. Members do everything with tasks and files.
 - An invitation is a link. The database keeps only the hash of its token.
 
+## Keyboard
+
+Every main function of the board works without a mouse. The `?` key shows the list on the website.
+
+| Key                    | Action                              |
+| ---------------------- | ----------------------------------- |
+| `N`                    | New task                            |
+| `/`                    | Search                              |
+| `T`                    | Choose the team                     |
+| `M`                    | Show only my tasks                  |
+| Arrows                 | Select a task                       |
+| `Enter`                | Open the task                       |
+| `Shift` + `←` `→`      | Move the task to the next column    |
+| `⌘` / `Ctrl` + `Enter` | Save the task                       |
+| `Esc`                  | Close the window or leave the field |
+
 ## Sign-in
 
 Accounts belong to [plotno-auth](https://github.com/rus-inozemtsev/plotno-auth).
@@ -32,22 +48,22 @@ Accounts belong to [plotno-auth](https://github.com/rus-inozemtsev/plotno-auth).
 
 All paths start with `/api`.
 
-| Request                                    | Action                                                                                    |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `GET /me`                                  | Identifier, name and email of the user                                                    |
-| `POST /sign-out`                           | Ends the session on all sites of `*.plotno.by`                                            |
-| `GET /teams`, `POST /teams`                | Teams of the user; creates a team: `name`                                                 |
-| `PATCH /teams/:id`, `DELETE /teams/:id`    | Renames or deletes a team. Only for the owner                                             |
-| `GET /teams/:id/members`                   | Members of the team                                                                       |
-| `DELETE /teams/:id/members/:userId`        | Removes a member, or leaves the team                                                      |
-| `POST /teams/:id/invite`, `DELETE …`       | Creates a new invitation instead of the previous one, or revokes it. Only for the owner   |
-| `GET /invites/:token`, `POST …`            | Name of the team of an invitation; joins the team                                         |
-| `GET /teams/:id/tasks`                     | Tasks, newest first. Filters: `status`, `assignee`, `q`, `offset`                         |
-| `POST /teams/:id/tasks`                    | Creates a task: `title`, `description`, `status` (`todo`, `doing`, `done`), `assigneeId`  |
-| `GET`, `PATCH`, `DELETE …/tasks/:taskId`   | Returns, changes or deletes a task with its files                                         |
-| `GET /teams/:id/tasks/:taskId/files`       | Files of a task                                                                           |
-| `POST /teams/:id/tasks/:taskId/files`      | Uploads a file of up to 50 MB: the name in `?name=`, the contents as the body             |
-| `GET`, `DELETE /teams/:id/files/:fileId`   | Downloads or deletes a file                                                               |
+| Request                                  | Action                                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `GET /me`                                | Identifier, name and email of the user                                                   |
+| `POST /sign-out`                         | Ends the session on all sites of `*.plotno.by`                                           |
+| `GET /teams`, `POST /teams`              | Teams of the user; creates a team: `name`                                                |
+| `PATCH /teams/:id`, `DELETE /teams/:id`  | Renames or deletes a team. Only for the owner                                            |
+| `GET /teams/:id/members`                 | Members of the team                                                                      |
+| `DELETE /teams/:id/members/:userId`      | Removes a member, or leaves the team                                                     |
+| `POST /teams/:id/invite`, `DELETE …`     | Creates a new invitation instead of the previous one, or revokes it. Only for the owner  |
+| `GET /invites/:token`, `POST …`          | Name of the team of an invitation; joins the team                                        |
+| `GET /teams/:id/tasks`                   | Tasks, newest first. Filters: `status`, `assignee`, `q`, `offset`                        |
+| `POST /teams/:id/tasks`                  | Creates a task: `title`, `description`, `status` (`todo`, `doing`, `done`), `assigneeId` |
+| `GET`, `PATCH`, `DELETE …/tasks/:taskId` | Returns, changes or deletes a task with its files                                        |
+| `GET /teams/:id/tasks/:taskId/files`     | Files of a task                                                                          |
+| `POST /teams/:id/tasks/:taskId/files`    | Uploads a file of up to 50 MB: the name in `?name=`, the contents as the body            |
+| `GET`, `DELETE /teams/:id/files/:fileId` | Downloads or deletes a file                                                              |
 
 ## Run locally
 

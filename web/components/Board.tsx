@@ -3,15 +3,17 @@
  */
 "use client";
 
-import { useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { ActionForm } from "@/components/ActionForm";
+import { KeysDialog } from "@/components/KeysDialog";
 import { TaskColumn } from "@/components/TaskColumn";
 import { TaskDialog } from "@/components/TaskDialog";
 import { ApiError, load, send } from "@/lib/api";
 import { type AppMessages, errorText } from "@/lib/messages";
-import { FIELD, PRIMARY_BUTTON } from "@/lib/styles";
-import type { Member, Status } from "@/lib/types";
+import { FIELD, PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
+import { type Member, type Status, STATUSES } from "@/lib/types";
+import { focusTask, useBoardKeys } from "@/lib/use-board-keys";
 import { useDebounced } from "@/lib/use-debounced";
 import { useTasks } from "@/lib/use-tasks";
 
@@ -27,6 +29,8 @@ interface BoardProps {
   locale: string;
   texts: AppMessages;
   onOpenTask: (taskId: string | null) => void;
+  /** Moves the focus to the list of teams. */
+  onSelectTeam: () => void;
 }
 
 /** Tasks of a team in three columns with the quick entry and the search. */
@@ -37,11 +41,15 @@ export function Board({
   locale,
   texts,
   onOpenTask,
+  onSelectTeam,
 }: BoardProps) {
   const [search, setSearch] = useState("");
   const [isMine, setIsMine] = useState(false);
   const [notice, setNotice] = useState("");
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [moved, setMoved] = useState<{ id: string } | null>(null);
   const entry = useRef<HTMLInputElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
 
   const filter = {
     teamId,
@@ -83,6 +91,40 @@ export function Board({
     await refresh();
   };
 
+  /** Moves a task to an adjacent column and keeps the focus on it. */
+  const step = async (id: string, columns: number) => {
+    const index = lists.findIndex(({ tasks }) =>
+      tasks.some((task) => task.id === id),
+    );
+    const status = STATUSES[index + columns];
+    if (index !== -1 && status) {
+      await move(id, status);
+      setMoved({ id });
+    }
+  };
+
+  useEffect(() => {
+    if (moved) {
+      focusTask(moved.id);
+    }
+  }, [moved]);
+
+  useBoardKeys({
+    onNew: () => entry.current?.focus(),
+    onSearch: () => searchField.current?.focus(),
+    onTeam: onSelectTeam,
+    onToggleMine: () => setIsMine(!isMine),
+    onHelp: () => setIsHelpOpen(true),
+    onMove: step,
+  });
+
+  /** Leaves a field, so that the keys of the board work again. */
+  const leave = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Escape") {
+      event.currentTarget.blur();
+    }
+  };
+
   return (
     <main className="flex flex-col gap-6">
       <ActionForm
@@ -95,6 +137,7 @@ export function Board({
             <input
               ref={entry}
               name="title"
+              onKeyDown={leave}
               required
               maxLength={500}
               pattern=".*\S.*"
@@ -116,7 +159,9 @@ export function Board({
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <input
+          ref={searchField}
           type="search"
+          onKeyDown={leave}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={texts.search}
@@ -133,6 +178,13 @@ export function Board({
           />
           {texts.mine}
         </label>
+        <button
+          type="button"
+          onClick={() => setIsHelpOpen(true)}
+          className={`ml-auto ${TEXT_BUTTON}`}
+        >
+          {texts.keys}
+        </button>
       </div>
 
       {notice && (
@@ -155,6 +207,9 @@ export function Board({
         ))}
       </div>
 
+      {isHelpOpen && (
+        <KeysDialog texts={texts} onClose={() => setIsHelpOpen(false)} />
+      )}
       {taskId && (
         <TaskDialog
           key={taskId}
