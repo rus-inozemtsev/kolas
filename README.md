@@ -1,4 +1,4 @@
-# kolas
+# Kolas
 
 Task manager for several teams with files, available at <https://kolas.plotno.by>. The Mac app that writes a task down with a shortcut is in [kolas-desktop](https://github.com/rus-inozemtsev/kolas-desktop).
 
