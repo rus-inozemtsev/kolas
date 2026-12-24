@@ -113,6 +113,7 @@ async function openPage(request) {
  *
  * - returns the cached copy
  * - otherwise requests the file and stores a successful answer
+ * - returns the answer even if the cache does not store it
  */
 async function openAsset(request) {
   const cache = await caches.open(CACHE);
@@ -122,7 +123,9 @@ async function openAsset(request) {
   }
   const response = await fetch(request);
   if (response.ok) {
-    await cache.put(request, response.clone());
+    await cache
+      .put(request, response.clone())
+      .catch((error) => console.error("Failed to store the file:", error));
   }
   return response;
 }
