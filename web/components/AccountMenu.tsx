@@ -1,34 +1,53 @@
 /**
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details
  * @see https://react.dev/reference/react/useEffect
+ * @see https://lucide.dev/guide/packages/lucide-react
  */
 "use client";
 
+import { ChevronsUpDown } from "lucide-react";
 import { useEffect, useRef } from "react";
-import type { Messages } from "@/lib/messages";
-import { TEXT_BUTTON } from "@/lib/styles";
-import type { Account } from "@/lib/types";
+import { Avatar } from "@/components/Avatar";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { send } from "@/lib/api";
+import type { Locale } from "@/lib/locales";
+import { messages } from "@/lib/messages";
+import type { Account, PageLink } from "@/lib/types";
+import { UI_ITEM } from "@/lib/ui";
 
-/** Styles of a menu item. */
-const ITEM =
-  "block w-full rounded-lg px-3 py-1.5 text-left outline-none hover:bg-hover focus-visible:bg-hover";
+/** Position of the menu for each side on which it opens. */
+const SIDES = {
+  top: "bottom-full left-0 mb-2 w-full",
+  bottom: "top-full right-0 mt-2 w-60",
+};
 
 /** Properties of the account menu. */
 interface AccountMenuProps {
+  locale: Locale;
   account: Account;
   accountUrl: string;
-  texts: Messages["app"];
-  onSignOut: () => void;
+  /** Links to the pages about the product. */
+  links: PageLink[];
+  side: keyof typeof SIDES;
 }
 
-/** Name of the signed-in user that opens a menu with the account page and the sign-out. */
+/** Signs the user out and shows the page for visitors. */
+async function signOut(): Promise<void> {
+  await send("POST", "/api/sign-out").catch(() => undefined);
+  window.location.reload();
+}
+
+/** Name of the signed-in user that opens a menu with the account page, the languages, the pages about the product and the sign-out. */
 export function AccountMenu({
+  locale,
   account,
   accountUrl,
-  texts,
-  onSignOut,
+  links,
+  side,
 }: AccountMenuProps) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const { app: texts, languages } = messages[locale];
+  const name = account.name?.trim() || account.email || texts.account;
 
   useEffect(() => {
     const close = (event: Event) => {
@@ -52,15 +71,35 @@ export function AccountMenu({
   return (
     <details ref={ref} className="relative">
       <summary
-        className={`max-w-48 cursor-pointer list-none truncate [&::-webkit-details-marker]:hidden ${TEXT_BUTTON}`}
+        className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${UI_ITEM}`}
       >
-        {account.name?.trim() || account.email || texts.account}
+        <Avatar id={account.id} name={name} />
+        <span className="min-w-0 flex-1 truncate font-[450]">{name}</span>
+        <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted" />
       </summary>
-      <div className="absolute right-0 z-10 mt-2 min-w-40 rounded-xl border border-line bg-background p-1.5 shadow-lg">
-        <a href={accountUrl} className={ITEM}>
+      <div
+        className={`absolute z-20 rounded-xl border border-line bg-white p-1.5 shadow-lg ${SIDES[side]}`}
+      >
+        {account.email && account.email !== name && (
+          <p className="truncate px-2 pt-1 pb-2 text-[0.8125rem] text-muted">
+            {account.email}
+          </p>
+        )}
+        <a href={accountUrl} className={UI_ITEM}>
           {texts.account}
         </a>
-        <button type="button" onClick={onSignOut} className={ITEM}>
+        <div className="flex items-center justify-between gap-3 px-2 py-1.5">
+          <span>{languages}</span>
+          <LanguageSwitcher current={locale} label={languages} />
+        </div>
+        <div className="my-1.5 border-t border-line/70" />
+        {links.map(({ title, href }) => (
+          <a key={href} href={href} className={UI_ITEM}>
+            {title}
+          </a>
+        ))}
+        <div className="my-1.5 border-t border-line/70" />
+        <button type="button" onClick={signOut} className={UI_ITEM}>
           {texts.signOut}
         </button>
       </div>

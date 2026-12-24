@@ -58,6 +58,9 @@ export const LEGAL = {
 /** Name of a legal document. */
 export type LegalName = keyof typeof LEGAL;
 
+/** Names of the legal documents in the order of the links. */
+export const LEGAL_NAMES = Object.keys(LEGAL) as LegalName[];
+
 /** Tells whether there is a legal document with this name. */
 export function isLegalName(name: string): name is LegalName {
   return Object.hasOwn(LEGAL, name);

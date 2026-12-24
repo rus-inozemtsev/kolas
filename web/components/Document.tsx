@@ -2,22 +2,20 @@
  * @see https://nextjs.org/docs/app/api-reference/components/font
  * @see https://nextjs.org/docs/app/guides/preventing-flash-before-hydration
  */
-import { Kurale, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { CookieNotice } from "@/components/CookieNotice";
 import type { Locale } from "@/lib/locales";
 import { VISITOR_SCRIPT } from "@/lib/visitor";
 import "@/app/globals.css";
 
-const kurale = Kurale({
-  variable: "--font-kurale",
-  weight: "400",
-  subsets: ["cyrillic", "latin"],
-});
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["cyrillic", "latin"],
+const commissioner = localFont({
+  src: "../fonts/commissioner.woff2",
+  variable: "--font-commissioner",
+  weight: "400 700",
+  style: "oblique 0deg 12deg",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
 /** Properties of the document. */
@@ -36,7 +34,7 @@ export function Document({ locale, children }: DocumentProps) {
   return (
     <html
       lang={locale}
-      className={`${kurale.variable} ${manrope.variable} antialiased`}
+      className={`${commissioner.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>

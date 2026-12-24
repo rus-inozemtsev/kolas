@@ -1,8 +1,7 @@
 "use client";
 
-import { Modal } from "@/components/Modal";
+import { Modal, ModalHeader } from "@/components/Modal";
 import type { AppMessages } from "@/lib/messages";
-import { TEXT_BUTTON } from "@/lib/styles";
 
 /** Properties of the window with the keys. */
 interface KeysDialogProps {
@@ -19,28 +18,32 @@ export function KeysDialog({ texts, onClose }: KeysDialogProps) {
     ["M", texts.mine],
     ["← ↑ ↓ →", texts.keySelect],
     ["Enter", texts.keyOpen],
-    ["Shift + ← →", texts.keyMove],
-    ["⌘ / Ctrl + Enter", texts.keySave],
+    ["Shift ← →", texts.keyMove],
+    ["⌘ Enter", texts.keySave],
     ["Esc", texts.close],
     ["?", texts.keys],
   ];
   return (
     <Modal title={texts.keys} onClose={onClose}>
-      <div className="flex items-baseline gap-5">
-        <h2 className="mr-auto text-2xl">{texts.keys}</h2>
-        <button type="button" onClick={onClose} className={TEXT_BUTTON}>
-          {texts.close}
-        </button>
-      </div>
-      <dl className="mt-4 border-t border-line">
+      <ModalHeader closeLabel={texts.close} onClose={onClose}>
+        {texts.keys}
+      </ModalHeader>
+      <dl className="divide-y divide-line/70 overflow-y-auto px-5 py-2">
         {keys.map(([key, action]) => (
           <div
             key={key}
-            className="flex items-baseline justify-between gap-4 border-b border-line py-2"
+            className="flex min-h-10 items-center justify-between gap-4 py-1.5"
           >
             <dt>{action}</dt>
-            <dd className="font-heading text-base font-semibold whitespace-nowrap">
-              {key}
+            <dd className="flex gap-1 whitespace-nowrap">
+              {key.split(" ").map((part) => (
+                <kbd
+                  key={part}
+                  className="inline-flex h-6 min-w-6 items-center font-sans justify-center rounded-md border border-line bg-white px-1.5 text-xs font-semibold"
+                >
+                  {part}
+                </kbd>
+              ))}
             </dd>
           </div>
         ))}

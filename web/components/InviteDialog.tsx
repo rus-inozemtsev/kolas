@@ -5,11 +5,11 @@
 
 import useSWR from "swr";
 import { ActionForm } from "@/components/ActionForm";
-import { Modal } from "@/components/Modal";
+import { Modal, ModalHeader } from "@/components/Modal";
 import { ApiError, load, send } from "@/lib/api";
 import { type AppMessages, errorText } from "@/lib/messages";
-import { PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
 import type { Team } from "@/lib/types";
+import { UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the invitation window. */
 interface InviteDialogProps {
@@ -32,9 +32,12 @@ export function InviteDialog({
   });
   return (
     <Modal title={texts.inviteTitle} onClose={onClose}>
+      <ModalHeader closeLabel={texts.close} onClose={onClose}>
+        {texts.inviteTitle}
+      </ModalHeader>
       <ActionForm
         texts={texts}
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-5 p-5"
         onSubmit={async () => {
           const { data } = await send<Team>("POST", path);
           await onJoin(data.id);
@@ -42,23 +45,29 @@ export function InviteDialog({
       >
         {(isPending) => (
           <>
-            <h2 className="text-2xl">{texts.inviteTitle}</h2>
-            <p className={error ? "text-danger" : "text-xl"}>
+            <p
+              className={
+                error
+                  ? "text-danger"
+                  : "text-2xl font-semibold tracking-tight break-words"
+              }
+            >
               {error
                 ? errorText(texts, error instanceof ApiError ? error.code : "")
                 : (team?.name ?? texts.loading)}
             </p>
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-2">
               {team && (
                 <button
                   type="submit"
+                  autoFocus
                   disabled={isPending}
-                  className={PRIMARY_BUTTON}
+                  className={UI_PRIMARY}
                 >
                   {texts.join}
                 </button>
               )}
-              <button type="button" onClick={onClose} className={TEXT_BUTTON}>
+              <button type="button" onClick={onClose} className={UI_SECONDARY}>
                 {texts.close}
               </button>
             </div>

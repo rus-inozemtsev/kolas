@@ -1,15 +1,17 @@
 /**
  * @see https://swr.vercel.app/docs/mutation
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file
+ * @see https://lucide.dev/guide/packages/lucide-react
  */
 "use client";
 
+import { FileText, Paperclip, X } from "lucide-react";
 import { useState } from "react";
 import useSWR from "swr";
 import { ApiError, load, send, upload } from "@/lib/api";
 import { type AppMessages, errorText } from "@/lib/messages";
-import { TEXT_BUTTON } from "@/lib/styles";
 import type { TaskFile } from "@/lib/types";
+import { UI_ICON } from "@/lib/ui";
 
 /** Units of the file size, each a thousand times larger than the previous one. */
 const UNITS = ["byte", "kilobyte", "megabyte"] as const;
@@ -91,45 +93,46 @@ export function TaskFiles({
           void add([...event.dataTransfer.files]);
         }
       }}
+      className="flex shrink-0 flex-col gap-2"
     >
-      <h3 className="font-heading font-semibold">{texts.files}</h3>
+      <h3 className="font-semibold">{texts.files}</h3>
       {files.length > 0 && (
-        <ul className="mt-2 border-t border-line">
+        <ul className="divide-y divide-line/70 rounded-lg border border-line bg-white">
           {files.map(({ id, name, size }) => (
-            <li
-              key={id}
-              className="flex items-baseline gap-4 border-b border-line py-2"
-            >
+            <li key={id} className="flex h-11 items-center gap-2.5 pr-1.5 pl-3">
+              <FileText aria-hidden className="size-4 shrink-0 text-muted" />
               <a
                 href={`/api/teams/${teamId}/files/${id}`}
                 download={name}
-                className="min-w-0 flex-1 truncate hover:text-danger"
+                className="min-w-0 flex-1 truncate rounded outline-none hover:underline focus-visible:underline"
               >
                 {name}
               </a>
-              <span className="text-base whitespace-nowrap text-muted">
+              <span className="text-[0.8125rem] whitespace-nowrap text-muted tabular-nums">
                 {formatSize(size, locale)}
               </span>
               <button
                 type="button"
                 disabled={isBusy}
                 onClick={() => remove(id)}
-                className={`text-muted ${TEXT_BUTTON}`}
+                aria-label={`${texts.remove}: ${name}`}
+                title={texts.remove}
+                className={UI_ICON}
               >
-                {texts.remove}
+                <X aria-hidden className="size-4" />
               </button>
             </li>
           ))}
         </ul>
       )}
-      <label
-        className={`mt-3 inline-block cursor-pointer focus-within:border-foreground ${TEXT_BUTTON}`}
-      >
-        {isBusy ? texts.uploading : texts.addFile}
+      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-foreground/25 px-3 py-3.5 text-muted hover:border-foreground/60 hover:text-foreground has-focus-visible:border-foreground has-focus-visible:text-foreground">
+        <Paperclip aria-hidden className="size-4 shrink-0" />
+        {isBusy ? texts.uploading : texts.dropFiles}
         <input
           type="file"
           multiple
           disabled={isBusy}
+          aria-label={texts.addFile}
           className="sr-only"
           onChange={(event) => {
             const added = [...(event.target.files ?? [])];
@@ -141,7 +144,7 @@ export function TaskFiles({
         />
       </label>
       {notice && (
-        <p role="alert" className="mt-2 text-danger">
+        <p role="alert" className="text-danger">
           {notice}
         </p>
       )}

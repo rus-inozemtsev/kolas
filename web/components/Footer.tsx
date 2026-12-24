@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { DOWNLOAD_URL } from "@/lib/download";
-import { LEGAL, legalPath, type LegalName } from "@/lib/legal";
+import { LEGAL, LEGAL_NAMES, legalPath } from "@/lib/legal";
 import { ABOUT_PATH, pagePaths, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import { GITHUB_URL, START_YEAR } from "@/lib/site";
@@ -35,7 +35,7 @@ export async function Footer({ locale }: { locale: Locale }) {
         <a href={DOWNLOAD_URL} className={`hidden sm:inline ${LINK}`}>
           {messages[locale].download}
         </a>
-        {(Object.keys(LEGAL) as LegalName[]).map((name) => (
+        {LEGAL_NAMES.map((name) => (
           <Link
             key={name}
             href={pagePaths(legalPath(name))[locale]}

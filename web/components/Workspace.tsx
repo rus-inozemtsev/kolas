@@ -1,28 +1,27 @@
 /**
  * @see https://swr.vercel.app/docs/mutation
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
  * @see https://nextjs.org/docs/app/getting-started/linking-and-navigating#native-history-api
  */
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import useSWR from "swr";
 import { AccountMenu } from "@/components/AccountMenu";
 import { Board } from "@/components/Board";
-import { Brand } from "@/components/Brand";
+import { FirstTeam } from "@/components/FirstTeam";
 import { InviteDialog } from "@/components/InviteDialog";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Modal } from "@/components/Modal";
+import { KeysDialog } from "@/components/KeysDialog";
+import { Modal, ModalHeader } from "@/components/Modal";
+import { Sidebar } from "@/components/Sidebar";
 import { TeamDialog } from "@/components/TeamDialog";
 import { TeamForm } from "@/components/TeamForm";
 import { load, send } from "@/lib/api";
 import type { Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { FIELD, TEXT_BUTTON } from "@/lib/styles";
-import type { Account, Team } from "@/lib/types";
-
-/** Value of the team list that opens the form of a new team. */
-const NEW_TEAM = "new";
+import type { Account, PageLink, Team } from "@/lib/types";
+import { UI_SECONDARY } from "@/lib/ui";
 
 /** Changes the parameters in the address of the page without loading it. */
 function setParams(params: Record<string, string>): void {
@@ -36,6 +35,8 @@ interface WorkspaceProps {
   account: Account;
   initialTeams: Team[];
   accountUrl: string;
+  /** Links to the pages about the product. */
+  links: PageLink[];
 }
 
 /** Teams of the user with the board of the selected one. The address keeps the open team and task. */
@@ -44,11 +45,13 @@ export function Workspace({
   account,
   initialTeams,
   accountUrl,
+  links,
 }: WorkspaceProps) {
   const texts = messages[locale].app;
   const params = useSearchParams();
-  const teamSelect = useRef<HTMLSelectElement>(null);
-  const [dialog, setDialog] = useState<"team" | "newTeam" | null>(null);
+  const [dialog, setDialog] = useState<
+    "team" | "newTeam" | "keys" | "menu" | null
+  >(null);
   const { data: teams = initialTeams, mutate } = useSWR<Team[]>(
     "/api/teams",
     load,
@@ -56,112 +59,101 @@ export function Workspace({
   );
   const team = teams.find(({ id }) => id === params.get("team")) ?? teams[0];
   const invite = params.get("invite");
+  const close = () => setDialog(null);
 
   const createTeam = async (name: string) => {
     const { data } = await send<Team>("POST", "/api/teams", { name });
     await mutate();
     setParams({ team: data.id });
-    setDialog(null);
+    close();
   };
 
-  const signOut = async () => {
-    await send("POST", "/api/sign-out").catch(() => undefined);
-    window.location.reload();
-  };
+  const accountMenu = (side: "top" | "bottom") => (
+    <AccountMenu
+      locale={locale}
+      account={account}
+      accountUrl={accountUrl}
+      links={links}
+      side={side}
+    />
+  );
+
+  const sidebar = team && (
+    <Sidebar
+      locale={locale}
+      teams={teams}
+      selectedId={team.id}
+      onSelect={(id) => {
+        setParams({ team: id });
+        close();
+      }}
+      onNewTeam={() => setDialog("newTeam")}
+      onHelp={() => setDialog("keys")}
+    >
+      {accountMenu("top")}
+    </Sidebar>
+  );
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 py-6">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6">
-        <span className="mr-auto">
-          <Brand locale={locale} />
-        </span>
-        <LanguageSwitcher current={locale} label={messages[locale].languages} />
-        <AccountMenu
-          account={account}
-          accountUrl={accountUrl}
-          texts={texts}
-          onSignOut={signOut}
-        />
-      </header>
-
-      <div className="mt-8 flex flex-col gap-6">
-        {team ? (
-          <>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <select
-                ref={teamSelect}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    event.currentTarget.blur();
-                  }
-                }}
-                aria-label={texts.team}
-                value={team.id}
-                onChange={(event) => {
-                  if (event.target.value === NEW_TEAM) {
-                    setDialog("newTeam");
-                  } else {
-                    setParams({ team: event.target.value });
-                  }
-                }}
-                className={`max-w-xs font-heading font-semibold ${FIELD}`}
-              >
-                {teams.map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-                <option value={NEW_TEAM}>+ {texts.newTeam}</option>
-              </select>
-              <button
-                type="button"
-                onClick={() => setDialog("team")}
-                className={TEXT_BUTTON}
-              >
-                {texts.members}
-              </button>
-            </div>
-            <Board
-              key={team.id}
-              teamId={team.id}
-              taskId={params.get("task")}
-              accountId={account.id}
-              locale={locale}
-              texts={texts}
-              onSelectTeam={() => teamSelect.current?.focus()}
-              onOpenTask={(task) =>
-                setParams(task ? { team: team.id, task } : { team: team.id })
+    <div className="text-sm">
+      {team ? (
+        <div className="flex h-dvh overflow-hidden">
+          <aside className="flex w-60 shrink-0 border-r border-line/70 max-lg:hidden">
+            {sidebar}
+          </aside>
+          <Board
+            key={team.id}
+            team={team}
+            taskId={params.get("task")}
+            accountId={account.id}
+            locale={locale}
+            texts={texts}
+            onSelectTeam={() => {
+              const button = document.querySelector<HTMLElement>(
+                "[data-team][aria-current]",
+              );
+              if (button?.checkVisibility()) {
+                button.focus();
+              } else {
+                setDialog("menu");
               }
-            />
-          </>
-        ) : (
-          <main className="flex max-w-xl flex-col gap-5 py-10">
-            <h1 className="text-3xl text-balance">{texts.firstTeam}</h1>
-            <TeamForm
-              texts={texts}
-              submitLabel={texts.createTeam}
-              onSave={createTeam}
-            />
-          </main>
-        )}
-      </div>
+            }}
+            onOpenTask={(task) =>
+              setParams(task ? { team: team.id, task } : { team: team.id })
+            }
+            onOpenTeam={() => setDialog("team")}
+            onOpenMenu={() => setDialog("menu")}
+            onHelp={() => setDialog("keys")}
+          />
+        </div>
+      ) : (
+        <FirstTeam locale={locale} onCreate={createTeam}>
+          {accountMenu("bottom")}
+        </FirstTeam>
+      )}
 
+      {dialog === "menu" && (
+        <Modal title={texts.teams} variant="left" onClose={close}>
+          {sidebar}
+        </Modal>
+      )}
+      {dialog === "keys" && <KeysDialog texts={texts} onClose={close} />}
       {dialog === "newTeam" && (
-        <Modal title={texts.newTeam} onClose={() => setDialog(null)}>
-          <div className="flex flex-col gap-5">
-            <h2 className="text-2xl">{texts.newTeam}</h2>
+        <Modal title={texts.newTeam} onClose={close}>
+          <ModalHeader closeLabel={texts.close} onClose={close}>
+            {texts.newTeam}
+          </ModalHeader>
+          <div className="p-5">
             <TeamForm
               texts={texts}
               submitLabel={texts.createTeam}
+              examples={texts.teamExamples}
               onSave={createTeam}
-            />
-            <button
-              type="button"
-              onClick={() => setDialog(null)}
-              className={`self-start ${TEXT_BUTTON}`}
             >
-              {texts.cancel}
-            </button>
+              <button type="button" onClick={close} className={UI_SECONDARY}>
+                {texts.cancel}
+              </button>
+            </TeamForm>
           </div>
         </Modal>
       )}
@@ -172,7 +164,7 @@ export function Workspace({
           team={team}
           accountId={account.id}
           onChange={() => mutate()}
-          onClose={() => setDialog(null)}
+          onClose={close}
         />
       )}
       {invite && (

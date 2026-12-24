@@ -1,18 +1,27 @@
 /**
  * @see https://swr.vercel.app/docs/mutation
+ * @see https://lucide.dev/guide/packages/lucide-react
  */
 "use client";
 
+import { Menu, Plus, Search, UserPlus } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
-import { ActionForm } from "@/components/ActionForm";
-import { KeysDialog } from "@/components/KeysDialog";
+import { Avatar } from "@/components/Avatar";
+import { Key } from "@/components/Key";
 import { TaskColumn } from "@/components/TaskColumn";
+import { TaskComposer } from "@/components/TaskComposer";
 import { TaskDialog } from "@/components/TaskDialog";
 import { ApiError, load, send } from "@/lib/api";
 import { type AppMessages, errorText } from "@/lib/messages";
-import { FIELD, PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
-import { type Member, type Status, STATUSES } from "@/lib/types";
+import {
+  type Member,
+  memberName,
+  type Status,
+  STATUSES,
+  type Team,
+} from "@/lib/types";
+import { UI_FIELD, UI_ICON, UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 import { focusTask, useBoardKeys } from "@/lib/use-board-keys";
 import { useDebounced } from "@/lib/use-debounced";
 import { useTasks } from "@/lib/use-tasks";
@@ -20,9 +29,12 @@ import { useTasks } from "@/lib/use-tasks";
 /** Pause in typing after which the search starts, in milliseconds. */
 const SEARCH_DELAY = 250;
 
+/** Largest number of avatars in the header. */
+const MAX_AVATARS = 4;
+
 /** Properties of the board. */
 interface BoardProps {
-  teamId: string;
+  team: Team;
   /** Identifier of the open task. */
   taskId: string | null;
   accountId: string;
@@ -31,24 +43,32 @@ interface BoardProps {
   onOpenTask: (taskId: string | null) => void;
   /** Moves the focus to the list of teams. */
   onSelectTeam: () => void;
+  /** Opens the window with the members of the team. */
+  onOpenTeam: () => void;
+  /** Opens the side panel on narrow screens. */
+  onOpenMenu: () => void;
+  onHelp: () => void;
 }
 
-/** Tasks of a team in three columns with the quick entry and the search. */
+/** Tasks of a team in three columns with the search and the form of a new task. */
 export function Board({
-  teamId,
+  team,
   taskId,
   accountId,
   locale,
   texts,
   onOpenTask,
   onSelectTeam,
+  onOpenTeam,
+  onOpenMenu,
+  onHelp,
 }: BoardProps) {
+  const teamId = team.id;
   const [search, setSearch] = useState("");
   const [isMine, setIsMine] = useState(false);
   const [notice, setNotice] = useState("");
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [composing, setComposing] = useState<Status | null>(null);
   const [moved, setMoved] = useState<{ id: string } | null>(null);
-  const entry = useRef<HTMLInputElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
 
   const filter = {
@@ -69,14 +89,12 @@ export function Board({
   /** Loads all columns again. */
   const refresh = () => Promise.all(lists.map((list) => list.refresh()));
 
-  const create = async (data: FormData) => {
+  const create = async (title: string, status: Status) => {
     await send("POST", `/api/teams/${teamId}/tasks`, {
-      title: data.get("title"),
+      title,
+      status,
       assigneeId: filter.assigneeId,
     });
-    if (entry.current) {
-      entry.current.value = "";
-    }
     setSearch("");
     await refresh();
   };
@@ -110,11 +128,11 @@ export function Board({
   }, [moved]);
 
   useBoardKeys({
-    onNew: () => entry.current?.focus(),
+    onNew: () => setComposing("todo"),
     onSearch: () => searchField.current?.focus(),
     onTeam: onSelectTeam,
     onToggleMine: () => setIsMine(!isMine),
-    onHelp: () => setIsHelpOpen(true),
+    onHelp,
     onMove: step,
   });
 
@@ -126,74 +144,88 @@ export function Board({
   };
 
   return (
-    <main className="flex flex-col gap-6">
-      <ActionForm
-        texts={texts}
-        className="flex flex-wrap gap-3"
-        onSubmit={create}
-      >
-        {(isPending) => (
-          <>
-            <input
-              ref={entry}
-              name="title"
-              onKeyDown={leave}
-              required
-              maxLength={500}
-              pattern=".*\S.*"
-              autoComplete="off"
-              placeholder={texts.newTask}
-              aria-label={texts.newTask}
-              className={`min-w-0 flex-1 basis-48 ${FIELD}`}
-            />
-            <button
-              type="submit"
-              disabled={isPending}
-              className={PRIMARY_BUTTON}
-            >
-              {texts.add}
-            </button>
-          </>
-        )}
-      </ActionForm>
-
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <input
-          ref={searchField}
-          type="search"
-          onKeyDown={leave}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={texts.search}
-          aria-label={texts.search}
-          maxLength={200}
-          className={`max-w-xs ${FIELD}`}
-        />
-        <label className="flex cursor-pointer items-center gap-2">
-          <input
-            type="checkbox"
-            checked={isMine}
-            onChange={(event) => setIsMine(event.target.checked)}
-            className="size-4 accent-foreground"
-          />
-          {texts.mine}
-        </label>
+    <main className="flex min-w-0 flex-1 flex-col">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 border-b border-line/70 px-4 py-2.5">
         <button
           type="button"
-          onClick={() => setIsHelpOpen(true)}
-          className={`ml-auto ${TEXT_BUTTON}`}
+          onClick={onOpenMenu}
+          aria-label={texts.teams}
+          className={`-ml-1.5 lg:hidden ${UI_ICON}`}
         >
-          {texts.keys}
+          <Menu aria-hidden className="size-5" />
         </button>
-      </div>
+        <h1 className="min-w-0 truncate text-base">{team.name}</h1>
+        <button
+          type="button"
+          onClick={onOpenTeam}
+          aria-label={texts.members}
+          title={texts.members}
+          className="mr-auto flex h-9 shrink-0 items-center gap-2 rounded-lg px-1.5 text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/20"
+        >
+          <span className="flex -space-x-0.5">
+            {members.slice(0, MAX_AVATARS).map((member) => (
+              <Avatar
+                key={member.userId}
+                id={member.userId}
+                name={memberName(member)}
+                className="ring-2 ring-background"
+              />
+            ))}
+          </span>
+          {members.length > MAX_AVATARS && (
+            <span>+{members.length - MAX_AVATARS}</span>
+          )}
+          <UserPlus aria-hidden className="size-4" />
+        </button>
+        <div className="flex items-center gap-2 max-md:order-last max-md:w-full">
+          <label className="relative flex min-w-0 items-center max-md:flex-1">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute left-2.5 size-4 text-muted"
+            />
+            <input
+              ref={searchField}
+              type="search"
+              onKeyDown={leave}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={texts.search}
+              aria-label={texts.search}
+              maxLength={200}
+              className={`peer pl-8.5 md:w-52 xl:w-72 ${UI_FIELD}`}
+            />
+            <span className="pointer-events-none absolute right-2.5 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden">
+              <Key>/</Key>
+            </span>
+          </label>
+          <button
+            type="button"
+            aria-pressed={isMine}
+            onClick={() => setIsMine(!isMine)}
+            className={`aria-pressed:border-foreground aria-pressed:bg-hover ${UI_SECONDARY}`}
+          >
+            {texts.mine}
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => setComposing("todo")}
+          aria-label={texts.newTask}
+          className={UI_PRIMARY}
+        >
+          <Plus aria-hidden className="size-4" />
+          <span className="max-sm:hidden">{texts.newTask}</span>
+          <Key>N</Key>
+        </button>
+      </header>
 
       {notice && (
-        <p role="status" className="text-danger">
+        <p role="status" className="px-4 pt-3 text-danger">
           {notice}
         </p>
       )}
 
-      <div className="grid items-start gap-4 md:grid-cols-3">
+      <div className="grid min-h-0 flex-1 snap-x snap-mandatory scroll-px-4 auto-cols-[86%] grid-flow-col gap-3 overflow-x-auto p-4 sm:auto-cols-[minmax(14rem,1fr)] sm:snap-none">
         {lists.map((list) => (
           <TaskColumn
             key={list.status}
@@ -201,15 +233,23 @@ export function Board({
             list={list}
             members={members}
             texts={texts}
+            isFiltered={Boolean(filter.query || isMine)}
+            composer={
+              composing === list.status && (
+                <TaskComposer
+                  texts={texts}
+                  onCreate={(title) => create(title, list.status)}
+                  onClose={() => setComposing(null)}
+                />
+              )
+            }
+            onCompose={() => setComposing(list.status)}
             onOpen={onOpenTask}
             onDropTask={(id) => move(id, list.status)}
           />
         ))}
       </div>
 
-      {isHelpOpen && (
-        <KeysDialog texts={texts} onClose={() => setIsHelpOpen(false)} />
-      )}
       {taskId && (
         <TaskDialog
           key={taskId}

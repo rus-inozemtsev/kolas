@@ -2,6 +2,27 @@ import type { Locale } from "@/lib/locales";
 
 /** Texts of the task manager. */
 export interface AppMessages {
+  addTask: string;
+  created: string;
+  descriptionHint: string;
+  discard: string;
+  dropFiles: string;
+  emptyDoing: string;
+  emptyDone: string;
+  emptyTodo: string;
+  firstTeam: string;
+  firstTeamText: string;
+  invitedHint: string;
+  inviteSection: string;
+  macHint: string;
+  notFound: string;
+  teams: string;
+  /** Names of teams that the user can choose for a new one. */
+  teamExamples: string[];
+  /** Names of the members on the example of a board. */
+  exampleMembers: string[];
+  /** Tasks of each column on the example of a board. */
+  exampleTasks: string[][];
   account: string;
   add: string;
   addFile: string;
@@ -18,11 +39,9 @@ export interface AppMessages {
   description: string;
   doing: string;
   done: string;
-  empty: string;
   failed: string;
   files: string;
   fileTooLarge: string;
-  firstTeam: string;
   invite: string;
   inviteHint: string;
   inviteInvalid: string;
@@ -144,11 +163,37 @@ export const messages: Record<Locale, Messages> = {
       description: "Апісанне",
       doing: "У працы",
       done: "Гатова",
-      empty: "Пуста",
       failed: "Не атрымалася. Паспрабуйце яшчэ раз.",
       files: "Файлы",
       fileTooLarge: "Файл занадта вялікі. Найбольшы памер — 50 МБ.",
-      firstTeam: "Стварыце першую каманду. Яна можа быць і з аднаго чалавека.",
+      addTask: "Дадаць задачу",
+      created: "Створана",
+      descriptionHint: "Падрабязнасці, спасылкі, што лічыць гатовым",
+      discard: "Закрыць без захавання змен?",
+      dropFiles: "Перацягніце файлы сюды або выберыце іх",
+      emptyDoing: "Перацягніце сюды задачу, за якую ўзяліся.",
+      emptyDone: "Тут збярэцца ўсё зробленае.",
+      emptyTodo: "Пакуль нічога няма. Запішыце першае, што трэба зрабіць.",
+      firstTeam: "Стварыце першую каманду",
+      firstTeamText:
+        "Каманда — гэта агульная дошка з задачамі і файламі. Пачніце сам-насам, а астатніх паклічце па спасылцы, калі спатрэбіцца.",
+      invitedHint:
+        "Вас ужо запрасілі? Адкрыйце спасылку-запрашэнне, і каманда з’явіцца тут.",
+      inviteSection: "Запрасіць у каманду",
+      macHint: "Праграма для Mac запісвае задачу з любога акна па ⌃⌥⌘K.",
+      notFound: "Нічога не знайшлося.",
+      teams: "Каманды",
+      teamExamples: ["Праца", "Дом", "Асабістае"],
+      exampleMembers: ["Ганна Каваль", "Пётр Савіч"],
+      exampleTasks: [
+        [
+          "Падрыхтаваць дамову",
+          "Выбраць дату сустрэчы",
+          "Адказаць на ліст музея",
+        ],
+        ["Узгадніць макет упакоўкі", "Абнавіць цэны ў каталогу"],
+        ["Аплаціць хостынг", "Сабраць водгукі"],
+      ],
       invite: "Стварыць спасылку-запрашэнне",
       inviteHint: "Спасылка працуе 7 дзён. Новая адмяняе папярэднюю.",
       inviteInvalid: "Запрашэнне больш не дзейнічае. Папрасіце новае.",
@@ -249,12 +294,37 @@ export const messages: Record<Locale, Messages> = {
       description: "Описание",
       doing: "В работе",
       done: "Готово",
-      empty: "Пусто",
       failed: "Не получилось. Попробуйте ещё раз.",
       files: "Файлы",
       fileTooLarge: "Файл слишком большой. Предел — 50 МБ.",
-      firstTeam:
-        "Создайте первую команду. Она может быть и из одного человека.",
+      addTask: "Добавить задачу",
+      created: "Создана",
+      descriptionHint: "Подробности, ссылки, что считать готовым",
+      discard: "Закрыть без сохранения изменений?",
+      dropFiles: "Перетащите файлы сюда или выберите их",
+      emptyDoing: "Перетащите сюда задачу, за которую взялись.",
+      emptyDone: "Здесь соберётся всё сделанное.",
+      emptyTodo: "Пока ничего нет. Запишите первое, что нужно сделать.",
+      firstTeam: "Создайте первую команду",
+      firstTeamText:
+        "Команда — это общая доска с задачами и файлами. Начните в одиночку, а остальных позовите по ссылке, когда понадобится.",
+      invitedHint:
+        "Вас уже пригласили? Откройте ссылку-приглашение, и команда появится здесь.",
+      inviteSection: "Пригласить в команду",
+      macHint: "Приложение для Mac записывает задачу из любого окна по ⌃⌥⌘K.",
+      notFound: "Ничего не нашлось.",
+      teams: "Команды",
+      teamExamples: ["Работа", "Дом", "Личное"],
+      exampleMembers: ["Анна Коваль", "Пётр Савич"],
+      exampleTasks: [
+        [
+          "Подготовить договор",
+          "Выбрать дату встречи",
+          "Ответить на письмо музея",
+        ],
+        ["Согласовать макет упаковки", "Обновить цены в каталоге"],
+        ["Оплатить хостинг", "Собрать отзывы"],
+      ],
       invite: "Создать ссылку-приглашение",
       inviteHint: "Ссылка работает 7 дней. Новая отменяет предыдущую.",
       inviteInvalid: "Приглашение больше не действует. Попросите новое.",
@@ -355,11 +425,33 @@ export const messages: Record<Locale, Messages> = {
       description: "Description",
       doing: "In progress",
       done: "Done",
-      empty: "Nothing here",
       failed: "Something went wrong. Please try again.",
       files: "Files",
       fileTooLarge: "The file is too large. The limit is 50 MB.",
-      firstTeam: "Create your first team. A team of one is fine too.",
+      addTask: "Add a task",
+      created: "Created",
+      descriptionHint: "Details, links, what counts as done",
+      discard: "Close without saving the changes?",
+      dropFiles: "Drop files here or choose them",
+      emptyDoing: "Drag a task here when you start on it.",
+      emptyDone: "Everything you finish will gather here.",
+      emptyTodo: "Nothing here yet. Write down the first thing to do.",
+      firstTeam: "Create your first team",
+      firstTeamText:
+        "A team is a shared board with tasks and files. Start on your own and invite the others with a link when you need them.",
+      invitedHint:
+        "Already invited? Open the invitation link, and the team will appear here.",
+      inviteSection: "Invite to the team",
+      macHint: "The Mac app writes a task down from any window with ⌃⌥⌘K.",
+      notFound: "Nothing found.",
+      teams: "Teams",
+      teamExamples: ["Work", "Home", "Personal"],
+      exampleMembers: ["Anna Koval", "Peter Savich"],
+      exampleTasks: [
+        ["Prepare the contract", "Pick a date to meet", "Reply to the museum"],
+        ["Approve the packaging layout", "Update the catalogue prices"],
+        ["Pay for hosting", "Collect feedback"],
+      ],
       invite: "Create an invitation link",
       inviteHint:
         "The link works for 7 days. A new one replaces the previous one.",

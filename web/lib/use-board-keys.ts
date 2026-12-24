@@ -92,9 +92,12 @@ export function useBoardKeys(keys: BoardKeys): void {
       KeyN: keys.onNew,
       KeyT: keys.onTeam,
       KeyM: keys.onToggleMine,
-      Slash: event.shiftKey ? keys.onHelp : keys.onSearch,
+      Slash: keys.onSearch,
     };
-    const action = actions[event.code];
+    const action =
+      event.key === "?" || (event.shiftKey && event.code === "Slash")
+        ? keys.onHelp
+        : actions[event.code];
     if (action) {
       event.preventDefault();
       action();

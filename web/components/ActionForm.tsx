@@ -11,6 +11,7 @@ import { type AppMessages, errorText } from "@/lib/messages";
 interface ActionFormProps {
   texts: AppMessages;
   className?: string;
+  errorClassName?: string;
   onSubmit: (data: FormData) => Promise<void>;
   /** Contents of the form. The argument tells whether a submission is in progress. */
   children: (isPending: boolean) => ReactNode;
@@ -20,6 +21,7 @@ interface ActionFormProps {
 export function ActionForm({
   texts,
   className,
+  errorClassName = "basis-full",
   onSubmit,
   children,
 }: ActionFormProps) {
@@ -53,7 +55,7 @@ export function ActionForm({
     >
       {children(isPending)}
       {error && (
-        <p role="alert" className="basis-full text-danger">
+        <p role="alert" className={`text-danger ${errorClassName}`}>
           {error}
         </p>
       )}

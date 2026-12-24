@@ -1,16 +1,24 @@
 /**
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API
+ * @see https://lucide.dev/guide/packages/lucide-react
  */
 "use client";
 
-import { useState } from "react";
+import { Plus } from "lucide-react";
+import { type ReactNode, useState } from "react";
+import { StatusIcon } from "@/components/StatusIcon";
+import { TASK_TYPE, TaskCard } from "@/components/TaskCard";
 import type { AppMessages } from "@/lib/messages";
-import { TEXT_BUTTON } from "@/lib/styles";
-import { type Member, memberName } from "@/lib/types";
+import type { Member, Status } from "@/lib/types";
+import { UI_ICON, UI_SECONDARY } from "@/lib/ui";
 import type { TaskList } from "@/lib/use-tasks";
 
-/** Type of the data of a dragged task. */
-const TASK_TYPE = "application/x-kolas-task";
+/** Name of the text of an empty column for each status. */
+const EMPTY_TEXTS = {
+  todo: "emptyTodo",
+  doing: "emptyDoing",
+  done: "emptyDone",
+} as const satisfies Record<Status, keyof AppMessages>;
 
 /** Properties of the column. */
 interface TaskColumnProps {
@@ -18,6 +26,11 @@ interface TaskColumnProps {
   list: TaskList;
   members: Member[];
   texts: AppMessages;
+  /** Tells whether the tasks are limited by the search or the assignee. */
+  isFiltered: boolean;
+  /** Form of a new task, if it is open in this column. */
+  composer: ReactNode;
+  onCompose: () => void;
   onOpen: (taskId: string) => void;
   onDropTask: (taskId: string) => void;
 }
@@ -28,20 +41,30 @@ export function TaskColumn({
   list,
   members,
   texts,
+  isFiltered,
+  composer,
+  onCompose,
   onOpen,
   onDropTask,
 }: TaskColumnProps) {
   const [isTarget, setIsTarget] = useState(false);
+  const { status, tasks } = list;
+  const addLabel = `${texts.addTask}: ${texts[status]}`;
   return (
     <section
-      data-column={list.status}
+      data-column={status}
+      aria-label={texts[status]}
       onDragOver={(event) => {
         if (event.dataTransfer.types.includes(TASK_TYPE)) {
           event.preventDefault();
           setIsTarget(true);
         }
       }}
-      onDragLeave={() => setIsTarget(false)}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsTarget(false);
+        }
+      }}
       onDrop={(event) => {
         setIsTarget(false);
         const id = event.dataTransfer.getData(TASK_TYPE);
@@ -50,81 +73,85 @@ export function TaskColumn({
           onDropTask(id);
         }
       }}
-      className={`flex min-w-0 flex-col gap-3 rounded-2xl p-3 ${isTarget ? "bg-line/60" : "bg-hover/60"}`}
+      className={`relative flex min-h-0 min-w-0 snap-start flex-col rounded-xl ${isTarget ? "bg-line/50 ring-2 ring-foreground/30 ring-inset" : "bg-hover/50"}`}
     >
-      <h2 className="px-1 text-xl">{texts[list.status]}</h2>
-      {list.tasks.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {list.tasks.map((task) => {
-            const assignee = members.find(
-              ({ userId }) => userId === task.assigneeId,
-            );
-            return (
-              <li
-                key={task.id}
-                draggable
-                onDragStart={(event) => {
-                  event.dataTransfer.setData(TASK_TYPE, task.id);
-                  event.dataTransfer.effectAllowed = "move";
-                }}
-              >
-                <a
-                  href={`?${new URLSearchParams({ team: teamId, task: task.id })}`}
-                  data-task={task.id}
-                  draggable={false}
-                  onClick={(event) => {
-                    if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
-                      event.preventDefault();
-                      onOpen(task.id);
-                    }
-                  }}
-                  className="block rounded-xl border border-line bg-white px-3 py-2 outline-none hover:border-foreground/40 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/20"
-                >
-                  <span
-                    className={`block break-words ${task.status === "done" ? "text-muted line-through" : ""}`}
-                  >
-                    {task.title}
-                  </span>
-                  <span className="mt-1 flex gap-3 text-base text-muted">
-                    <span>{task.number}</span>
-                    {task.fileCount > 0 && (
-                      <span>
-                        {texts.files}: {task.fileCount}
-                      </span>
-                    )}
-                    {assignee && (
-                      <span className="ml-auto min-w-0 truncate">
-                        {memberName(assignee)}
-                      </span>
-                    )}
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {list.tasks.length === 0 && (
-        <p
-          className={`px-1 text-base ${list.hasError ? "text-danger" : "text-muted"}`}
-        >
-          {list.hasError
-            ? texts.failed
-            : list.isLoading
-              ? texts.loading
-              : texts.empty}
-        </p>
-      )}
-      {list.hasMore && (
+      <div className="flex h-11 shrink-0 items-center gap-2 pr-1.5 pl-3.5">
+        <StatusIcon status={status} />
+        <h2 className="text-sm tracking-normal">{texts[status]}</h2>
+        {tasks.length > 0 && (
+          <span className="text-muted tabular-nums">
+            {tasks.length}
+            {list.hasMore && "+"}
+          </span>
+        )}
         <button
           type="button"
-          disabled={list.isValidating}
-          onClick={list.showMore}
-          className={`ml-1 self-start ${TEXT_BUTTON}`}
+          onClick={onCompose}
+          aria-label={addLabel}
+          title={addLabel}
+          className={`ml-auto ${UI_ICON}`}
         >
-          {texts.more}
+          <Plus aria-hidden className="size-4" />
         </button>
-      )}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-0.5 pb-2">
+        {composer}
+        {tasks.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {tasks.map((task) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                teamId={teamId}
+                assignee={members.find(
+                  ({ userId }) => userId === task.assigneeId,
+                )}
+                texts={texts}
+                onOpen={onOpen}
+              />
+            ))}
+          </ul>
+        )}
+        {tasks.length === 0 && list.isLoading && (
+          <div role="status" aria-label={texts.loading} className="space-y-2">
+            <div className="h-18 animate-pulse rounded-lg bg-white/70" />
+            <div className="h-18 animate-pulse rounded-lg bg-white/70" />
+          </div>
+        )}
+        {tasks.length === 0 && !list.isLoading && !composer && (
+          <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-line p-4">
+            <p
+              className={`text-pretty ${list.hasError ? "text-danger" : "text-muted"}`}
+            >
+              {list.hasError
+                ? texts.failed
+                : isFiltered
+                  ? texts.notFound
+                  : texts[EMPTY_TEXTS[status]]}
+            </p>
+            {status === "todo" && !isFiltered && !list.hasError && (
+              <button
+                type="button"
+                onClick={onCompose}
+                className={UI_SECONDARY}
+              >
+                <Plus aria-hidden className="size-4" />
+                {texts.addTask}
+              </button>
+            )}
+          </div>
+        )}
+        {list.hasMore && (
+          <button
+            type="button"
+            disabled={list.isValidating}
+            onClick={list.showMore}
+            className={`self-center ${UI_SECONDARY}`}
+          >
+            {texts.more}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

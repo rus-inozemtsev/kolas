@@ -5,6 +5,12 @@ export interface Account {
   email: string | null;
 }
 
+/** Link to a page of the website. */
+export interface PageLink {
+  title: string;
+  href: string;
+}
+
 /** Role of a member of a team. */
 export type Role = "owner" | "member";
 

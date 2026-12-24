@@ -1,16 +1,22 @@
 /**
  * @see https://swr.vercel.app/docs/data-fetching
+ * @see https://lucide.dev/guide/packages/lucide-react
  */
 "use client";
 
+import { Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
 import useSWR from "swr";
 import { ActionForm } from "@/components/ActionForm";
-import { Modal } from "@/components/Modal";
+import { Key } from "@/components/Key";
+import { Modal, ModalHeader } from "@/components/Modal";
+import { StatusIcon } from "@/components/StatusIcon";
 import { TaskFiles } from "@/components/TaskFiles";
 import { ApiError, load, send } from "@/lib/api";
 import { type AppMessages, errorText } from "@/lib/messages";
-import { FIELD, PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
+import { toLine } from "@/lib/text";
 import { type Member, memberName, STATUSES, type Task } from "@/lib/types";
+import { UI_FIELD, UI_ICON, UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the task window. */
 interface TaskDialogProps {
@@ -24,7 +30,7 @@ interface TaskDialogProps {
   onClose: () => void;
 }
 
-/** Window with the fields and the files of a task. */
+/** Side window with the fields and the files of a task. */
 export function TaskDialog({
   teamId,
   taskId,
@@ -35,150 +41,223 @@ export function TaskDialog({
   onClose,
 }: TaskDialogProps) {
   const path = `/api/teams/${teamId}/tasks/${taskId}`;
+  const content = useRef<HTMLDivElement>(null);
+  const [notice, setNotice] = useState("");
   const { data: task, error } = useSWR<Task>(path, load, {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
     shouldRetryOnError: false,
   });
 
+  /** Reads the values of the fields. */
+  const read = (data: FormData) => ({
+    title: toLine(String(data.get("title"))),
+    description: String(data.get("description")).replace(/\r\n/g, "\n"),
+    status: data.get("status"),
+    assigneeId: data.get("assigneeId") || null,
+  });
+
   const save = async (data: FormData) => {
-    await send("PATCH", path, {
-      title: data.get("title"),
-      description: data.get("description"),
-      status: data.get("status"),
-      assigneeId: data.get("assigneeId") || null,
-    });
+    await send("PATCH", path, read(data));
     onChange();
     onClose();
   };
 
+  /** Deletes the task after a confirmation. */
   const remove = async () => {
-    await send("DELETE", path);
-    onChange();
-    onClose();
+    if (!window.confirm(texts.deleteTask)) {
+      return;
+    }
+    setNotice("");
+    try {
+      await send("DELETE", path);
+      onChange();
+      onClose();
+    } catch (cause) {
+      setNotice(errorText(texts, cause instanceof ApiError ? cause.code : ""));
+    }
+  };
+
+  /** Closes the window. Asks for a confirmation if there are unsaved changes. */
+  const close = () => {
+    const form = content.current?.querySelector("form");
+    const values = form && read(new FormData(form));
+    const isChanged =
+      task &&
+      values &&
+      (values.title !== task.title ||
+        values.description !== task.description ||
+        values.status !== task.status ||
+        values.assigneeId !== task.assigneeId);
+    if (!isChanged || window.confirm(texts.discard)) {
+      onClose();
+    }
   };
 
   return (
-    <Modal title={texts.task} onClose={onClose}>
-      <div className="flex flex-col gap-6">
-        <div className="flex items-baseline gap-5">
-          <h2 className="mr-auto text-2xl">
-            {texts.task}
-            {task && ` ${task.number}`}
-          </h2>
-          <button type="button" onClick={onClose} className={TEXT_BUTTON}>
-            {texts.close}
-          </button>
-        </div>
-        {!task && (
-          <p className={error ? "text-danger" : "text-muted"}>
-            {error
-              ? errorText(texts, error instanceof ApiError ? error.code : "")
-              : texts.loading}
-          </p>
-        )}
+    <Modal title={texts.task} variant="right" onClose={close}>
+      <ModalHeader closeLabel={texts.close} onClose={close}>
+        {texts.task}
         {task && (
-          <>
-            <ActionForm
-              key={task.id}
-              texts={texts}
-              className="flex flex-col gap-5"
-              onSubmit={save}
-            >
-              {(isPending) => (
-                <>
-                  <label className="block space-y-1.5">
-                    <span className="block">{texts.name}</span>
-                    <input
-                      name="title"
-                      autoFocus
-                      required
-                      maxLength={500}
-                      pattern=".*\S.*"
-                      defaultValue={task.title}
-                      className={FIELD}
-                    />
-                  </label>
-                  <label className="block space-y-1.5">
-                    <span className="block">{texts.description}</span>
+          <span className="font-normal text-muted tabular-nums">
+            {task.number}
+          </span>
+        )}
+      </ModalHeader>
+      {!task && (
+        <p className={`p-5 ${error ? "text-danger" : "text-muted"}`}>
+          {error
+            ? errorText(texts, error instanceof ApiError ? error.code : "")
+            : texts.loading}
+        </p>
+      )}
+      {task && (
+        <div ref={content} className="flex min-h-0 flex-1 flex-col">
+          <ActionForm
+            texts={texts}
+            className="flex min-h-0 flex-1 flex-col"
+            errorClassName="order-1 px-5 pt-3"
+            onSubmit={save}
+          >
+            {(isPending) => (
+              <>
+                <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-5">
+                  <textarea
+                    name="title"
+                    aria-label={texts.name}
+                    autoFocus
+                    required
+                    rows={1}
+                    maxLength={500}
+                    defaultValue={task.title}
+                    onFocus={(event) => {
+                      const { length } = event.currentTarget.value;
+                      event.currentTarget.setSelectionRange(length, length);
+                    }}
+                    onChange={(event) =>
+                      event.target.setCustomValidity(
+                        event.target.value.trim() ? "" : texts.name,
+                      )
+                    }
+                    onKeyDown={(event) => {
+                      if (
+                        event.key === "Enter" &&
+                        !event.nativeEvent.isComposing
+                      ) {
+                        event.preventDefault();
+                        event.currentTarget.form?.requestSubmit();
+                        event.stopPropagation();
+                      }
+                    }}
+                    className="-mx-2 field-sizing-content shrink-0 resize-none rounded-lg px-2 py-1 text-xl leading-snug font-semibold tracking-tight outline-none hover:bg-white focus-visible:bg-white focus-visible:ring-1 focus-visible:ring-line"
+                  />
+                  <div className="grid grid-cols-[6rem_minmax(0,1fr)] sm:grid-cols-[7rem_minmax(0,1fr)] items-center gap-y-3">
+                    <span id="status-label" className="text-muted">
+                      {texts.status}
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="status-label"
+                      className="flex w-fit max-w-full flex-wrap rounded-lg bg-hover p-1 sm:gap-1"
+                    >
+                      {STATUSES.map((status) => (
+                        <label
+                          key={status}
+                          className="flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-muted sm:px-2.5 has-checked:bg-white has-checked:font-semibold has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-foreground/40"
+                        >
+                          <input
+                            type="radio"
+                            name="status"
+                            value={status}
+                            defaultChecked={status === task.status}
+                            className="sr-only"
+                          />
+                          <span className="max-sm:hidden">
+                            <StatusIcon status={status} />
+                          </span>
+                          {texts[status]}
+                        </label>
+                      ))}
+                    </div>
+                    <label htmlFor="assignee" className="text-muted">
+                      {texts.assignee}
+                    </label>
+                    <select
+                      key={members.length}
+                      id="assignee"
+                      name="assigneeId"
+                      defaultValue={task.assigneeId ?? ""}
+                      className={`max-w-64 ${UI_FIELD}`}
+                    >
+                      <option value="">{texts.noAssignee}</option>
+                      {members.map((member) => (
+                        <option key={member.userId} value={member.userId}>
+                          {memberName(member)}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="text-muted">{texts.created}</span>
+                    <time dateTime={task.createdAt}>
+                      {new Intl.DateTimeFormat(locale, {
+                        dateStyle: "long",
+                      }).format(new Date(task.createdAt))}
+                    </time>
+                  </div>
+                  <label className="flex shrink-0 flex-col gap-2">
+                    <span className="font-semibold">{texts.description}</span>
                     <textarea
                       name="description"
-                      rows={5}
+                      rows={6}
                       maxLength={20000}
                       defaultValue={task.description}
-                      className={FIELD}
+                      placeholder={texts.descriptionHint}
+                      className="field-sizing-content min-h-32 w-full resize-none rounded-lg border border-line bg-white px-3 py-2.5 leading-relaxed outline-none placeholder:text-neutral-500 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/10"
                     />
                   </label>
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <label className="block space-y-1.5">
-                      <span className="block">{texts.status}</span>
-                      <select
-                        name="status"
-                        defaultValue={task.status}
-                        className={FIELD}
-                      >
-                        {STATUSES.map((status) => (
-                          <option key={status} value={status}>
-                            {texts[status]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="block space-y-1.5">
-                      <span className="block">{texts.assignee}</span>
-                      <select
-                        key={members.length}
-                        name="assigneeId"
-                        defaultValue={task.assigneeId ?? ""}
-                        className={FIELD}
-                      >
-                        <option value="">{texts.noAssignee}</option>
-                        {members.map((member) => (
-                          <option key={member.userId} value={member.userId}>
-                            {memberName(member)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
+                  <TaskFiles
+                    teamId={teamId}
+                    taskId={task.id}
+                    locale={locale}
+                    texts={texts}
+                    onChange={onChange}
+                  />
+                </div>
+                <div className="order-2 flex shrink-0 items-center gap-2 border-t border-line/70 px-5 py-3">
                   <button
                     type="submit"
                     disabled={isPending}
-                    className={`self-start ${PRIMARY_BUTTON}`}
+                    className={UI_PRIMARY}
                   >
                     {texts.save}
+                    <Key>⌘↵</Key>
                   </button>
-                </>
-              )}
-            </ActionForm>
-            <TaskFiles
-              teamId={teamId}
-              taskId={task.id}
-              locale={locale}
-              texts={texts}
-              onChange={onChange}
-            />
-            <ActionForm
-              texts={texts}
-              onSubmit={async () => {
-                if (window.confirm(texts.deleteTask)) {
-                  await remove();
-                }
-              }}
-            >
-              {(isPending) => (
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className={`text-danger ${TEXT_BUTTON}`}
-                >
-                  {texts.remove}
-                </button>
-              )}
-            </ActionForm>
-          </>
-        )}
-      </div>
+                  <button
+                    type="button"
+                    onClick={close}
+                    className={UI_SECONDARY}
+                  >
+                    {texts.cancel}
+                  </button>
+                  {notice && (
+                    <p role="alert" className="min-w-0 truncate text-danger">
+                      {notice}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={remove}
+                    aria-label={texts.remove}
+                    title={texts.remove}
+                    className={`ml-auto hover:text-danger ${UI_ICON}`}
+                  >
+                    <Trash2 aria-hidden className="size-4" />
+                  </button>
+                </div>
+              </>
+            )}
+          </ActionForm>
+        </div>
+      )}
     </Modal>
   );
 }

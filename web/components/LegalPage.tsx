@@ -37,7 +37,7 @@ export function LegalPage({ locale, name }: LegalPageProps) {
           paths={pagePaths(legalPath(name))}
         />
       </header>
-      <main className="prose w-full max-w-3xl flex-1 self-center py-6 text-lg prose-neutral prose-headings:font-heading">
+      <main className="prose w-full max-w-3xl flex-1 self-center py-6 text-lg prose-neutral prose-headings:">
         <h1>{title}</h1>
         <Text />
       </main>
