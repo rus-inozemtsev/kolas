@@ -195,7 +195,7 @@ export function Board({
 
   return (
     <main className="flex min-w-0 flex-1 flex-col">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 border-b border-line/70 px-4 py-2.5 md:h-bar md:flex-nowrap md:py-0">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 border-b border-line/70 px-4 py-2.5 xl:h-bar xl:flex-nowrap xl:py-0">
         <button
           type="button"
           onClick={onOpenMenu}
@@ -227,8 +227,8 @@ export function Board({
           )}
           <UserPlus aria-hidden className="size-4" />
         </button>
-        <div className="flex items-center gap-2 max-md:order-last max-md:w-full">
-          <label className="relative flex min-w-0 items-center max-md:flex-1">
+        <div className="flex items-center gap-2 max-xl:order-last max-xl:w-full xl:min-w-0">
+          <label className="relative flex min-w-0 items-center flex-1">
             <Search
               aria-hidden
               className="pointer-events-none absolute left-2.5 size-4 text-muted"
@@ -242,7 +242,7 @@ export function Board({
               placeholder={texts.search}
               aria-label={texts.search}
               maxLength={200}
-              className={`peer pl-8.5 md:w-40 lg:w-52 xl:w-72 ${UI_FIELD}`}
+              className={`peer pl-8.5 xl:w-56 xl:min-w-32 2xl:w-72 ${UI_FIELD}`}
             />
             <span className="pointer-events-none absolute right-2.5 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden">
               <Key>⌘K</Key>

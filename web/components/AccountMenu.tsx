@@ -67,7 +67,9 @@ export function AccountMenu({
         className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${UI_ITEM}`}
       >
         <Avatar name={name} isMe />
-        <span className="max-w-40 min-w-0 truncate max-xl:sr-only">{name}</span>
+        <span className="max-w-40 min-w-0 truncate max-2xl:sr-only">
+          {name}
+        </span>
         <ChevronsUpDown
           aria-hidden
           className="size-4 shrink-0 text-muted max-sm:hidden"
@@ -82,7 +84,7 @@ export function AccountMenu({
         <a href={accountUrl} className={UI_ITEM}>
           {texts.account}
         </a>
-        <a href={DOWNLOAD_URL} className={`max-sm:hidden ${UI_ITEM}`}>
+        <a href={DOWNLOAD_URL} className={UI_ITEM}>
           {download}
         </a>
         <a href={pagePaths(ABOUT_PATH)[locale]} className={UI_ITEM}>

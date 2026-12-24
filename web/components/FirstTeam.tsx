@@ -26,11 +26,13 @@ interface FirstTeamProps {
 export function FirstTeam({ locale, onCreate, children }: FirstTeamProps) {
   const { app: texts, download } = messages[locale];
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(28rem,2fr)_3fr]">
+    <div className="relative grid min-h-dvh lg:grid-cols-[minmax(28rem,2fr)_3fr]">
       <div className="flex flex-col px-6 pb-8 sm:px-10">
         <header className="flex h-bar items-center justify-between gap-4">
           <Brand locale={locale} />
-          <div className="max-w-52 min-w-0 max-sm:max-w-40">{children}</div>
+          <div className="lg:absolute lg:top-0 lg:right-10 lg:z-10 lg:flex lg:h-bar lg:items-center">
+            {children}
+          </div>
         </header>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 py-12">
           <div className="flex flex-col gap-3">

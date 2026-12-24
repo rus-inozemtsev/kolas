@@ -18,6 +18,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { TeamDialog } from "@/components/TeamDialog";
 import { TeamForm } from "@/components/TeamForm";
 import { load, send } from "@/lib/api";
+import { DOWNLOAD_URL } from "@/lib/download";
 import type { Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import type { Account, Team } from "@/lib/types";
@@ -66,7 +67,15 @@ export function Workspace({
   };
 
   const accountMenu = (
-    <AccountMenu locale={locale} account={account} accountUrl={accountUrl} />
+    <div className="flex shrink-0 items-center gap-3">
+      <a
+        href={DOWNLOAD_URL}
+        className="border-b border-foreground/25 text-sm whitespace-nowrap outline-none hover:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 max-sm:hidden"
+      >
+        {messages[locale].download}
+      </a>
+      <AccountMenu locale={locale} account={account} accountUrl={accountUrl} />
+    </div>
   );
 
   const sidebar = team && (
