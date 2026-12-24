@@ -18,7 +18,7 @@ export function NotFoundPage({ locale }: { locale: Locale }) {
         <p className="text-xl">{text}</p>
         <Link
           href={LOCALES[locale]}
-          className="ui-button ui-button-brand ui-page-size mt-4"
+          className="ui-button ui-button-secondary ui-page-size mt-4"
         >
           {home}
         </Link>
