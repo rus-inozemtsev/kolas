@@ -1,27 +1,23 @@
 /**
- * @see https://react.dev/reference/react/useActionState
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details
  * @see https://developer.mozilla.org/en-US/docs/Web/CSS/field-sizing
+ * @see https://lucide.dev/guide/packages/lucide-react
  */
-"use client";
-
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  useActionState,
-  useRef,
-} from "react";
-import type { ActionState } from "@/lib/actions";
+import { Plus } from "lucide-react";
+import { type FormEvent, type KeyboardEvent, useRef } from "react";
+import { useApp } from "@/components/AppContext";
+import { createTask } from "@/lib/task-actions";
+import { toLine } from "@/lib/text";
+import type { Status } from "@/lib/types";
 import { UI_ICON, UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the form of a new task. */
 interface TaskComposerProps {
-  action: (previous: ActionState, form: FormData) => Promise<ActionState>;
-  texts: { newTask: string; add: string; close: string };
+  teamId: string;
+  status: Status;
+  assigneeId: string | null;
   /** Name of the button that opens the form. */
   label: string;
-  /** Icon of the button. */
-  children: ReactNode;
 }
 
 /**
@@ -31,18 +27,27 @@ interface TaskComposerProps {
  * - adds the task with Enter and closes with Escape
  */
 export function TaskComposer({
-  action,
-  texts,
+  teamId,
+  status,
+  assigneeId,
   label,
-  children,
 }: TaskComposerProps) {
+  const { texts } = useApp();
   const details = useRef<HTMLDetailsElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
-  const [state, submit, isPending] = useActionState(action, {});
 
   const close = () => {
     if (details.current) {
       details.current.open = false;
+    }
+  };
+
+  const add = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const title = toLine(field.current?.value ?? "");
+    if (title) {
+      createTask(teamId, { title, status, assigneeId });
+      event.currentTarget.reset();
     }
   };
 
@@ -52,9 +57,7 @@ export function TaskComposer({
       close();
     } else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      if (!isPending) {
-        event.currentTarget.form?.requestSubmit();
-      }
+      event.currentTarget.form?.requestSubmit();
     }
   };
 
@@ -74,10 +77,10 @@ export function TaskComposer({
         title={label}
         className={`absolute top-2 right-0 cursor-pointer list-none [&::-webkit-details-marker]:hidden ${UI_ICON}`}
       >
-        {children}
+        <Plus aria-hidden className="size-4" />
       </summary>
       <form
-        action={submit}
+        onSubmit={add}
         className="mb-1.5 flex flex-col gap-2 rounded-control border border-selected-line bg-card p-3"
       >
         <textarea
@@ -86,19 +89,13 @@ export function TaskComposer({
           required
           rows={2}
           maxLength={500}
-          defaultValue={state.error && state.value}
           onKeyDown={handleKeys}
           placeholder={texts.newTask}
           aria-label={texts.newTask}
           className="field-sizing-content w-full resize-none leading-snug outline-none placeholder:text-muted pointer-coarse:text-base"
         />
-        {state.error && (
-          <p role="alert" className="text-danger">
-            {state.error}
-          </p>
-        )}
         <div className="flex gap-2">
-          <button type="submit" disabled={isPending} className={UI_PRIMARY}>
+          <button type="submit" className={UI_PRIMARY}>
             {texts.add}
           </button>
           <button type="button" onClick={close} className={UI_SECONDARY}>

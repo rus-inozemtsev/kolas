@@ -1,36 +1,28 @@
-import Link from "next/link";
+"use client";
+
 import { AccountMenu } from "@/components/AccountMenu";
 import { ActionForm } from "@/components/ActionForm";
+import { useApp } from "@/components/AppContext";
 import { AppHeader } from "@/components/AppHeader";
 import { Stage } from "@/components/Stage";
-import { joinTeam } from "@/lib/actions";
-import type { Locale } from "@/lib/locales";
-import { messages } from "@/lib/messages";
 import { APP_PATH } from "@/lib/paths";
-import type { Account } from "@/lib/types";
+import { joinTeam } from "@/lib/team-actions";
 import { UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the page. */
 interface InvitePageProps {
-  locale: Locale;
-  account: Account;
   token: string;
   /** Name of the team, or null if the invitation is not valid. */
   teamName: string | null;
 }
 
 /** Page that offers to join the team of an invitation. */
-export function InvitePage({
-  locale,
-  account,
-  token,
-  teamName,
-}: InvitePageProps) {
-  const texts = messages[locale].app;
+export function InvitePage({ token, teamName }: InvitePageProps) {
+  const { locale, texts } = useApp();
   return (
     <div className="flex min-h-(--app-height) flex-col px-6 text-sm">
       <AppHeader locale={locale}>
-        <AccountMenu locale={locale} account={account} />
+        <AccountMenu />
       </AppHeader>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 pt-12 pb-24">
         <Stage status="todo" />
@@ -41,7 +33,7 @@ export function InvitePage({
           </h1>
         </div>
         <ActionForm
-          action={joinTeam.bind(null, token)}
+          action={() => joinTeam(texts, token)}
           className="flex flex-wrap items-center gap-2"
         >
           {teamName && (
@@ -49,9 +41,9 @@ export function InvitePage({
               {texts.join}
             </button>
           )}
-          <Link href={APP_PATH} className={UI_SECONDARY}>
+          <a href={APP_PATH} className={UI_SECONDARY}>
             {texts.close}
-          </Link>
+          </a>
         </ActionForm>
       </main>
     </div>

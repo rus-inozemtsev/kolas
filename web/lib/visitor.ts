@@ -34,11 +34,14 @@ export const SIGNED_IN_SCRIPT = `(() => {
   } catch {}
 })();`;
 
-/** Inline script that takes the chosen colors from the cookie. It is for a page that the server prepared for all users. */
+/** Inline script that takes the chosen colors from the device. It is for a page that the server prepared for all users. */
 export const THEME_COOKIE_SCRIPT = `(() => {
-  const saved = /(?:^|; )${THEME_COOKIE}=(light|dark)(?:;|$)/.exec(document.cookie);
+  let saved = /(?:^|; )${THEME_COOKIE}=(light|dark)(?:;|$)/.exec(document.cookie)?.[1];
+  try {
+    saved ??= localStorage.getItem("${THEME_COOKIE}");
+  } catch {}
   if (saved) {
-    document.documentElement.dataset.colors = saved[1];
+    document.documentElement.dataset.colors = saved;
   }
 })();`;
 

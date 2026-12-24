@@ -2,8 +2,6 @@
  * @see https://react.dev/reference/react/useSyncExternalStore
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
  */
-"use client";
-
 import { useSyncExternalStore } from "react";
 import {
   getInstallWay,

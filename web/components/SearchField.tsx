@@ -1,15 +1,11 @@
 /**
- * @see https://nextjs.org/docs/app/api-reference/functions/use-router
- * @see https://nextjs.org/docs/app/api-reference/functions/use-search-params
  * @see https://lucide.dev/guide/packages/lucide-react
  */
-"use client";
-
 import { Search } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Key } from "@/components/Key";
-import { type BoardQuery, boardPath } from "@/lib/paths";
+import { navigate } from "@/lib/address";
+import { type BoardQuery, boardPath, parseAddress } from "@/lib/paths";
 
 /** Pause in typing after which the search starts, in milliseconds. */
 const DELAY = 250;
@@ -38,8 +34,6 @@ export function SearchField({
   id,
   className = "",
 }: SearchFieldProps) {
-  const router = useRouter();
-  const params = useSearchParams();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -49,9 +43,9 @@ export function SearchField({
     timer.current = setTimeout(() => {
       const next: BoardQuery = {
         q: value.trim(),
-        who: params.get("who") ?? undefined,
+        who: parseAddress(window.location.href).query.who,
       };
-      router.replace(boardPath(teamId, next), { scroll: false });
+      navigate(boardPath(teamId, next), true);
     }, delay);
   };
 

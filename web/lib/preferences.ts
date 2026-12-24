@@ -3,32 +3,21 @@
  * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
  */
 import { cookies, headers } from "next/headers";
-import { LANGUAGE_COOKIE, THEME_COOKIE } from "@/lib/cookie-names";
+import {
+  LANGUAGE_COOKIE,
+  PREFERENCE_LIFETIME,
+  STUDIO_DOMAIN,
+  THEME_COOKIE,
+} from "@/lib/cookie-names";
 import { publicUrl } from "@/lib/env";
+import { isTheme, type Theme } from "@/lib/themes";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/locales";
-
-/** Period during which the browser keeps a preference, in seconds. */
-const LIFETIME = 365 * 24 * 60 * 60;
-
-/** Domain of the products of the studio. */
-const STUDIO_DOMAIN = "plotno.by";
-
-/** Colors that the user can choose. The first ones follow the system. */
-export const THEMES = ["system", "light", "dark"] as const;
-
-/** Colors of the working part. */
-export type Theme = (typeof THEMES)[number];
-
-/** Tells whether a value is a choice of colors. */
-export function isTheme(value: unknown): value is Theme {
-  return THEMES.some((theme) => theme === value);
-}
 
 /** Returns the attributes of a cookie with a preference of this product. */
 export function preferenceCookie() {
   return {
     path: "/",
-    maxAge: LIFETIME,
+    maxAge: PREFERENCE_LIFETIME,
     sameSite: "lax",
     secure: publicUrl().protocol === "https:",
   } as const;

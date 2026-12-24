@@ -1,13 +1,9 @@
 /**
  * @see https://react.dev/reference/react/useEffectEvent
- * @see https://nextjs.org/docs/app/api-reference/functions/use-router
  */
-"use client";
-
-import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
+import { useApp } from "@/components/AppContext";
 import { UndoNotice } from "@/components/UndoNotice";
-import { updateTask } from "@/lib/actions";
 import {
   adjacentCard,
   ARROWS,
@@ -20,54 +16,40 @@ import {
   statusNear,
 } from "@/lib/board-dom";
 import { chordOf, FIELDS, hasOverlay } from "@/lib/keys";
+import { updateTask } from "@/lib/task-actions";
 import type { Status } from "@/lib/types";
 import { useBoardDrag } from "@/lib/use-board-drag";
 import { useRemoval } from "@/lib/use-removal";
-
-/** Properties of the events of the board. */
-interface BoardEventsProps {
-  teamId: string;
-  texts: { failed: string; removed: string; undo: string };
-}
+import { REJECTION_EVENT } from "@/lib/workspace";
 
 /**
- * Moves, deletes and opens the tasks of the board that the server rendered.
+ * Moves, deletes and opens the tasks of the board.
  *
  * - handles the dragging and the keys of the selected card
- * - hides a deleted card until the server deletes the task
- * - returns the focus to the changed card when the server renders the board again
+ * - returns the focus to the changed card when it appears in its new place
  * - opens the form of a new task that the address requests
- * - loads the board again when the user returns to the window
+ * - tells about the changes that the service did not accept
  */
-export function BoardEvents({ teamId, texts }: BoardEventsProps) {
-  const router = useRouter();
+export function BoardEvents({ teamId }: { teamId: string }) {
+  const { texts } = useApp();
   const [notice, setNotice] = useState("");
   const [focused, setFocused] = useState<{ id: string }>();
-  const removal = useRemoval((error) => {
-    setNotice(error ? texts.failed : "");
-    router.refresh();
-  });
+  const removal = useRemoval(teamId, "task");
 
-  const move = async (taskId: string, status: Status) => {
+  const move = (taskId: string, status: Status) => {
     const card = findCard(taskId);
     if (card?.closest("[data-column]")?.matches(`[data-column="${status}"]`)) {
       return;
     }
-    card?.setAttribute("data-moving", "");
-    const error = await updateTask(teamId, taskId, { status });
-    card?.removeAttribute("data-moving");
-    setNotice(error ?? "");
+    updateTask(teamId, taskId, { status });
+    setNotice("");
     setFocused({ id: taskId });
   };
 
   const remove = (taskId: string) => {
     setNotice("");
     adjacentCard(taskId)?.focus();
-    removal.remove({
-      id: taskId,
-      name: cardTitle(taskId) || document.title,
-      path: `/api/teams/${teamId}/tasks/${taskId}`,
-    });
+    removal.remove(taskId, cardTitle(taskId) || document.title);
   };
 
   const undo = () => {
@@ -124,7 +106,7 @@ export function BoardEvents({ teamId, texts }: BoardEventsProps) {
       }
       const status = arrow?.column && statusNear(target, arrow.column);
       if (event.shiftKey && status) {
-        actions[chord] = () => void move(taskId, status);
+        actions[chord] = () => move(taskId, status);
       }
     }
     const action = actions[chord];
@@ -145,13 +127,7 @@ export function BoardEvents({ teamId, texts }: BoardEventsProps) {
     }
   });
 
-  const refresh = useEffectEvent(() => {
-    if (document.visibilityState === "visible") {
-      router.refresh();
-    }
-  });
-
-  useBoardDrag((taskId, status) => void move(taskId, status));
+  useBoardDrag((taskId, status) => move(taskId, status));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -162,9 +138,13 @@ export function BoardEvents({ teamId, texts }: BoardEventsProps) {
     document.addEventListener("click", (event) => handleClick(event), {
       signal,
     });
-    document.addEventListener("visibilitychange", () => refresh(), { signal });
+    window.addEventListener(
+      REJECTION_EVENT,
+      () => setNotice(texts.changesRejected),
+      { signal },
+    );
     return () => controller.abort();
-  }, []);
+  }, [texts]);
 
   useEffect(openRequestedComposer, []);
 
@@ -172,15 +152,10 @@ export function BoardEvents({ teamId, texts }: BoardEventsProps) {
     if (focused && document.activeElement === document.body) {
       findCard(focused.id)?.focus();
     }
-  }, [focused, texts]);
+  }, [focused]);
 
   return (
     <>
-      <style>
-        {[...removal.hidden]
-          .map((id) => `[data-card="${id}"]{display:none}`)
-          .join("")}
-      </style>
       {notice && (
         <p role="alert" className="border-t border-line px-4 py-2 text-danger">
           {notice}

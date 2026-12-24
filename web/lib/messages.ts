@@ -1,6 +1,6 @@
 import type { IllustrationName } from "@/lib/illustrations";
 import type { Locale } from "@/lib/locales";
-import type { Theme } from "@/lib/preferences";
+import type { Theme } from "@/lib/themes";
 
 /** Texts of the task manager. */
 export interface AppMessages {
@@ -11,9 +11,14 @@ export interface AppMessages {
   update: string;
   noConnection: string;
   noConnectionText: string;
+  saveLater: string;
+  syncFailed: string;
+  signInToSync: string;
+  notSent: string;
+  changesRejected: string;
+  signOutUnsent: string;
   retry: string;
   appSettings: string;
-  installUpdate: string;
   allTasks: string;
   copyLink: string;
   findTeam: string;
@@ -107,6 +112,10 @@ export interface AppMessages {
   todo: string;
   uploading: string;
 }
+
+/** Texts of the working part with the common texts that it shows. */
+export type WorkspaceTexts = AppMessages &
+  Pick<Messages, "about" | "docs" | "download" | "languages" | "signIn">;
 
 /** Texts of the website in one language. */
 export interface Messages {
@@ -222,10 +231,18 @@ export const messages: Record<Locale, Messages> = {
       updateReady: "Ёсць новая версія",
       update: "Абнавіць",
       noConnection: "Няма сувязі",
-      noConnectionText: "Дошка адкрыецца, як толькі сувязь вернецца.",
+      noConnectionText:
+        "Гэтая каманда яшчэ не захавана на прыладзе. Дошка адкрыецца, як толькі сувязь вернецца.",
+      saveLater: "Няма сувязі, захаваем пазней",
+      syncFailed: "Не атрымалася сінхранізаваць",
+      signInToSync: "Увайдзіце, каб сінхранізаваць",
+      notSent: "Яшчэ не адпраўлена",
+      changesRejected:
+        "Частку змен не прынялі: задачу выдалілі або доступ закрыты.",
+      signOutUnsent:
+        "На прыладзе ёсць змены, якія яшчэ не адпраўлены. Калі выйсці цяпер, яны знікнуць.",
       retry: "Паспрабаваць яшчэ раз",
       appSettings: "Налады праграмы",
-      installUpdate: "Абнавіць праграму",
       allTasks: "Усе задачы",
       copyLink: "Скапіяваць спасылку",
       findTeam: "Знайсці каманду",
@@ -416,10 +433,18 @@ export const messages: Record<Locale, Messages> = {
       updateReady: "Есть новая версия",
       update: "Обновить",
       noConnection: "Нет связи",
-      noConnectionText: "Доска откроется, как только связь вернётся.",
+      noConnectionText:
+        "Эта команда ещё не сохранена на устройстве. Доска откроется, как только связь вернётся.",
+      saveLater: "Нет связи, сохраним позже",
+      syncFailed: "Не удалось синхронизировать",
+      signInToSync: "Войдите, чтобы синхронизировать",
+      notSent: "Ещё не отправлено",
+      changesRejected:
+        "Часть изменений не приняли: задачу удалили или доступ закрыт.",
+      signOutUnsent:
+        "На устройстве есть изменения, которые ещё не отправлены. Если выйти сейчас, они пропадут.",
       retry: "Попробовать ещё раз",
       appSettings: "Настройки приложения",
-      installUpdate: "Обновить приложение",
       allTasks: "Все задачи",
       copyLink: "Скопировать ссылку",
       findTeam: "Найти команду",
@@ -606,10 +631,18 @@ export const messages: Record<Locale, Messages> = {
       updateReady: "A new version is available",
       update: "Update",
       noConnection: "No connection",
-      noConnectionText: "Your board opens as soon as the connection returns.",
+      noConnectionText:
+        "This team is not on this device yet. The board opens as soon as the connection returns.",
+      saveLater: "No connection, will save later",
+      syncFailed: "Could not sync",
+      signInToSync: "Sign in to sync",
+      notSent: "Not sent yet",
+      changesRejected:
+        "Some changes were not accepted: the task was deleted or you no longer have access.",
+      signOutUnsent:
+        "This device has changes that have not been sent yet. If you sign out now, they will be lost.",
       retry: "Try again",
       appSettings: "App settings",
-      installUpdate: "Install the update",
       allTasks: "All tasks",
       copyLink: "Copy the link",
       findTeam: "Find a team",
@@ -710,3 +743,9 @@ export const messages: Record<Locale, Messages> = {
     },
   },
 };
+
+/** Returns the texts of the working part in one language. */
+export function workspaceTexts(locale: Locale): WorkspaceTexts {
+  const { app, about, docs, download, languages, signIn } = messages[locale];
+  return { ...app, about, docs, download, languages, signIn };
+}

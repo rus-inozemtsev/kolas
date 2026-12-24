@@ -3,15 +3,15 @@
  */
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { FirstTeam } from "@/components/FirstTeam";
+import { WorkspacePage } from "@/components/WorkspacePage";
+import { TEAM_COOKIE } from "@/lib/cookie-names";
 import {
   APP_PATH,
   boardPath,
   NEW_TASK_PARAM,
   NEW_TASK_PATH,
 } from "@/lib/paths";
-import { TEAM_COOKIE } from "@/lib/cookie-names";
-import { getLocale, requireSession } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 
 /**
  * First screen of the working part.
@@ -22,9 +22,8 @@ import { getLocale, requireSession } from "@/lib/session";
  */
 export default async function Page({ searchParams }: PageProps<"/app">) {
   const isNewTask = NEW_TASK_PARAM in (await searchParams);
-  const { account, teams } = await requireSession(
-    isNewTask ? NEW_TASK_PATH : APP_PATH,
-  );
+  const address = isNewTask ? NEW_TASK_PATH : APP_PATH;
+  const { teams } = await requireSession(address);
   const lastId = (await cookies()).get(TEAM_COOKIE)?.value;
   const team = teams.find(({ id }) => id === lastId) ?? teams.at(0);
   if (team) {
@@ -32,5 +31,5 @@ export default async function Page({ searchParams }: PageProps<"/app">) {
       boardPath(team.id, { [NEW_TASK_PARAM]: isNewTask ? "1" : undefined }),
     );
   }
-  return <FirstTeam locale={await getLocale()} account={account} />;
+  return <WorkspacePage address={address} />;
 }

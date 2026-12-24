@@ -6,14 +6,11 @@ import { LANGUAGE_COOKIE, TEAM_COOKIE } from "@/lib/cookie-names";
 import { type NextRequest, NextResponse } from "next/server";
 import { publicUrl } from "@/lib/env";
 import { isLocale } from "@/lib/locales";
-import { APP_PATH, boardPath, invitePath } from "@/lib/paths";
+import { APP_PATH, boardPath, invitePath, LANGUAGE_PARAM } from "@/lib/paths";
 import { languageCookie, preferenceCookie } from "@/lib/preferences";
 
 /** Address of a board with the identifier of its team. */
 const TEAM_PATTERN = new RegExp(`^${APP_PATH}/([0-9a-f-]{36})(?:/|$)`);
-
-/** Name of the parameter with the language of the page that led to the working part. */
-const LANGUAGE_PARAM = "lang";
 
 /** Returns the address in the working part for an old link to a team or an invitation. */
 function newAddress(params: URLSearchParams): string {

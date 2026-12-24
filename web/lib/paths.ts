@@ -10,9 +10,13 @@ export const START_PATH = `${APP_PATH}/start`;
  */
 export const DESKTOP_PATHS = {
   settings: `${APP_PATH}/desktop/settings`,
-  update: `${APP_PATH}/desktop/update`,
+  signIn: `${APP_PATH}/desktop/sign-in`,
   signOut: `${APP_PATH}/desktop/sign-out`,
+  language: `${APP_PATH}/desktop/language`,
 } as const;
+
+/** Address that leads to the account page of the auth service. */
+export const ACCOUNT_PATH = `${APP_PATH}/account`;
 
 /** Address of the form of a new team. */
 export const NEW_TEAM_PATH = `${APP_PATH}/new`;
@@ -25,6 +29,9 @@ export const NEW_TASK_PARAM = "new";
 
 /** Address that opens the form of a new task in the last team. */
 export const NEW_TASK_PATH = `${APP_PATH}?${NEW_TASK_PARAM}=1`;
+
+/** Name of the parameter with a language that an address of the working part sets. */
+export const LANGUAGE_PARAM = "lang";
 
 /** Parameters of the address of a board. */
 export interface BoardQuery {
@@ -40,6 +47,57 @@ export interface BoardQuery {
   done?: string;
   /** Request to open the form of a new task. */
   [NEW_TASK_PARAM]?: string;
+}
+
+/** Form of the identifier of a team. */
+const TEAM_ID_PATTERN = /^[0-9a-f-]{36}$/i;
+
+/** Names of the parameters of a board. */
+const QUERY_NAMES = [
+  "q",
+  "who",
+  "task",
+  "todo",
+  "doing",
+  "done",
+  NEW_TASK_PARAM,
+] as const satisfies (keyof BoardQuery)[];
+
+/** Screen of the working part that an address opens. */
+export interface Place {
+  /** Identifier of the team, or null outside of a team. */
+  teamId: string | null;
+  isSettings: boolean;
+  isNewTeam: boolean;
+  /** Tells whether the address is an invitation, which only the service can open. */
+  isInvite: boolean;
+  query: BoardQuery;
+}
+
+/**
+ * Finds the screen of an address of the working part.
+ *
+ * - takes the path without the root of the working part
+ * - recognizes a team by the form of its identifier
+ * - recognizes the form of a new team, the settings and an invitation
+ * - reads the parameters of the board
+ */
+export function parseAddress(address: string): Place {
+  const [path, search] = address.split("?");
+  const [first, second] = path.slice(APP_PATH.length + 1).split("/");
+  const params = new URLSearchParams(search);
+  return {
+    teamId: TEAM_ID_PATTERN.test(first) ? first : null,
+    isSettings: second === "settings",
+    isNewTeam: path === NEW_TEAM_PATH,
+    isInvite: first === "invite",
+    query: Object.fromEntries(
+      QUERY_NAMES.flatMap((name) => {
+        const value = params.get(name);
+        return value ? [[name, value]] : [];
+      }),
+    ),
+  };
 }
 
 /** Returns the address of a board without empty parameters. */

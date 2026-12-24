@@ -31,7 +31,9 @@ export function chordOf(event: KeyboardEvent): string {
 
 /** Tells whether a window or a menu is open over the page. */
 export function hasOverlay(): boolean {
-  return Boolean(document.querySelector("dialog[open], :popover-open"));
+  return Boolean(
+    document.querySelector("dialog[open], :popover-open:not([popover=manual])"),
+  );
 }
 
 /** Tells whether the keys pressed in a field type text. */

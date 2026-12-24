@@ -1,45 +1,36 @@
 /**
- * @see https://nextjs.org/docs/app/getting-started/server-and-client-components
  * @see https://lucide.dev/guide/packages/lucide-react
  */
 import { X } from "lucide-react";
+import { useApp } from "@/components/AppContext";
 import { Avatar } from "@/components/Avatar";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { InviteLink } from "@/components/InviteLink";
 import { PanelHeader } from "@/components/PanelHeader";
 import { TeamForm } from "@/components/TeamForm";
-import { deleteTeam, leaveTeam, removeMember, renameTeam } from "@/lib/actions";
-import type { Locale } from "@/lib/locales";
-import { messages } from "@/lib/messages";
-import { type Account, type Member, memberName, type Team } from "@/lib/types";
+import {
+  deleteTeam,
+  leaveTeam,
+  removeMember,
+  renameTeam,
+} from "@/lib/team-actions";
+import { type Member, memberName, type Team } from "@/lib/types";
 import { UI_ICON } from "@/lib/ui";
 
 /** Properties of the settings. */
 interface TeamSettingsProps {
-  locale: Locale;
   team: Team;
-  account: Account;
   members: Member[];
 }
 
 /** Members of a team, the invitation and the settings for the owner. */
-export function TeamSettings({
-  locale,
-  team,
-  account,
-  members,
-}: TeamSettingsProps) {
-  const texts = messages[locale].app;
+export function TeamSettings({ team, members }: TeamSettingsProps) {
+  const { account, texts } = useApp();
   const isOwner = team.role === "owner";
   const quitLabel = isOwner ? texts.deleteTeam : texts.leave;
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <PanelHeader
-        locale={locale}
-        team={team}
-        account={account}
-        title={texts.teamSettings}
-      />
+      <PanelHeader team={team} title={texts.teamSettings} />
       <div className="flex flex-1 flex-col gap-10 overflow-y-auto px-4 py-6 md:px-10 md:py-10">
         <section className="flex w-full max-w-xl flex-col gap-3">
           <h2 className="text-base">{texts.members}</h2>
@@ -68,7 +59,7 @@ export function TeamSettings({
                   )}
                   {isOwner && !isMe && (
                     <ConfirmButton
-                      action={removeMember.bind(null, team.id, member.userId)}
+                      action={() => removeMember(texts, team.id, member.userId)}
                       title={`${texts.remove}: ${name}`}
                       text={texts.removeMember}
                       confirmLabel={texts.remove}
@@ -88,22 +79,13 @@ export function TeamSettings({
           <section className="flex w-full max-w-xl flex-col gap-3">
             <h2 className="text-base">{texts.inviteSection}</h2>
             <p className="-mt-2 text-muted">{texts.inviteHint}</p>
-            <InviteLink
-              teamId={team.id}
-              texts={{
-                invite: texts.invite,
-                revoke: texts.revoke,
-                revoked: texts.revoked,
-                copy: texts.copy,
-                copied: texts.copied,
-              }}
-            />
+            <InviteLink teamId={team.id} />
           </section>
         )}
         {isOwner && (
           <section className="w-full max-w-xl">
             <TeamForm
-              action={renameTeam.bind(null, team.id)}
+              action={(_, form) => renameTeam(texts, team.id, form)}
               label={texts.name}
               name={team.name}
               submitLabel={texts.save}
@@ -114,8 +96,8 @@ export function TeamSettings({
           <ConfirmButton
             action={
               isOwner
-                ? deleteTeam.bind(null, team.id)
-                : leaveTeam.bind(null, team.id, account.id)
+                ? () => deleteTeam(texts, team.id)
+                : () => leaveTeam(texts, team.id, account.id)
             }
             title={`${quitLabel}: ${team.name}`}
             text={isOwner ? texts.deleteTeamConfirm : texts.leaveConfirm}

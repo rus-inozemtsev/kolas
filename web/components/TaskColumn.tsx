@@ -1,14 +1,13 @@
 /**
- * @see https://nextjs.org/docs/app/api-reference/components/link
  * @see https://lucide.dev/guide/packages/lucide-react
  */
 import { Plus } from "lucide-react";
-import Link from "next/link";
+import { useApp } from "@/components/AppContext";
+import { AppLink } from "@/components/AppLink";
 import { Stage } from "@/components/Stage";
 import { StatusIcon } from "@/components/StatusIcon";
 import { TaskCard } from "@/components/TaskCard";
 import { TaskComposer } from "@/components/TaskComposer";
-import { createTask } from "@/lib/actions";
 import { type Column, COLUMN_STEP } from "@/lib/board";
 import type { AppMessages } from "@/lib/messages";
 import { type BoardQuery, boardPath } from "@/lib/paths";
@@ -35,12 +34,12 @@ interface TaskColumnProps {
   column: Column;
   query: BoardQuery;
   members: Member[];
-  accountId: string;
   /** User who gets the new tasks of the column. */
   assigneeId: string | null;
   /** Tells whether the whole board has no tasks. */
   isBoardEmpty: boolean;
-  texts: AppMessages;
+  /** Tells whether the device has received only a part of the tasks. */
+  isPartial: boolean;
 }
 
 /** Column with the tasks of one status. */
@@ -49,11 +48,11 @@ export function TaskColumn({
   column: { status, items, total, hasMore, limit },
   query,
   members,
-  accountId,
   assigneeId,
   isBoardEmpty,
-  texts,
+  isPartial,
 }: TaskColumnProps) {
+  const { texts } = useApp();
   const isFiltered = Boolean(query.q || query.who);
   return (
     <section
@@ -70,12 +69,11 @@ export function TaskColumn({
       </h2>
       <div className="-m-1 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-1 pb-4 [scrollbar-width:thin]">
         <TaskComposer
-          action={createTask.bind(null, teamId, status, assigneeId)}
-          texts={{ newTask: texts.newTask, add: texts.add, close: texts.close }}
+          teamId={teamId}
+          status={status}
+          assigneeId={assigneeId}
           label={`${texts.addTask}: ${texts[status]}`}
-        >
-          <Plus aria-hidden className="size-4" />
-        </TaskComposer>
+        />
         {items.length > 0 && (
           <ul className="flex flex-col gap-1.5">
             {items.map((task) => (
@@ -87,13 +85,11 @@ export function TaskColumn({
                 assignee={members.find(
                   ({ userId }) => userId === task.assigneeId,
                 )}
-                accountId={accountId}
-                texts={texts}
               />
             ))}
           </ul>
         )}
-        {items.length === 0 && (
+        {items.length === 0 && !isPartial && (
           <div className="flex min-h-0 flex-1 flex-col items-start gap-4">
             <p className="max-w-60 text-pretty text-muted">
               {isFiltered ? texts.notFound : texts[EMPTY_TEXTS[status]]}
@@ -112,18 +108,16 @@ export function TaskColumn({
           </div>
         )}
         {hasMore && (
-          <Link
+          <AppLink
             href={boardPath(teamId, {
               ...query,
               [status]: String(limit + COLUMN_STEP),
             })}
-            scroll={false}
-            prefetch={false}
-            replace
+            isReplaced
             className={`mt-3 self-start ${UI_SECONDARY}`}
           >
             {texts.more}
-          </Link>
+          </AppLink>
         )}
       </div>
     </section>

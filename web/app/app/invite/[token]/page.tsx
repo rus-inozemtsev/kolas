@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { AppProvider } from "@/components/AppContext";
 import { InvitePage } from "@/components/InvitePage";
-import { messages } from "@/lib/messages";
+import { messages, workspaceTexts } from "@/lib/messages";
 import { invitePath } from "@/lib/paths";
 import { callApi } from "@/lib/server-api";
 import { getLocale, requireSession } from "@/lib/session";
@@ -20,12 +21,10 @@ export default async function Page({
     "GET",
     `/api/invites/${encodeURIComponent(token)}`,
   );
+  const locale = await getLocale();
   return (
-    <InvitePage
-      locale={await getLocale()}
-      account={account}
-      token={token}
-      teamName={data?.name ?? null}
-    />
+    <AppProvider value={{ locale, texts: workspaceTexts(locale), account }}>
+      <InvitePage token={token} teamName={data?.name ?? null} />
+    </AppProvider>
   );
 }

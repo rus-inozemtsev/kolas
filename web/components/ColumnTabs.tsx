@@ -1,18 +1,18 @@
 /**
  * @see https://tailwindcss.com/docs/hover-focus-and-other-states#styling-based-on-descendants
  */
+import { useApp } from "@/components/AppContext";
 import { StatusIcon } from "@/components/StatusIcon";
 import type { Column } from "@/lib/board";
-import type { AppMessages } from "@/lib/messages";
 
 /** Properties of the tabs. */
 interface ColumnTabsProps {
   columns: Column[];
-  texts: AppMessages;
 }
 
 /** Tabs that choose the visible column on a narrow screen. */
-export function ColumnTabs({ columns, texts }: ColumnTabsProps) {
+export function ColumnTabs({ columns }: ColumnTabsProps) {
+  const { texts } = useApp();
   return (
     <div
       role="radiogroup"

@@ -4,11 +4,11 @@
 "use client";
 
 import { type ReactNode, useActionState } from "react";
-import type { ActionState } from "@/lib/actions";
+import type { ActionState } from "@/lib/team-actions";
 
 /** Properties of the form. */
 interface ActionFormProps {
-  /** Server action that returns the text of an error. */
+  /** Action that returns the text of an error. */
   action: (previous: ActionState, form: FormData) => Promise<ActionState>;
   className?: string;
   children: ReactNode;

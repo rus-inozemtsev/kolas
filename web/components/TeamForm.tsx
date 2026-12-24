@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ActionForm } from "@/components/ActionForm";
-import type { ActionState } from "@/lib/actions";
+import type { ActionState } from "@/lib/team-actions";
 import { UI_FIELD, UI_PRIMARY } from "@/lib/ui";
 
 /** Properties of the form with the name of a team. */

@@ -8,7 +8,6 @@
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
 @custom-variant signed-in (&:where([data-signed-in] *));
 @custom-variant desktop (&:where([data-desktop] *));
-@custom-variant update-ready (&:where([data-update] *));
 @custom-variant app-dark (&:where([data-theme="app-dark"] *));
 
 @theme inline {

@@ -2,8 +2,6 @@
  * @see https://react.dev/reference/react/useEffect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
  */
-"use client";
-
 import { useEffect } from "react";
 import {
   chordOf,

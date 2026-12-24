@@ -2,15 +2,14 @@
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText
  * @see https://lucide.dev/guide/packages/lucide-react
  */
-"use client";
-
 import { Check, Link2 } from "lucide-react";
 import { useState } from "react";
 import { UI_ICON } from "@/lib/ui";
 
 /** Properties of the button. */
 interface CopyButtonProps {
-  value: string;
+  /** Returns the text, which depends on the browser. */
+  value: () => string;
   label: string;
   copiedLabel: string;
 }
@@ -23,7 +22,7 @@ export function CopyButton({ value, label, copiedLabel }: CopyButtonProps) {
     <button
       type="button"
       onClick={async () => {
-        await navigator.clipboard.writeText(value);
+        await navigator.clipboard.writeText(value());
         setIsCopied(true);
       }}
       onBlur={() => setIsCopied(false)}

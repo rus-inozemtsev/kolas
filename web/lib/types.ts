@@ -15,6 +15,8 @@ export interface Team {
   id: string;
   name: string;
   role: Role;
+  createdAt: string;
+  revision?: number;
 }
 
 /** Member of a team. */
@@ -23,6 +25,8 @@ export interface Member {
   name: string | null;
   email: string | null;
   role: Role;
+  createdAt: string;
+  revision?: number;
 }
 
 /** Statuses of a task in the order of the columns. */
@@ -34,12 +38,14 @@ export type Status = (typeof STATUSES)[number];
 /** Task of a team. */
 export interface Task {
   id: string;
-  number: number;
+  /** Number inside the team. The service gives it when it receives the task. */
+  number?: number;
   title: string;
   description: string;
   status: Status;
   assigneeId: string | null;
   createdAt: string;
+  revision?: number;
 }
 
 /** Task in a list. */
@@ -67,6 +73,8 @@ export interface TaskFile {
   id: string;
   name: string;
   size: number;
+  createdAt: string;
+  revision?: number;
 }
 
 /** New invitation to a team. */

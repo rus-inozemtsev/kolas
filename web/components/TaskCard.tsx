@@ -1,12 +1,11 @@
 /**
- * @see https://nextjs.org/docs/app/api-reference/components/link
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API
  * @see https://lucide.dev/guide/packages/lucide-react
  */
-import { AlignLeft, Paperclip } from "lucide-react";
-import Link from "next/link";
+import { AlignLeft, CloudUpload, Paperclip } from "lucide-react";
+import { useApp } from "@/components/AppContext";
+import { AppLink } from "@/components/AppLink";
 import { Avatar } from "@/components/Avatar";
-import type { AppMessages } from "@/lib/messages";
 import { type Member, memberName, type TaskItem } from "@/lib/types";
 
 /** Properties of the card. */
@@ -16,27 +15,17 @@ interface TaskCardProps {
   href: string;
   isOpen: boolean;
   assignee?: Member;
-  accountId: string;
-  texts: AppMessages;
 }
 
 /** Card of a task in a column. The attributes let the board select, move and delete it. */
-export function TaskCard({
-  task,
-  href,
-  isOpen,
-  assignee,
-  accountId,
-  texts,
-}: TaskCardProps) {
+export function TaskCard({ task, href, isOpen, assignee }: TaskCardProps) {
+  const { account, texts } = useApp();
   const isDone = task.status === "done";
   const isDescribed = task.status === "doing" && task.description;
   return (
     <li data-card={task.id}>
-      <Link
+      <AppLink
         href={href}
-        scroll={false}
-        prefetch={false}
         draggable
         data-task={task.id}
         aria-current={isOpen ? "true" : undefined}
@@ -52,7 +41,7 @@ export function TaskCard({
           {assignee && (
             <Avatar
               name={memberName(assignee)}
-              isMe={assignee.userId === accountId}
+              isMe={assignee.userId === account.id}
             />
           )}
         </span>
@@ -62,7 +51,13 @@ export function TaskCard({
           </span>
         )}
         <span className="mt-2 flex h-4 items-center gap-2.5 text-xs text-faint tabular-nums">
-          {task.number}
+          {task.number ?? (
+            <CloudUpload
+              role="img"
+              aria-label={texts.notSent}
+              className="size-3.5"
+            />
+          )}
           {task.description && !isDescribed && (
             <AlignLeft
               role="img"
@@ -81,7 +76,7 @@ export function TaskCard({
             </span>
           )}
         </span>
-      </Link>
+      </AppLink>
     </li>
   );
 }

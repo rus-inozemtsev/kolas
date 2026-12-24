@@ -2,10 +2,8 @@
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
  * @see https://react.dev/reference/react/useTransition
  */
-"use client";
-
 import { type ReactNode, useRef, useState, useTransition } from "react";
-import type { ActionState } from "@/lib/actions";
+import type { ActionState } from "@/lib/team-actions";
 import { UI_DANGER, UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the button. */

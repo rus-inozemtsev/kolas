@@ -1,65 +1,50 @@
 /**
- * @see https://nextjs.org/docs/app/api-reference/functions/use-router
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file
  * @see https://lucide.dev/guide/packages/lucide-react
  */
-"use client";
-
 import { FileText, Plus, X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useApp } from "@/components/AppContext";
 import { UndoNotice } from "@/components/UndoNotice";
 import { ApiError, upload } from "@/lib/api";
-import { type ErrorTexts, errorText } from "@/lib/error-text";
+import { errorText } from "@/lib/error-text";
+import { isDesktop } from "@/lib/platform";
+import { formatSize } from "@/lib/text";
 import type { TaskFile } from "@/lib/types";
 import { UI_ICON } from "@/lib/ui";
 import { useRemoval } from "@/lib/use-removal";
+import { workspace } from "@/lib/workspace";
 
 /** Properties of the file list. */
 interface TaskFilesProps {
   teamId: string;
   taskId: string;
-  files: (TaskFile & { sizeText: string })[];
-  texts: ErrorTexts & {
-    files: string;
-    addFile: string;
-    dropFiles: string;
-    uploading: string;
-    remove: string;
-    removed: string;
-    undo: string;
-  };
+  files: TaskFile[];
 }
 
 /** Files of a task with the upload, the download and the removal. */
-export function TaskFiles({ teamId, taskId, files, texts }: TaskFilesProps) {
-  const router = useRouter();
+export function TaskFiles({ teamId, taskId, files }: TaskFilesProps) {
+  const { locale, texts } = useApp();
   const input = useRef<HTMLInputElement>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
-  const describe = (error: unknown) =>
-    errorText(texts, error instanceof ApiError ? error.code : "");
+  const removal = useRemoval(teamId, "file");
 
-  const removal = useRemoval((error) => {
-    setNotice(error ? describe(error) : "");
-    router.refresh();
-  });
-  const visible = files.filter(({ id }) => !removal.hidden.has(id));
-
-  /** Uploads files one by one and stops at the first error. */
+  /** Sends the task if the service has not received it, uploads the files one by one and stops at the first error. */
   const add = async (added: File[]) => {
     setNotice("");
     setIsBusy(true);
     try {
+      await workspace().exchange();
       for (const file of added) {
         await upload(teamId, taskId, file);
       }
     } catch (error) {
-      setNotice(describe(error));
+      setNotice(errorText(texts, error instanceof ApiError ? error.code : ""));
     }
     setIsBusy(false);
-    router.refresh();
+    await workspace().exchange();
   };
 
   const handleKeys = useEffectEvent((event: KeyboardEvent) => {
@@ -98,7 +83,7 @@ export function TaskFiles({ teamId, taskId, files, texts }: TaskFilesProps) {
       className="flex shrink-0 flex-col gap-1.5"
     >
       <h3 className="text-xs text-faint">{texts.files}</h3>
-      {visible.map(({ id, name, sizeText }) => (
+      {files.map(({ id, name, size }) => (
         <div
           key={id}
           className="flex h-10 items-center gap-2.5 rounded-control border border-line bg-card pr-1 pl-3 text-[0.8125rem] pointer-coarse:h-touch"
@@ -107,23 +92,23 @@ export function TaskFiles({ teamId, taskId, files, texts }: TaskFilesProps) {
           <a
             href={`/api/teams/${teamId}/files/${id}`}
             download={name}
+            onClick={(event) => {
+              if (isDesktop()) {
+                event.preventDefault();
+                window.location.assign(event.currentTarget.href);
+              }
+            }}
             className="min-w-0 flex-1 truncate rounded outline-none hover:underline focus-visible:underline"
           >
             {name}
           </a>
           <span className="whitespace-nowrap text-faint tabular-nums">
-            {sizeText}
+            {formatSize(size, locale)}
           </span>
           <button
             type="button"
             disabled={isBusy}
-            onClick={() =>
-              removal.remove({
-                id,
-                name,
-                path: `/api/teams/${teamId}/files/${id}`,
-              })
-            }
+            onClick={() => removal.remove(id, name)}
             aria-label={`${texts.remove}: ${name}`}
             title={texts.remove}
             className={UI_ICON}

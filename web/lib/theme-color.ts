@@ -2,7 +2,7 @@
  * @see https://nextjs.org/docs/app/api-reference/functions/generate-viewport#themecolor
  */
 import type { Viewport } from "next";
-import type { Theme } from "@/lib/preferences";
+import type { Theme } from "@/lib/themes";
 
 /** Colors of the window around the page. They match the background of the working part. */
 export const APP_COLORS = { light: "#fff7ed", dark: "#0a0a0a" };

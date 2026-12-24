@@ -1,17 +1,16 @@
 /**
- * @see https://nextjs.org/docs/app/getting-started/server-and-client-components
  * @see https://lucide.dev/guide/packages/lucide-react
  */
 import { ChevronsUpDown, CircleUser, Layers, Plus, Search } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { useApp } from "@/components/AppContext";
+import { AppLink } from "@/components/AppLink";
 import { AppKeys } from "@/components/AppKeys";
 import { KeysWindow } from "@/components/KeysWindow";
 import { Sidebar, TEAMS_ID } from "@/components/Sidebar";
 import { TeamMark } from "@/components/TeamMark";
 import { TeamMenu } from "@/components/TeamMenu";
 import type { TeamSummary } from "@/lib/board";
-import type { AppMessages } from "@/lib/messages";
 import { boardPath, MINE } from "@/lib/paths";
 import type { Team } from "@/lib/types";
 
@@ -26,11 +25,9 @@ const TAB =
 interface AppShellProps extends TeamSummary {
   team: Team;
   teams: Team[];
-  accountId: string;
   /** Selected filter by the assignee, or null outside of the board. */
   who: string | null;
   query?: string;
-  texts: AppMessages;
   children: ReactNode;
 }
 
@@ -40,22 +37,19 @@ export function AppShell({
   teams,
   members,
   count,
-  accountId,
   who,
   query = "",
-  texts,
   children,
 }: AppShellProps) {
+  const { texts } = useApp();
   return (
     <div className="flex h-(--app-height) pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-sm max-md:flex-col">
       <Sidebar
         team={team}
         members={members}
         count={count}
-        accountId={accountId}
         who={who}
         query={query}
-        texts={texts}
       />
       <main className="flex min-h-0 min-w-0 flex-1 overflow-hidden border-line md:my-2 desktop:mt-0 md:mr-2 md:rounded-panel md:border md:bg-panel md:max-lg:ml-2">
         {children}
@@ -64,22 +58,22 @@ export function AppShell({
         aria-label={texts.tasks}
         className="flex shrink-0 items-center gap-1 border-t border-line px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <Link
+        <AppLink
           href={boardPath(team.id)}
           aria-current={who === "" ? "page" : undefined}
           className={TAB}
         >
           <Layers aria-hidden className="size-5" />
           {texts.tasks}
-        </Link>
-        <Link
+        </AppLink>
+        <AppLink
           href={boardPath(team.id, { who: MINE })}
           aria-current={who === MINE ? "page" : undefined}
           className={TAB}
         >
           <CircleUser aria-hidden className="size-5" />
           {texts.mine}
-        </Link>
+        </AppLink>
         {who !== null && (
           <>
             <label htmlFor={PHONE_SEARCH_ID} className={TAB}>
@@ -97,7 +91,7 @@ export function AppShell({
           </>
         )}
       </nav>
-      <TeamMenu team={team} teams={teams} texts={texts} />
+      <TeamMenu team={team} teams={teams} />
       <KeysWindow texts={texts} />
       <AppKeys />
     </div>

@@ -1,6 +1,7 @@
 /**
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
  */
+import { navigate } from "@/lib/address";
 import { NEW_TASK_PARAM } from "@/lib/paths";
 import type { Status } from "@/lib/types";
 
@@ -99,7 +100,7 @@ export function openRequestedComposer(): void {
   const url = new URL(window.location.href);
   if (url.searchParams.has(NEW_TASK_PARAM)) {
     url.searchParams.delete(NEW_TASK_PARAM);
-    window.history.replaceState(null, "", url);
+    navigate(url.pathname + url.search, true);
     openComposer();
   }
 }

@@ -1,8 +1,8 @@
 /**
- * @see https://nextjs.org/docs/app/getting-started/server-and-client-components
  * @see https://lucide.dev/guide/packages/lucide-react
  */
 import { Plus } from "lucide-react";
+import { useApp } from "@/components/AppContext";
 import { PHONE_SEARCH_ID } from "@/components/AppShell";
 import { BoardEvents } from "@/components/BoardEvents";
 import { ColumnTabs } from "@/components/ColumnTabs";
@@ -10,32 +10,29 @@ import { PanelHeader } from "@/components/PanelHeader";
 import { SearchField } from "@/components/SearchField";
 import { TaskColumn } from "@/components/TaskColumn";
 import type { Column } from "@/lib/board";
-import type { Locale } from "@/lib/locales";
-import { messages } from "@/lib/messages";
 import { type BoardQuery, MINE } from "@/lib/paths";
-import { type Account, type Member, memberName, type Team } from "@/lib/types";
+import { type Member, memberName, type Team } from "@/lib/types";
 import { UI_PRIMARY } from "@/lib/ui";
 
 /** Properties of the board. */
 interface BoardPageProps {
-  locale: Locale;
   team: Team;
-  account: Account;
   members: Member[];
   columns: Column[];
   query: BoardQuery;
+  /** Tells whether the device has received only a part of the tasks. */
+  isPartial: boolean;
 }
 
 /** Tasks of a team in three columns. */
 export function BoardPage({
-  locale,
   team,
-  account,
   members,
   columns,
   query,
+  isPartial,
 }: BoardPageProps) {
-  const texts = messages[locale].app;
+  const { account, texts } = useApp();
   const assignee =
     query.who === MINE
       ? account.id
@@ -50,7 +47,7 @@ export function BoardPage({
   const isFiltered = Boolean(query.q || query.who);
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <PanelHeader locale={locale} team={team} account={account} title={title}>
+      <PanelHeader team={team} title={title}>
         <button
           type="button"
           data-compose
@@ -72,7 +69,7 @@ export function BoardPage({
         className="mx-4 mb-3 border border-line lg:hidden md:max-lg:mt-3 md:max-lg:mb-0 max-md:not-focus-within:has-placeholder-shown:sr-only"
       />
       <div className="group/board flex min-h-0 flex-1 flex-col">
-        <ColumnTabs columns={columns} texts={texts} />
+        <ColumnTabs columns={columns} />
         <div className="grid min-h-0 flex-1 gap-x-4 overflow-x-auto px-4 md:grid-cols-[minmax(15rem,5fr)_minmax(15rem,5fr)_minmax(15rem,4fr)]">
           {columns.map((column) => (
             <TaskColumn
@@ -81,24 +78,16 @@ export function BoardPage({
               column={column}
               query={query}
               members={members}
-              accountId={account.id}
               assigneeId={assignee ?? null}
               isBoardEmpty={
                 !isFiltered && columns.every(({ total }) => total === 0)
               }
-              texts={texts}
+              isPartial={isPartial}
             />
           ))}
         </div>
       </div>
-      <BoardEvents
-        teamId={team.id}
-        texts={{
-          failed: texts.failed,
-          removed: texts.removed,
-          undo: texts.undo,
-        }}
-      />
+      <BoardEvents teamId={team.id} />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { CookieNotice } from "@/components/CookieNotice";
 import type { Locale } from "@/lib/locales";
-import type { Theme } from "@/lib/preferences";
+import type { Theme } from "@/lib/themes";
 import {
   SIGNED_IN_SCRIPT,
   THEME_COOKIE_SCRIPT,
@@ -29,8 +29,10 @@ interface DocumentProps {
   locale: Locale;
   /** Colors of the working part. The other pages have no choice of colors. */
   theme?: Theme;
-  /** Whether the page opens from the cache, where the server does not know the user. */
+  /** Whether the page is prepared for all users, without the data of the server. */
   isOffline?: boolean;
+  /** Address of the website for the page inside the Mac app. */
+  desktopSite?: string;
   children: ReactNode;
 }
 
@@ -56,6 +58,7 @@ export function Document({
   locale,
   theme,
   isOffline,
+  desktopSite,
   children,
 }: DocumentProps) {
   return (
@@ -63,6 +66,8 @@ export function Document({
       lang={locale}
       data-product="kolas"
       data-colors={theme}
+      data-desktop={desktopSite && ""}
+      data-site={desktopSite}
       className={`${commissioner.variable} antialiased`}
       suppressHydrationWarning
     >
@@ -75,7 +80,7 @@ export function Document({
       </head>
       <body>
         {children}
-        <CookieNotice locale={locale} />
+        {!desktopSite && <CookieNotice locale={locale} />}
       </body>
     </html>
   );

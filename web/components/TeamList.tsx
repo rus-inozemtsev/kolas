@@ -1,11 +1,8 @@
 /**
- * @see https://nextjs.org/docs/app/api-reference/components/link
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/toggle_event
  */
-"use client";
-
-import Link from "next/link";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { AppLink } from "@/components/AppLink";
 import { Key } from "@/components/Key";
 import { TeamMark } from "@/components/TeamMark";
 import { boardPath } from "@/lib/paths";
@@ -95,9 +92,8 @@ export function TeamList({
           const hasKey = position <= KEY_COUNT;
           return (
             <li key={team.id}>
-              <Link
+              <AppLink
                 href={boardPath(team.id)}
-                prefetch={false}
                 data-key={
                   hasKey ? `Digit${position} ⌘Digit${position}` : undefined
                 }
@@ -107,7 +103,7 @@ export function TeamList({
                 <TeamMark name={team.name} />
                 <span className="mr-auto min-w-0 truncate">{team.name}</span>
                 {hasKey && <Key>{String(position)}</Key>}
-              </Link>
+              </AppLink>
             </li>
           );
         })}
