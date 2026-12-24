@@ -28,7 +28,7 @@ export const KEYS_ID = "keys";
 
 /** Styles of an item of the panel. */
 const ITEM =
-  "flex h-8 w-full shrink-0 items-center gap-2.5 rounded-control px-2 text-left text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-field aria-[current]:bg-selected aria-[current]:font-medium aria-[current]:text-foreground";
+  "flex h-8 w-full shrink-0 items-center gap-2.5 rounded-control px-2 text-left text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset aria-[current]:bg-selected aria-[current]:font-medium aria-[current]:text-foreground";
 
 /** Properties of the panel. */
 interface SidebarProps extends TeamSummary {
@@ -43,12 +43,12 @@ export function Sidebar({ team, members, count, who, query }: SidebarProps) {
   const { account, texts } = useApp();
   const isMine = who === MINE;
   return (
-    <aside className="flex w-58 shrink-0 flex-col gap-0.5 px-2 pt-2 pb-3 text-sm max-lg:hidden">
+    <aside className="flex w-sidebar shrink-0 flex-col gap-0.5 px-2 pt-2 pb-3 text-sm max-lg:hidden">
       <button
         type="button"
         popoverTarget={TEAMS_ID}
         data-key="KeyT"
-        className="mb-2 flex h-11 items-center gap-2 rounded-control px-1.5 text-sm font-semibold outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-field"
+        className="mb-2 flex h-11 items-center gap-2 rounded-control px-1.5 text-sm font-semibold outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset"
       >
         <TeamMark name={team.name} />
         <span className="min-w-0 truncate">{team.name}</span>
@@ -94,7 +94,7 @@ export function Sidebar({ team, members, count, who, query }: SidebarProps) {
             <Avatar
               name={memberName(member)}
               isMe={member.userId === account.id}
-              className="-mx-0.5"
+              className="-mx-1"
             />
             <span className="truncate">{memberName(member)}</span>
           </AppLink>

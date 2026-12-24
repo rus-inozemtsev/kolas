@@ -22,7 +22,7 @@ export function ColumnTabs({ columns }: ColumnTabsProps) {
       {columns.map(({ status, total }) => (
         <label
           key={status}
-          className="flex h-touch min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-line text-sm font-medium text-muted has-checked:bg-selected has-checked:text-foreground has-focus-visible:border-selected-line"
+          className="flex h-touch min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-line text-sm font-medium text-muted has-checked:bg-selected has-checked:text-foreground has-focus-visible:ring-3 has-focus-visible:ring-foreground/30"
         >
           <input
             type="radio"

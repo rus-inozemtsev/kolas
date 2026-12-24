@@ -12,7 +12,6 @@ import { SignOut } from "@/components/SignOut";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { DOCS_URLS, LOCALES } from "@/lib/locales";
 import { ACCOUNT_PATH, DESKTOP_PATHS } from "@/lib/paths";
-import { UI_ITEM } from "@/lib/ui";
 
 /** Identifier of the menu. */
 const MENU_ID = "account";
@@ -27,29 +26,29 @@ export function AccountMenu() {
         type="button"
         popoverTarget={MENU_ID}
         aria-label={`${texts.account}: ${name}`}
-        className="flex shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-field focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:size-touch pointer-coarse:items-center pointer-coarse:justify-center"
+        className="flex shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 pointer-coarse:size-touch pointer-coarse:items-center pointer-coarse:justify-center"
       >
         <Avatar name={name} isMe isLarge />
       </button>
       <div
         id={MENU_ID}
         popover="auto"
-        className="fixed top-14 right-3 desktop:top-23 left-auto m-0 w-64 rounded-panel border border-line bg-surface p-1.5 text-sm text-foreground shadow-xl"
+        className="ui-menu fixed top-14 right-3 left-auto m-0 w-64 md:top-16 desktop:top-25"
       >
-        <p className="truncate px-2 pt-1 pb-2 text-xs text-muted">
+        <p className="truncate px-3 pt-1 pb-2 text-xs text-muted">
           {account.email ?? name}
         </p>
-        <a href={ACCOUNT_PATH} className={UI_ITEM}>
+        <a href={ACCOUNT_PATH} className="ui-menu-item">
           {texts.account}
         </a>
         <a
           href={DESKTOP_PATHS.settings}
-          className={`not-desktop:hidden ${UI_ITEM}`}
+          className="ui-menu-item not-desktop:hidden"
         >
           <span className="mr-auto">{texts.appSettings}</span>
           <Key>⌘,</Key>
         </a>
-        <a href={DOWNLOAD_URL} className={`desktop:hidden ${UI_ITEM}`}>
+        <a href={DOWNLOAD_URL} className="ui-menu-item desktop:hidden">
           {texts.download}
         </a>
         <InstallButton
@@ -57,10 +56,10 @@ export function AccountMenu() {
           closeLabel={texts.close}
           steps={{ phone: texts.installPhone, mac: texts.installMac }}
         />
-        <a href={DOCS_URLS[locale]} className={UI_ITEM}>
+        <a href={DOCS_URLS[locale]} className="ui-menu-item">
           {texts.docs}
         </a>
-        <a href={LOCALES[locale]} className={UI_ITEM}>
+        <a href={LOCALES[locale]} className="ui-menu-item">
           {texts.about}
         </a>
         <PreferenceChoice />

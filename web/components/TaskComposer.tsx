@@ -9,7 +9,6 @@ import { useApp } from "@/components/AppContext";
 import { createTask } from "@/lib/task-actions";
 import { toLine } from "@/lib/text";
 import type { Status } from "@/lib/types";
-import { UI_ICON, UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the form of a new task. */
 interface TaskComposerProps {
@@ -75,7 +74,7 @@ export function TaskComposer({
       <summary
         aria-label={label}
         title={label}
-        className={`absolute top-2 right-0 cursor-pointer list-none [&::-webkit-details-marker]:hidden ${UI_ICON}`}
+        className="ui-button ui-button-quiet ui-button-icon absolute top-1.5 right-0 cursor-pointer list-none [&::-webkit-details-marker]:hidden"
       >
         <Plus aria-hidden className="size-4" />
       </summary>
@@ -95,10 +94,14 @@ export function TaskComposer({
           className="field-sizing-content w-full resize-none leading-snug outline-none placeholder:text-muted pointer-coarse:text-base"
         />
         <div className="flex gap-2">
-          <button type="submit" className={UI_PRIMARY}>
+          <button type="submit" className="ui-button ui-button-primary">
             {texts.add}
           </button>
-          <button type="button" onClick={close} className={UI_SECONDARY}>
+          <button
+            type="button"
+            onClick={close}
+            className="ui-button ui-button-secondary"
+          >
             {texts.close}
           </button>
         </div>

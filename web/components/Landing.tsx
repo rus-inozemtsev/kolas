@@ -10,7 +10,7 @@ import { DOWNLOAD_URL } from "@/lib/download";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import { START_PATH } from "@/lib/paths";
-import { PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
+import { TEXT_BUTTON } from "@/lib/styles";
 
 /** Number of the advantages that all products share. They come first. */
 const COMMON_COUNT = 4;
@@ -33,7 +33,7 @@ export function Landing({ locale }: { locale: Locale }) {
               <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <a
                   href={`${START_PATH}?lang=${locale}`}
-                  className={PRIMARY_BUTTON}
+                  className="ui-button ui-button-brand ui-page-size"
                 >
                   <span className="signed-in:hidden">{texts.start}</span>
                   <span className="hidden signed-in:inline">{texts.open}</span>

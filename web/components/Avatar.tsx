@@ -25,7 +25,7 @@ export function Avatar({ name, isMe, isLarge, className = "" }: AvatarProps) {
   return (
     <span
       title={name}
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-full text-xs font-semibold ${isLarge ? "size-7" : "size-5"} ${isMe ? "bg-foreground text-background" : "bg-neutral-200 text-neutral-900 app-dark:bg-neutral-700 app-dark:text-neutral-100"} ${className}`}
+      className={`ui-avatar relative ${isLarge ? "" : "ui-avatar-small"} ${isMe ? "ui-avatar-own" : ""} ${className}`}
     >
       <span aria-hidden>{text}</span>
       <span className="sr-only">{name}</span>

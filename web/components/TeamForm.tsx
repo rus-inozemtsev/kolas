@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { ActionForm } from "@/components/ActionForm";
 import type { ActionState } from "@/lib/team-actions";
-import { UI_FIELD, UI_PRIMARY } from "@/lib/ui";
 
 /** Properties of the form with the name of a team. */
 interface TeamFormProps {
@@ -25,8 +24,8 @@ export function TeamForm({
   children,
 }: TeamFormProps) {
   return (
-    <ActionForm action={action} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5">
+    <ActionForm action={action} className="flex w-full flex-col gap-4">
+      <label className="ui-label">
         <span className="font-medium">{label}</span>
         <input
           key={name}
@@ -38,11 +37,11 @@ export function TeamForm({
           pattern=".*\S.*"
           defaultValue={name}
           placeholder={examples.join(", ")}
-          className={UI_FIELD}
+          className="ui-field"
         />
       </label>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="submit" className={UI_PRIMARY}>
+        <button type="submit" className="ui-button ui-button-primary">
           {submitLabel}
         </button>
         {children}

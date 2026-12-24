@@ -9,6 +9,7 @@
 @custom-variant signed-in (&:where([data-signed-in] *));
 @custom-variant desktop (&:where([data-desktop] *));
 @custom-variant app-dark (&:where([data-theme="app-dark"] *));
+@custom-variant website (&:where(:root:not(:has([data-bottom-bar])) *));
 
 @theme inline {
   --color-panel: var(--panel);
@@ -41,10 +42,19 @@
   padding-left: 1rem;
 }
 
+@media (width < 48rem) {
+  :root:has([data-bottom-bar]) {
+    --bottom-bar: calc(var(--bar-height) + env(safe-area-inset-bottom));
+  }
+}
+
 /** Colors of the working part inside a page of the website. */
 [data-theme="app-dark"]:not(:root) {
   --panel: var(--color-neutral-950);
   --card: var(--color-neutral-900);
+  --surface: var(--color-neutral-900);
+  --avatar: var(--color-neutral-700);
+  --avatar-text: var(--color-neutral-100);
   --foreground: var(--color-neutral-100);
   --background: var(--color-neutral-950);
   --muted: var(--color-neutral-400);

@@ -1,7 +1,6 @@
 import type { WorkspaceTexts } from "@/lib/messages";
 import { DESKTOP_PATHS } from "@/lib/paths";
 import { isDesktop } from "@/lib/platform";
-import { UI_PRIMARY } from "@/lib/ui";
 
 /** Properties of the screen. */
 interface ConnectionScreenProps {
@@ -29,7 +28,7 @@ export function ConnectionScreen({
       <button
         type="button"
         onClick={isSignedOut ? signIn : onRetry}
-        className={UI_PRIMARY}
+        className="ui-button ui-button-primary"
       >
         {isSignedOut ? texts.signIn : texts.retry}
       </button>

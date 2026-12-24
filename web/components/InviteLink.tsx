@@ -5,7 +5,6 @@ import { useState, useTransition } from "react";
 import { useApp } from "@/components/AppContext";
 import { CopyButton } from "@/components/CopyButton";
 import { createInvite, revokeInvite } from "@/lib/team-actions";
-import { UI_FIELD, UI_SECONDARY } from "@/lib/ui";
 
 /** Buttons that create an invitation, show its link and revoke it. */
 export function InviteLink({ teamId }: { teamId: string }) {
@@ -29,7 +28,7 @@ export function InviteLink({ teamId }: { teamId: string }) {
     });
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       {link && (
         <div className="flex items-center gap-1">
           <input
@@ -38,7 +37,7 @@ export function InviteLink({ teamId }: { teamId: string }) {
             value={link}
             aria-label={texts.invite}
             onFocus={(event) => event.target.select()}
-            className={UI_FIELD}
+            className="ui-field"
           />
           <CopyButton
             value={() => link}
@@ -52,7 +51,7 @@ export function InviteLink({ teamId }: { teamId: string }) {
           type="button"
           disabled={isPending}
           onClick={create}
-          className={UI_SECONDARY}
+          className="ui-button ui-button-secondary"
         >
           {texts.invite}
         </button>
@@ -60,7 +59,7 @@ export function InviteLink({ teamId }: { teamId: string }) {
           type="button"
           disabled={isPending}
           onClick={revoke}
-          className="h-control rounded-control px-3 text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 pointer-coarse:h-touch"
+          className="ui-button ui-button-quiet"
         >
           {texts.revoke}
         </button>

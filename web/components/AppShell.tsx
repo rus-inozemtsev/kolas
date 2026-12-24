@@ -19,7 +19,7 @@ export const PHONE_SEARCH_ID = "phone-search";
 
 /** Styles of an item of the bottom bar. */
 const TAB =
-  "flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs text-muted outline-none focus-visible:text-foreground aria-[current]:text-foreground";
+  "flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control text-xs text-muted outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 aria-[current]:text-foreground";
 
 /** Properties of the shell. */
 interface AppShellProps extends TeamSummary {
@@ -55,6 +55,7 @@ export function AppShell({
         {children}
       </main>
       <nav
+        data-bottom-bar
         aria-label={texts.tasks}
         className="flex shrink-0 items-center gap-1 border-t border-line px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
@@ -84,7 +85,7 @@ export function AppShell({
               type="button"
               data-compose
               aria-label={texts.newTask}
-              className="ml-1 flex h-touch w-14 shrink-0 items-center justify-center rounded-control bg-foreground text-background outline-none focus-visible:ring-3 focus-visible:ring-foreground/30"
+              className="ui-button ui-button-primary ml-1 h-touch w-14"
             >
               <Plus aria-hidden className="size-5" />
             </button>
@@ -104,10 +105,11 @@ export function TeamButton({ team }: { team: Team }) {
     <button
       type="button"
       popoverTarget={TEAMS_ID}
-      className="-ml-1.5 flex h-touch min-w-0 items-center gap-2 rounded-control px-1.5 text-base font-semibold outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-field lg:hidden"
+      aria-label={team.name}
+      className="-ml-1.5 flex h-touch min-w-0 items-center gap-2 rounded-control px-1.5 text-base font-semibold outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 lg:hidden"
     >
       <TeamMark name={team.name} />
-      <span className="min-w-0 truncate">{team.name}</span>
+      <span className="min-w-0 truncate md:@max-md:hidden">{team.name}</span>
       <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-faint" />
     </button>
   );

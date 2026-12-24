@@ -9,7 +9,6 @@ import { TEAMS_ID } from "@/components/Sidebar";
 import { TeamList } from "@/components/TeamList";
 import { NEW_TEAM_PATH, settingsPath } from "@/lib/paths";
 import type { Team } from "@/lib/types";
-import { UI_ITEM } from "@/lib/ui";
 
 /** Properties of the menu. */
 interface TeamMenuProps {
@@ -25,7 +24,7 @@ export function TeamMenu({ team, teams }: TeamMenuProps) {
       id={TEAMS_ID}
       popover="auto"
       aria-label={texts.teams}
-      className="fixed top-14 left-2 m-0 desktop:top-25 w-72 max-w-[calc(100vw-1rem)] rounded-panel border border-line bg-surface p-1.5 text-sm text-foreground shadow-xl"
+      className="ui-menu fixed top-14 left-2 m-0 w-72 max-w-[calc(100vw-1rem)] md:max-lg:top-16 desktop:top-25"
     >
       <TeamList
         teams={teams}
@@ -34,11 +33,11 @@ export function TeamMenu({ team, teams }: TeamMenuProps) {
         emptyText={texts.notFound}
       />
       <div className="mt-1.5 border-t border-line pt-1.5">
-        <AppLink href={settingsPath(team.id)} className={UI_ITEM}>
+        <AppLink href={settingsPath(team.id)} className="ui-menu-item">
           <Settings aria-hidden className="mx-1 size-4 shrink-0 text-muted" />
           {texts.teamSettings}
         </AppLink>
-        <AppLink href={NEW_TEAM_PATH} className={UI_ITEM}>
+        <AppLink href={NEW_TEAM_PATH} className="ui-menu-item">
           <Plus aria-hidden className="mx-1 size-4 shrink-0 text-muted" />
           {texts.newTeam}
         </AppLink>

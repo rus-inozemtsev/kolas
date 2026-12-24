@@ -13,7 +13,7 @@ const STYLES =
   "inline-flex h-8 items-center gap-1.5 text-xs whitespace-nowrap text-muted pointer-coarse:h-touch";
 
 /** Styles of the caption that is a button. */
-const BUTTON = `rounded-control outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-field ${STYLES}`;
+const BUTTON = `rounded-control outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 ${STYLES}`;
 
 /** Opens the sign-in: the website asks for it when the page opens again, the Mac app has its own window. */
 function signIn(): void {

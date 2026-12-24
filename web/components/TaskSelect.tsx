@@ -24,7 +24,7 @@ export function TaskSelect({
   children,
 }: TaskSelectProps) {
   return (
-    <span className="relative inline-flex h-8 max-w-56 items-center gap-1.5 rounded-full border border-line pl-3 text-sm font-medium hover:border-field has-focus-visible:border-selected-line pointer-coarse:h-touch">
+    <span className="relative inline-flex h-8 max-w-56 items-center gap-1.5 rounded-full border border-line pl-3 text-sm font-medium hover:border-field has-focus-visible:ring-3 has-focus-visible:ring-foreground/30 pointer-coarse:h-touch">
       {children}
       <select
         aria-label={label}

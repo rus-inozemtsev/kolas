@@ -149,6 +149,7 @@ export function DemoBoard({ locale }: { locale: Locale }) {
                           </span>
                           <Avatar
                             isMe={task.member === 0}
+                            className="-my-0.5"
                             name={texts.exampleMembers[task.member]}
                           />
                         </span>

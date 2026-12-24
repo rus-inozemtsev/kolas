@@ -15,7 +15,6 @@ import { boardPath } from "@/lib/paths";
 import { siteUrl } from "@/lib/platform";
 import { updateTask } from "@/lib/task-actions";
 import { type Member, memberName, type Status, STATUSES } from "@/lib/types";
-import { UI_ICON } from "@/lib/ui";
 
 /** Properties of the panel. */
 interface TaskPanelProps {
@@ -43,13 +42,13 @@ export function TaskPanel({
   return (
     <section
       aria-label={texts.task}
-      className="flex w-112 shrink-0 flex-col border-line bg-background max-md:fixed max-md:inset-0 max-md:z-30 max-md:w-full max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)] md:border-l md:bg-transparent"
+      className="flex w-80 shrink-0 flex-col lg:w-112 border-line bg-background max-md:fixed max-md:inset-0 max-md:z-30 max-md:w-full max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)] md:border-l md:bg-transparent"
     >
-      <div className="flex h-14 shrink-0 items-center gap-1 px-2 md:h-12 md:pr-3 md:pl-6">
+      <div className="flex h-bar shrink-0 items-center gap-1 px-2 md:pr-3 md:pl-6">
         <AppLink
           href={closePath}
           aria-label={texts.close}
-          className={`md:hidden ${UI_ICON}`}
+          className="ui-button ui-button-quiet ui-button-icon md:hidden"
         >
           <ArrowLeft aria-hidden className="size-5" />
         </AppLink>
@@ -68,7 +67,7 @@ export function TaskPanel({
               data-remove={taskId}
               aria-label={texts.keyDelete}
               title={texts.keyDelete}
-              className={`hover:text-danger ${UI_ICON}`}
+              className="ui-button ui-button-quiet ui-button-icon hover:text-danger"
             >
               <Trash2 aria-hidden className="size-4" />
             </button>
@@ -79,7 +78,7 @@ export function TaskPanel({
           data-close={taskId}
           aria-label={texts.close}
           title={texts.close}
-          className={`max-md:hidden ${UI_ICON}`}
+          className="ui-button ui-button-quiet ui-button-icon max-md:hidden"
         >
           <X aria-hidden className="size-4" />
         </AppLink>

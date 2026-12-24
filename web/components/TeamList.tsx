@@ -7,7 +7,6 @@ import { Key } from "@/components/Key";
 import { TeamMark } from "@/components/TeamMark";
 import { boardPath } from "@/lib/paths";
 import type { Team } from "@/lib/types";
-import { UI_ITEM } from "@/lib/ui";
 
 /** Number of teams that have their own key. */
 const KEY_COUNT = 9;
@@ -84,7 +83,7 @@ export function TeamList({
         onChange={(event) => setQuery(event.target.value)}
         placeholder={label}
         aria-label={label}
-        className="mb-1.5 h-9 w-full border-b border-line px-2 outline-none placeholder:text-muted pointer-coarse:text-base"
+        className="ui-field mb-1.5"
       />
       <ul className="max-h-80 overflow-y-auto">
         {found.map((team) => {
@@ -98,7 +97,7 @@ export function TeamList({
                   hasKey ? `Digit${position} ⌘Digit${position}` : undefined
                 }
                 aria-current={team.id === currentId ? "true" : undefined}
-                className={`aria-[current]:font-semibold ${UI_ITEM}`}
+                className="ui-menu-item aria-[current]:font-semibold"
               >
                 <TeamMark name={team.name} />
                 <span className="mr-auto min-w-0 truncate">{team.name}</span>
@@ -108,7 +107,7 @@ export function TeamList({
           );
         })}
         {found.length === 0 && (
-          <li className="px-2 py-1.5 text-muted">{emptyText}</li>
+          <li className="px-3 py-1.5 text-muted">{emptyText}</li>
         )}
       </ul>
     </div>

@@ -3,7 +3,6 @@
  */
 "use client";
 
-import { UI_PRIMARY } from "@/lib/ui";
 import { COOKIE_NOTICE_CLOSED, COOKIE_NOTICE_KEY } from "@/lib/visitor";
 
 /**
@@ -23,7 +22,7 @@ export function CloseCookieNotice({ label }: { label: string }) {
     <button
       type="button"
       onClick={closeNotice}
-      className={`${UI_PRIMARY} pointer-fine:h-10`}
+      className="ui-button ui-button-primary ui-page-size"
     >
       {label}
     </button>

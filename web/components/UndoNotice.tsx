@@ -1,5 +1,5 @@
 import { Key } from "@/components/Key";
-import { UI_NOTICE, UI_SECONDARY } from "@/lib/ui";
+import { NOTICE_PLACE } from "@/lib/ui";
 
 /** Properties of the message. */
 interface UndoNoticeProps {
@@ -18,11 +18,15 @@ export function UndoNotice({
   onUndo,
 }: UndoNoticeProps) {
   return (
-    <div role="status" className={`z-40 ${UI_NOTICE}`}>
+    <div role="status" className={`ui-notice z-40 ${NOTICE_PLACE}`}>
       <span className="min-w-0 truncate">
         {removedText}: {name}
       </span>
-      <button type="button" onClick={onUndo} className={UI_SECONDARY}>
+      <button
+        type="button"
+        onClick={onUndo}
+        className="ui-button ui-button-secondary"
+      >
         {undoText}
         <Key>⌘Z</Key>
       </button>

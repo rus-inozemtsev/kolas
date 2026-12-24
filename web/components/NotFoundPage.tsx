@@ -6,7 +6,6 @@ import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { PRIMARY_BUTTON } from "@/lib/styles";
 
 /** Page for an address that does not exist, in one language. */
 export function NotFoundPage({ locale }: { locale: Locale }) {
@@ -17,7 +16,10 @@ export function NotFoundPage({ locale }: { locale: Locale }) {
       <main className="flex max-w-text flex-1 flex-col items-start justify-center gap-4 py-16">
         <h1 className="text-3xl sm:text-4xl">{title}</h1>
         <p className="text-xl">{text}</p>
-        <Link href={LOCALES[locale]} className={`mt-4 ${PRIMARY_BUTTON}`}>
+        <Link
+          href={LOCALES[locale]}
+          className="ui-button ui-button-brand ui-page-size mt-4"
+        >
           {home}
         </Link>
       </main>

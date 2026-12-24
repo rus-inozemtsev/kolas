@@ -6,13 +6,13 @@ import { useApp } from "@/components/AppContext";
 import { PHONE_SEARCH_ID } from "@/components/AppShell";
 import { BoardEvents } from "@/components/BoardEvents";
 import { ColumnTabs } from "@/components/ColumnTabs";
+import { Key } from "@/components/Key";
 import { PanelHeader } from "@/components/PanelHeader";
 import { SearchField } from "@/components/SearchField";
 import { TaskColumn } from "@/components/TaskColumn";
 import type { Column } from "@/lib/board";
 import { type BoardQuery, MINE } from "@/lib/paths";
 import { type Member, memberName, type Team } from "@/lib/types";
-import { UI_PRIMARY } from "@/lib/ui";
 
 /** Properties of the board. */
 interface BoardPageProps {
@@ -52,13 +52,11 @@ export function BoardPage({
           type="button"
           data-compose
           data-key="KeyN ⌃⌥KeyN ⌘KeyN"
-          className={`max-md:hidden ${UI_PRIMARY}`}
+          className="ui-button ui-button-primary max-md:hidden"
         >
           <Plus aria-hidden className="size-4" />
           {texts.newTask}
-          <span aria-hidden className="opacity-50 @max-xl:hidden">
-            N
-          </span>
+          <Key className="@max-2xl:hidden">N</Key>
         </button>
       </PanelHeader>
       <SearchField
@@ -70,7 +68,7 @@ export function BoardPage({
       />
       <div className="group/board flex min-h-0 flex-1 flex-col">
         <ColumnTabs columns={columns} />
-        <div className="grid min-h-0 flex-1 gap-x-4 overflow-x-auto px-4 md:grid-cols-[minmax(15rem,5fr)_minmax(15rem,5fr)_minmax(15rem,4fr)]">
+        <div className="grid min-h-0 flex-1 gap-x-4 overflow-x-auto px-4 md:grid-cols-[minmax(14rem,5fr)_minmax(14rem,5fr)_minmax(14rem,4fr)]">
           {columns.map((column) => (
             <TaskColumn
               key={column.status}

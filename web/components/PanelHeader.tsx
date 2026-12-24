@@ -25,12 +25,12 @@ interface PanelHeaderProps {
 export function PanelHeader({ team, title, children }: PanelHeaderProps) {
   const { texts } = useApp();
   return (
-    <header className="@container flex h-14 shrink-0 items-center gap-3 border-line px-4 md:h-12 md:border-b">
+    <header className="@container flex h-bar shrink-0 items-center gap-3 border-line px-4 md:border-b">
       <TeamButton team={team} />
       <span className="flex min-w-0 items-center gap-1.5 text-sm max-lg:hidden">
         <AppLink
           href={boardPath(team.id)}
-          className="truncate text-muted outline-none hover:text-foreground focus-visible:text-foreground"
+          className="truncate rounded text-muted outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset"
         >
           {team.name}
         </AppLink>
@@ -41,7 +41,7 @@ export function PanelHeader({ team, title, children }: PanelHeaderProps) {
         <SyncState />
         <a
           href={DOWNLOAD_URL}
-          className="border-b border-foreground/25 text-sm whitespace-nowrap outline-none hover:border-foreground focus-visible:border-foreground @max-2xl:hidden desktop:hidden"
+          className="border-b border-foreground/25 text-sm whitespace-nowrap outline-none hover:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 max-md:hidden desktop:hidden"
         >
           {texts.download}
         </a>

@@ -15,7 +15,7 @@ import { THEMES } from "@/lib/themes";
 
 /** Styles of a button that chooses a setting. */
 const CHOICE =
-  "border-b border-transparent text-muted outline-none hover:text-foreground focus-visible:border-foreground aria-pressed:border-foreground aria-pressed:text-foreground pointer-coarse:py-2";
+  "border-b border-transparent text-muted outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 aria-pressed:border-foreground aria-pressed:text-foreground pointer-coarse:py-2";
 
 /** Calls a listener when the colors of the document change. */
 function subscribeToTheme(listener: () => void): () => void {
@@ -45,7 +45,7 @@ export function PreferenceChoice() {
 
   return (
     <>
-      <div className="flex items-center gap-3 px-2 py-1.5">
+      <div className="flex items-center gap-3 px-3 py-1.5">
         <span className="mr-auto">{texts.languages}</span>
         {Object.keys(LOCALES).map((language) => (
           <button
@@ -61,11 +61,11 @@ export function PreferenceChoice() {
         ))}
       </div>
       {error && (
-        <p role="alert" className="px-2 text-xs text-danger">
+        <p role="alert" className="px-3 text-xs text-danger">
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-x-3 px-2 py-1.5">
+      <div className="flex flex-wrap items-center gap-x-3 px-3 py-1.5">
         <span className="mr-auto">{texts.theme}</span>
         {THEMES.map((value) => (
           <button

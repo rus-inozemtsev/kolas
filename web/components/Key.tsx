@@ -1,10 +1,13 @@
+/** Properties of the key. */
+interface KeyProps {
+  children: string;
+  className?: string;
+}
+
 /** Name of a key next to the action that it runs. Screen readers skip it. */
-export function Key({ children }: { children: string }) {
+export function Key({ children, className = "" }: KeyProps) {
   return (
-    <kbd
-      aria-hidden
-      className="rounded border border-current/20 font-sans px-1.5 py-0.5 text-xs leading-none font-medium opacity-60 max-md:hidden"
-    >
+    <kbd aria-hidden className={`ui-key max-md:hidden ${className}`}>
       {children}
     </kbd>
   );

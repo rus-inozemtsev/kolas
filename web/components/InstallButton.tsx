@@ -8,7 +8,6 @@ import {
   promptInstall,
   subscribeToInstall,
 } from "@/lib/install";
-import { UI_ITEM, UI_PRIMARY } from "@/lib/ui";
 
 /** Identifier of the window with the steps. */
 const STEPS_ID = "install-steps";
@@ -40,7 +39,7 @@ export function InstallButton({
       <button
         type="button"
         onClick={() => void promptInstall()}
-        className={UI_ITEM}
+        className="ui-menu-item"
       >
         {label}
       </button>
@@ -48,29 +47,31 @@ export function InstallButton({
   }
   return (
     <>
-      <button type="button" popoverTarget={STEPS_ID} className={UI_ITEM}>
+      <button type="button" popoverTarget={STEPS_ID} className="ui-menu-item">
         {label}
       </button>
       <div
         id={STEPS_ID}
         popover="auto"
         aria-label={label}
-        className="m-auto w-[calc(100%-2rem)] max-w-dialog rounded-panel border border-line bg-surface p-5 text-sm text-foreground shadow-xl backdrop:bg-black/40"
+        className="ui-dialog"
       >
-        <h2 className="text-lg">{label}</h2>
-        <ol className="mt-3 flex list-decimal flex-col gap-2 pl-5">
+        <h2 className="ui-dialog-title">{label}</h2>
+        <ol className="flex list-decimal flex-col gap-2 pl-5">
           {steps[way].map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
-        <button
-          type="button"
-          popoverTarget={STEPS_ID}
-          popoverTargetAction="hide"
-          className={`mt-5 ${UI_PRIMARY}`}
-        >
-          {closeLabel}
-        </button>
+        <div className="ui-dialog-buttons">
+          <button
+            type="button"
+            popoverTarget={STEPS_ID}
+            popoverTargetAction="hide"
+            className="ui-button ui-button-primary"
+          >
+            {closeLabel}
+          </button>
+        </div>
       </div>
     </>
   );

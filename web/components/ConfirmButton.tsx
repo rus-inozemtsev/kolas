@@ -4,7 +4,6 @@
  */
 import { type ReactNode, useRef, useState, useTransition } from "react";
 import type { ActionState } from "@/lib/team-actions";
-import { UI_DANGER, UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the button. */
 interface ConfirmButtonProps {
@@ -52,31 +51,27 @@ export function ConfirmButton({
       >
         {children}
       </button>
-      <dialog
-        ref={dialog}
-        aria-label={title}
-        className="m-auto w-[calc(100%-2rem)] max-w-dialog rounded-panel border border-line bg-surface p-5 text-sm text-foreground shadow-xl backdrop:bg-black/40"
-      >
-        <h2 className="text-base wrap-break-word">{title}</h2>
-        <p className="mt-1.5 text-pretty text-muted">{text}</p>
+      <dialog ref={dialog} aria-label={title} className="ui-dialog">
+        <h2 className="ui-dialog-title wrap-break-word">{title}</h2>
+        <p className="text-pretty text-muted">{text}</p>
         {error && (
-          <p role="alert" className="mt-3 text-danger">
+          <p role="alert" className="ui-error mt-3">
             {error}
           </p>
         )}
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="ui-dialog-buttons">
           <button
             type="button"
             disabled={isPending}
             onClick={run}
-            className={`${UI_PRIMARY} ${UI_DANGER}`}
+            className="ui-button ui-button-danger"
           >
             {confirmLabel}
           </button>
           <button
             type="button"
             onClick={() => dialog.current?.close()}
-            className={UI_SECONDARY}
+            className="ui-button ui-button-secondary"
           >
             {cancelLabel}
           </button>

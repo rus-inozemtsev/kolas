@@ -4,7 +4,6 @@
  */
 import { Check, Link2 } from "lucide-react";
 import { useState } from "react";
-import { UI_ICON } from "@/lib/ui";
 
 /** Properties of the button. */
 interface CopyButtonProps {
@@ -28,7 +27,7 @@ export function CopyButton({ value, label, copiedLabel }: CopyButtonProps) {
       onBlur={() => setIsCopied(false)}
       aria-label={text}
       title={text}
-      className={UI_ICON}
+      className="ui-button ui-button-quiet ui-button-icon"
     >
       {isCopied ? (
         <Check aria-hidden className="size-4" />

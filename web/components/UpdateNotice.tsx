@@ -10,7 +10,7 @@ import {
   saveOfflineLanguage,
   watchServiceWorker,
 } from "@/lib/service-worker";
-import { UI_NOTICE, UI_SECONDARY } from "@/lib/ui";
+import { NOTICE_PLACE } from "@/lib/ui";
 
 /** Properties of the message about a new version. */
 interface UpdateNoticeProps {
@@ -34,12 +34,12 @@ export function UpdateNotice({ locale, text, action }: UpdateNoticeProps) {
     return null;
   }
   return (
-    <div role="status" className={`z-20 ${UI_NOTICE}`}>
+    <div role="status" className={`ui-notice z-20 ${NOTICE_PLACE}`}>
       {text}
       <button
         type="button"
         onClick={() => activate(worker)}
-        className={UI_SECONDARY}
+        className="ui-button ui-button-secondary"
       >
         {action}
       </button>

@@ -42,6 +42,7 @@ export function TaskCard({ task, href, isOpen, assignee }: TaskCardProps) {
             <Avatar
               name={memberName(assignee)}
               isMe={assignee.userId === account.id}
+              className="-my-0.5"
             />
           )}
         </span>

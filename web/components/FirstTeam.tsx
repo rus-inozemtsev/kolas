@@ -13,7 +13,6 @@ import { TeamForm } from "@/components/TeamForm";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { createTeam } from "@/lib/team-actions";
 import { STATUSES } from "@/lib/types";
-import { UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the screen of a new team. */
 interface FirstTeamProps {
@@ -48,7 +47,10 @@ export function FirstTeam({ backPath }: FirstTeamProps) {
             examples={texts.teamExamples}
           >
             {backPath && (
-              <AppLink href={backPath} className={UI_SECONDARY}>
+              <AppLink
+                href={backPath}
+                className="ui-button ui-button-secondary"
+              >
                 {texts.cancel}
               </AppLink>
             )}
@@ -57,7 +59,7 @@ export function FirstTeam({ backPath }: FirstTeamProps) {
         </main>
         <div className="mx-auto flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-5 max-md:hidden desktop:hidden">
           <p className="min-w-0 flex-1 basis-48 text-muted">{texts.macHint}</p>
-          <a href={DOWNLOAD_URL} className={UI_SECONDARY}>
+          <a href={DOWNLOAD_URL} className="ui-button ui-button-secondary">
             <Download aria-hidden className="size-4" />
             {texts.download}
           </a>

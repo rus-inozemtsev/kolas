@@ -11,7 +11,6 @@ import { errorText } from "@/lib/error-text";
 import { isDesktop } from "@/lib/platform";
 import { formatSize } from "@/lib/text";
 import type { TaskFile } from "@/lib/types";
-import { UI_ICON } from "@/lib/ui";
 import { useRemoval } from "@/lib/use-removal";
 import { workspace } from "@/lib/workspace";
 
@@ -98,7 +97,7 @@ export function TaskFiles({ teamId, taskId, files }: TaskFilesProps) {
                 window.location.assign(event.currentTarget.href);
               }
             }}
-            className="min-w-0 flex-1 truncate rounded outline-none hover:underline focus-visible:underline"
+            className="min-w-0 flex-1 truncate rounded outline-none hover:underline focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset"
           >
             {name}
           </a>
@@ -111,13 +110,13 @@ export function TaskFiles({ teamId, taskId, files }: TaskFilesProps) {
             onClick={() => removal.remove(id, name)}
             aria-label={`${texts.remove}: ${name}`}
             title={texts.remove}
-            className={UI_ICON}
+            className="ui-button ui-button-quiet ui-button-icon"
           >
             <X aria-hidden className="size-4" />
           </button>
         </div>
       ))}
-      <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-control border border-dashed border-line px-3 text-sm text-muted hover:border-field hover:text-foreground has-focus-visible:border-selected-line has-focus-visible:text-foreground pointer-coarse:h-touch">
+      <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-control border border-dashed border-line px-3 text-sm text-muted hover:border-field hover:text-foreground has-focus-visible:ring-3 has-focus-visible:ring-foreground/30 pointer-coarse:h-touch">
         <Plus aria-hidden className="size-4 shrink-0" />
         <span className="min-w-0 truncate">
           {isBusy ? texts.uploading : texts.dropFiles}
@@ -139,7 +138,7 @@ export function TaskFiles({ teamId, taskId, files }: TaskFilesProps) {
         />
       </label>
       {notice && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className="ui-error">
           {notice}
         </p>
       )}

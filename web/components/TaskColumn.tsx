@@ -12,7 +12,6 @@ import { type Column, COLUMN_STEP } from "@/lib/board";
 import type { AppMessages } from "@/lib/messages";
 import { type BoardQuery, boardPath } from "@/lib/paths";
 import type { Member, Status } from "@/lib/types";
-import { UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Name of the text of an empty column for each status. */
 const EMPTY_TEXTS = {
@@ -95,7 +94,11 @@ export function TaskColumn({
               {isFiltered ? texts.notFound : texts[EMPTY_TEXTS[status]]}
             </p>
             {isBoardEmpty && status === "todo" && (
-              <button type="button" data-compose className={UI_PRIMARY}>
+              <button
+                type="button"
+                data-compose
+                className="ui-button ui-button-primary"
+              >
                 <Plus aria-hidden className="size-4" />
                 {texts.newTask}
               </button>
@@ -114,7 +117,7 @@ export function TaskColumn({
               [status]: String(limit + COLUMN_STEP),
             })}
             isReplaced
-            className={`mt-3 self-start ${UI_SECONDARY}`}
+            className="ui-button ui-button-secondary mt-3 self-start"
           >
             {texts.more}
           </AppLink>

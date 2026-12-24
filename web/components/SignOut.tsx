@@ -10,7 +10,6 @@ import { LOCALES } from "@/lib/locales";
 import { DESKTOP_PATHS } from "@/lib/paths";
 import { isDesktop } from "@/lib/platform";
 import type { ActionState } from "@/lib/team-actions";
-import { UI_ITEM } from "@/lib/ui";
 import { SIGNED_IN_KEY } from "@/lib/visitor";
 import { useWorkspace } from "@/lib/use-workspace";
 import { endSession } from "@/lib/workspace";
@@ -48,7 +47,7 @@ export function SignOut() {
         text={texts.signOutUnsent}
         confirmLabel={texts.signOut}
         cancelLabel={texts.cancel}
-        className={UI_ITEM}
+        className="ui-menu-item"
       >
         {texts.signOut}
       </ConfirmButton>
@@ -59,12 +58,12 @@ export function SignOut() {
       <button
         type="button"
         onClick={async () => setError((await signOut()).error)}
-        className={UI_ITEM}
+        className="ui-menu-item"
       >
         {texts.signOut}
       </button>
       {error && (
-        <p role="alert" className="px-2 pb-1 text-xs text-danger">
+        <p role="alert" className="px-3 pb-1 text-xs text-danger">
           {error}
         </p>
       )}

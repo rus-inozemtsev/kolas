@@ -23,7 +23,7 @@ export function ActionForm({ action, className, children }: ActionFormProps) {
         {children}
       </fieldset>
       {state.error && (
-        <p role="alert" className="basis-full text-danger">
+        <p role="alert" className="ui-error basis-full">
           {state.error}
         </p>
       )}

@@ -7,7 +7,6 @@ import { AppHeader } from "@/components/AppHeader";
 import { Stage } from "@/components/Stage";
 import { APP_PATH } from "@/lib/paths";
 import { joinTeam } from "@/lib/team-actions";
-import { UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the page. */
 interface InvitePageProps {
@@ -37,11 +36,15 @@ export function InvitePage({ token, teamName }: InvitePageProps) {
           className="flex flex-wrap items-center gap-2"
         >
           {teamName && (
-            <button type="submit" autoFocus className={UI_PRIMARY}>
+            <button
+              type="submit"
+              autoFocus
+              className="ui-button ui-button-primary"
+            >
               {texts.join}
             </button>
           )}
-          <a href={APP_PATH} className={UI_SECONDARY}>
+          <a href={APP_PATH} className="ui-button ui-button-secondary">
             {texts.close}
           </a>
         </ActionForm>
