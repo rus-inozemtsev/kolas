@@ -4,6 +4,8 @@ import type { Change, ExchangeAnswer, Fields, Row } from "./protocol";
 export interface QueuedChange extends Change {
   /** Time before which the change is not sent, so that the user can cancel it, in milliseconds. */
   holdUntil?: number;
+  /** Tells whether the change was sent at least once, so that the server may have applied it. */
+  isSent?: boolean;
 }
 
 /** Copy of the records of a scope. */
@@ -78,7 +80,8 @@ function mergeRows(scope: ScopeState | undefined, added: Row[]) {
  *
  * - removes the dropped scopes with their changes and clears the replaced ones
  * - merges the rows and moves the cursors
- * - removes the finished changes from the queue and adds the new ones
+ * - removes the finished changes from the queue
+ * - replaces the known changes in their places and adds the new ones to the end
  * - returns new data and leaves the previous data unchanged
  */
 export function applyBatch<Account>(
@@ -102,17 +105,20 @@ export function applyBatch<Account>(
 
   const removed = new Set(batch.dequeued);
   const dropped = new Set(batch.dropped);
-  const added = batch.queued ?? [];
-  const known = new Set(added.map(({ id }) => id));
-  const kept = state.queue.filter(
-    ({ id, scope }) =>
-      !removed.has(id) && !dropped.has(scope) && !known.has(id),
-  );
-  const isQueueSame = kept.length === state.queue.length && added.length === 0;
+  const added = new Map(batch.queued?.map((change) => [change.id, change]));
+  const isQueueSame =
+    added.size === 0 &&
+    !state.queue.some(({ id, scope }) => removed.has(id) || dropped.has(scope));
+  const kept = state.queue
+    .filter(({ id, scope }) => !removed.has(id) && !dropped.has(scope))
+    .map((change) => added.get(change.id) ?? change);
+  for (const { id } of kept) {
+    added.delete(id);
+  }
   return {
     account: batch.account ?? state.account,
     scopes,
-    queue: isQueueSame ? state.queue : [...kept, ...added],
+    queue: isQueueSame ? state.queue : [...kept, ...added.values()],
   };
 }
 

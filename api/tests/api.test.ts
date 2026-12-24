@@ -417,6 +417,28 @@ test("stores files, counts them and deletes them with the task", async () => {
   await expect(getObject(`${teamId}/${file.id}`)).rejects.toThrow("404");
 });
 
+test("rejects a large file, also without a declared size", async () => {
+  const owner = unique("a");
+  const teamId = await createTeam(owner);
+  const { id } = await createTask(owner, teamId);
+  const path = `/teams/${teamId}/tasks/${id}/files`;
+  const part = new Uint8Array(20 * 1024 * 1024);
+  let sent = 0;
+  const body = new ReadableStream({
+    pull(controller) {
+      sent += 1;
+      controller.enqueue(part);
+      if (sent === 10) {
+        controller.close();
+      }
+    },
+  });
+  const response = await request(owner, "POST", `${path}?name=a`, body);
+  expect(response.status).toBe(413);
+  expect(sent).toBeLessThan(10);
+  expect((await call(owner, "GET", path)).body).toEqual([]);
+});
+
 test("deletes a team with everything in it", async () => {
   const owner = unique("o");
   const user = unique("m");
@@ -495,6 +517,33 @@ test("exchanges the tasks that were created without a connection", async () => {
       },
     ],
   });
+});
+
+test("changes a task whose creation comes again with other fields", async () => {
+  const owner = unique("a");
+  const member = unique("b");
+  const teamId = await createTeam(owner);
+  await join(owner, member, teamId);
+  const id = crypto.randomUUID();
+  await exchange(owner, [change(teamId, "create", id, { title: "One" })]);
+  const again = change(teamId, "create", id, { title: "Two", status: "done" });
+  expect((await exchange(owner, [again])).body.rejected).toEqual([]);
+  const { body: task } = await call(
+    owner,
+    "GET",
+    `/teams/${teamId}/tasks/${id}`,
+  );
+  expect(task).toMatchObject({ number: 1, title: "Two", status: "done" });
+
+  const foreign = change(teamId, "create", id, { title: "Three" });
+  expect((await exchange(member, [foreign])).body.rejected).toEqual([
+    { id: foreign.id, error: "invalid_change" },
+  ]);
+  await exchange(member, [change(teamId, "delete", id)]);
+  const late = change(teamId, "create", id, { title: "Four" });
+  expect((await exchange(owner, [late])).body.rejected).toEqual([
+    { id: late.id, error: "not_found" },
+  ]);
 });
 
 test("merges the changes of two members by fields", async () => {

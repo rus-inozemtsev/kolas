@@ -1,6 +1,7 @@
 /**
  * @see https://elysiajs.com/essential/life-cycle.html#parse
  * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Request/body
  */
 import { and, asc, eq } from "drizzle-orm";
 import { Elysia, t } from "elysia";
@@ -35,6 +36,31 @@ const fileParams = t.Object({
   fileId: t.String({ format: "uuid" }),
 });
 
+/**
+ * Reads the body of a request.
+ *
+ * - returns null if the declared or the received size is above the limit
+ * - stops reading when the limit is exceeded
+ */
+async function readBody(
+  request: Request,
+  limit: number,
+): Promise<ArrayBuffer | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > limit) {
+    return null;
+  }
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let size = 0;
+  for await (const chunk of request.body ?? []) {
+    size += chunk.byteLength;
+    if (size > limit) {
+      return null;
+    }
+    chunks.push(chunk);
+  }
+  return new Blob(chunks).arrayBuffer();
+}
+
 /** Condition that selects a file of a team. */
 function isFile(teamId: string, id: string) {
   return and(eq(files.teamId, teamId), eq(files.id, id));
@@ -64,8 +90,8 @@ export const fileRoutes = new Elysia({ prefix: "/teams/:teamId" })
   .post(
     "/tasks/:taskId/files",
     async ({ params: { teamId, taskId }, query, userId, request, status }) => {
-      const body = await request.arrayBuffer();
-      if (body.byteLength > MAX_FILE_SIZE) {
+      const body = await readBody(request, MAX_FILE_SIZE);
+      if (!body) {
         return status(413, { error: "file_too_large" });
       }
       if ((await db.$count(tasks, isTask(teamId, taskId))) === 0) {

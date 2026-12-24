@@ -57,6 +57,9 @@ const adapter: ServerAdapter<string> = {
     if (change.type === "update" && !known?.fields) {
       return "not_found";
     }
+    if (change.type === "create" && known) {
+      return "invalid_change";
+    }
     applied.push(change.id);
     scope.revision += 1;
     scope.rows.set(change.record, {
@@ -189,6 +192,35 @@ test("does not apply a change twice when the answer is lost", async () => {
   expect(a.read()).toEqual([{ id: "1", title: "Two" }]);
 });
 
+test("keeps a change of a new record whose creation has lost its answer", async () => {
+  const a = await connect("a");
+  a.client.create("s", "k", "1", { title: "One", text: "" });
+  isAnswerLost = true;
+  await a.client.exchange();
+  a.client.update("s", "k", "1", { title: "Two" });
+  a.client.update("s", "k", "1", { text: "More" });
+  await a.client.settle();
+  const restarted = await connect("a", a.storage);
+  restarted.client.update("s", "k", "1", { title: "Three" });
+  expect(restarted.client.getSnapshot().queue.map(({ type }) => type)).toEqual([
+    "create",
+    "update",
+  ]);
+  await restarted.client.exchange();
+  expect(restarted.rejected).toEqual([]);
+  expect(restarted.read()).toEqual([{ id: "1", title: "Three", text: "More" }]);
+});
+
+test("does not join a change that the closing page has sent", async () => {
+  const a = await connect("a");
+  a.client.create("s", "k", "1", { title: "One" });
+  a.client.flush();
+  a.client.update("s", "k", "1", { title: "Two" });
+  await a.client.exchange();
+  expect(a.rejected).toEqual([]);
+  expect(a.read()).toEqual([{ id: "1", title: "Two" }]);
+});
+
 test("drops a scope with its changes when the user loses the access", async () => {
   const b = await connect("b");
   b.client.create("other", "k", "1", { title: "Secret" });
@@ -250,6 +282,17 @@ test("holds a deletion, so that the user can cancel it", async () => {
   await a.client.exchange();
   expect(scopes.get("s")?.rows.get("1")?.fields).toBeNull();
   expect(a.read()).toEqual([]);
+});
+
+test("does not send a held deletion when another page closes", async () => {
+  const a = await connect("a");
+  a.client.create("s", "k", "1", { title: "One" });
+  await a.client.exchange();
+  const id = a.client.remove("s", "k", "1", 60_000);
+  a.client.flush();
+  a.client.cancel(id);
+  await a.client.exchange();
+  expect(a.read()).toEqual([{ id: "1", title: "One" }]);
 });
 
 test("deletion wins over a change", async () => {

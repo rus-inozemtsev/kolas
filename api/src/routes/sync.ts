@@ -93,15 +93,46 @@ async function checkAssignee<T extends { assigneeId?: string | null }>(
     : { ...fields, assigneeId: undefined };
 }
 
-/** Creates a task with the identifier and the time from the device. */
+/** Tells whether a task of a team was deleted. */
+async function isDeleted(
+  tx: Transaction,
+  teamId: string,
+  taskId: string,
+): Promise<boolean> {
+  const isRecord = and(
+    eq(deletions.teamId, teamId),
+    eq(deletions.kind, "task"),
+    eq(deletions.recordId, taskId),
+  );
+  return (await tx.$count(deletions, isRecord)) > 0;
+}
+
+/**
+ * Creates a task with the identifier and the time from the device.
+ *
+ * - changes the fields if the user has already created the task in this team
+ * - rejects a task that was deleted
+ */
 async function applyCreation(
   tx: Transaction,
   userId: string,
   { scope: teamId, record: id, fields, createdAt }: Change,
 ): Promise<Outcome> {
   const task = parse(newTaskSchema, fields);
-  if (!task || (await tx.$count(tasks, eq(tasks.id, id))) > 0) {
+  if (!task) {
     return { error: INVALID };
+  }
+  if (await isDeleted(tx, teamId, id)) {
+    return { error: NOT_FOUND };
+  }
+  const [known] = await tx
+    .select({ teamId: tasks.teamId, createdBy: tasks.createdBy })
+    .from(tasks)
+    .where(eq(tasks.id, id));
+  if (known) {
+    return known.teamId === teamId && known.createdBy === userId
+      ? applyUpdate(tx, teamId, id, task)
+      : { error: INVALID };
   }
   await createTask(tx, {
     id,
@@ -116,7 +147,9 @@ async function applyCreation(
 /** Changes the fields of a task. */
 async function applyUpdate(
   tx: Transaction,
-  { scope: teamId, record, fields }: Change,
+  teamId: string,
+  record: string,
+  fields: unknown,
 ): Promise<Outcome> {
   const change = parse(taskChangeSchema, fields);
   if (!change) {
@@ -145,7 +178,7 @@ async function applyToRecord(
     case "create":
       return applyCreation(tx, userId, change);
     case "update":
-      return applyUpdate(tx, change);
+      return applyUpdate(tx, teamId, record, change.fields);
     case "delete":
       return { files: (await deleteTask(tx, teamId, record)) ?? [] };
   }

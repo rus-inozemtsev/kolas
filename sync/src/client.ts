@@ -159,13 +159,23 @@ export function createSyncClient<Account extends { id: string }>({
     queue: readonly QueuedChange[],
   ): ExchangeRequest => ({
     account,
-    changes: queue.map(({ holdUntil: _, ...change }) => change),
+    changes: queue.map(({ holdUntil: _, isSent: __, ...change }) => change),
     cursors: Object.fromEntries(
       [...snapshot.scopes].flatMap(([id, { cursor }]) =>
         cursor === undefined ? [] : [[id, cursor]],
       ),
     ),
   });
+
+  /** Marks changes as sent, so that the next changes of their records do not join them. */
+  const markSent = (changes: readonly QueuedChange[]) => {
+    const queued = changes
+      .filter(({ isSent }) => !isSent)
+      .map((change) => ({ ...change, isSent: true }));
+    if (queued.length > 0) {
+      commit({ queued });
+    }
+  };
 
   /** Removes the data of the account from memory and from the storage. */
   const erase = async () => {
@@ -180,7 +190,7 @@ export function createSyncClient<Account extends { id: string }>({
   /**
    * Sends the queue and receives the news until both sides have the same data.
    *
-   * - sends the changes that are not on hold
+   * - sends the changes that are not on hold after their marks are saved
    * - applies the answer together with the removal of the sent changes
    * - repeats while the queue has changes or the server has more news
    */
@@ -193,6 +203,11 @@ export function createSyncClient<Account extends { id: string }>({
         inFlight.add(id);
       }
       try {
+        markSent(sent);
+        await writing;
+        if (started !== generation || !snapshot.account) {
+          return;
+        }
         const answer = await transport(
           buildRequest(snapshot.account.id, sent),
           { isFinal: false },
@@ -298,10 +313,7 @@ export function createSyncClient<Account extends { id: string }>({
         record === change.record,
     );
     const joined =
-      change.type === "update" &&
-      last &&
-      last.type !== "delete" &&
-      !inFlight.has(last.id)
+      change.type === "update" && last && last.type !== "delete" && !last.isSent
         ? last
         : undefined;
     const previous = snapshot.queue.at(-1)?.createdAt ?? 0;
@@ -382,9 +394,10 @@ export function createSyncClient<Account extends { id: string }>({
       }
     },
 
-    /** Applies an update that another client has already saved. */
+    /** Applies an update that another client has already saved, and plans an exchange for its changes on hold. */
     receive(batch: Batch<Account>): void {
       publish(applyBatch<Account>(snapshot, batch));
+      planNext();
     },
 
     /** Forgets the data that another client has erased. */
@@ -433,7 +446,8 @@ export function createSyncClient<Account extends { id: string }>({
 
     /** Cancels a change that has not been sent. */
     cancel(id: string): void {
-      if (!inFlight.has(id)) {
+      const change = snapshot.queue.find((item) => item.id === id);
+      if (change && !change.isSent) {
         commit({ dequeued: [id] });
       }
     },
@@ -441,16 +455,17 @@ export function createSyncClient<Account extends { id: string }>({
     exchange,
 
     /**
-     * Sends the queue when the page closes, without waiting for the answer.
+     * Sends the changes that are not on hold when the page closes, without waiting for the answer.
      * The changes stay in the queue, and the server recognizes them the next time.
      */
     flush(): void {
-      const queue = snapshot.queue.filter(({ id }) => !inFlight.has(id));
+      const queue = readyChanges().filter(({ id }) => !inFlight.has(id));
       if (snapshot.account && queue.length > 0) {
         const { id } = snapshot.account;
-        transport(buildRequest(id, queue.slice(0, MAX_CHANGES)), {
-          isFinal: true,
-        }).catch(() => undefined);
+        markSent(queue);
+        transport(buildRequest(id, queue), { isFinal: true }).catch(
+          () => undefined,
+        );
       }
     },
 
