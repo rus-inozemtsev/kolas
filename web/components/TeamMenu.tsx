@@ -25,7 +25,7 @@ export function TeamMenu({ team, teams, texts }: TeamMenuProps) {
       id={TEAMS_ID}
       popover="auto"
       aria-label={texts.teams}
-      className="fixed top-14 left-2 m-0 w-72 max-w-[calc(100vw-1rem)] rounded-panel border border-line bg-surface p-1.5 text-sm text-foreground shadow-xl"
+      className="fixed top-14 left-2 m-0 desktop:top-25 w-72 max-w-[calc(100vw-1rem)] rounded-panel border border-line bg-surface p-1.5 text-sm text-foreground shadow-xl"
     >
       <TeamList
         teams={teams}

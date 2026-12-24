@@ -3,12 +3,14 @@
  * @see https://nextjs.org/docs/app/guides/forms
  */
 import { Avatar } from "@/components/Avatar";
+import { Key } from "@/components/Key";
 import { SignOut } from "@/components/SignOut";
 import { setLanguage, setTheme } from "@/lib/actions";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { accountUrl } from "@/lib/env";
 import { DOCS_URLS, LOCALES, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
+import { DESKTOP_PATHS } from "@/lib/paths";
 import { getTheme, THEMES } from "@/lib/preferences";
 import type { Account } from "@/lib/types";
 import { UI_ITEM } from "@/lib/ui";
@@ -44,7 +46,7 @@ export async function AccountMenu({ locale, account }: AccountMenuProps) {
       <div
         id={MENU_ID}
         popover="auto"
-        className="fixed top-14 right-3 left-auto m-0 w-64 rounded-panel border border-line bg-surface p-1.5 text-sm text-foreground shadow-xl"
+        className="fixed top-14 right-3 desktop:top-23 left-auto m-0 w-64 rounded-panel border border-line bg-surface p-1.5 text-sm text-foreground shadow-xl"
       >
         <p className="truncate px-2 pt-1 pb-2 text-xs text-muted">
           {account.email ?? name}
@@ -52,7 +54,14 @@ export async function AccountMenu({ locale, account }: AccountMenuProps) {
         <a href={accountUrl(locale)} className={UI_ITEM}>
           {texts.account}
         </a>
-        <a href={DOWNLOAD_URL} className={UI_ITEM}>
+        <a
+          href={DESKTOP_PATHS.settings}
+          className={`not-desktop:hidden ${UI_ITEM}`}
+        >
+          <span className="mr-auto">{texts.appSettings}</span>
+          <Key>⌘,</Key>
+        </a>
+        <a href={DOWNLOAD_URL} className={`desktop:hidden ${UI_ITEM}`}>
           {download}
         </a>
         <a href={DOCS_URLS[locale]} className={UI_ITEM}>

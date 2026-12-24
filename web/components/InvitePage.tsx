@@ -28,7 +28,7 @@ export function InvitePage({
 }: InvitePageProps) {
   const texts = messages[locale].app;
   return (
-    <div className="flex min-h-dvh flex-col px-6 text-sm">
+    <div className="flex min-h-(--app-height) flex-col px-6 text-sm">
       <AppHeader locale={locale}>
         <AccountMenu locale={locale} account={account} />
       </AppHeader>

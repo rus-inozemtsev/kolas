@@ -8,7 +8,7 @@ import { UI_PRIMARY } from "@/lib/ui";
 export async function TeamMissing() {
   const { app: texts } = messages[await getLocale()];
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-start justify-center gap-6 px-6 text-sm">
+    <main className="mx-auto flex min-h-(--app-height) max-w-md flex-col items-start justify-center gap-6 px-6 text-sm">
       <h1 className="text-3xl">{texts.teamMissing}</h1>
       <Link href={APP_PATH} className={UI_PRIMARY}>
         {texts.toMyTeams}

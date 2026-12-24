@@ -47,7 +47,7 @@ export function PanelHeader({
       <div className="ml-auto flex shrink-0 items-center gap-3">
         <a
           href={DOWNLOAD_URL}
-          className="border-b border-foreground/25 text-[0.8125rem] whitespace-nowrap outline-none hover:border-foreground focus-visible:border-foreground @max-2xl:hidden"
+          className="border-b border-foreground/25 text-[0.8125rem] whitespace-nowrap outline-none hover:border-foreground focus-visible:border-foreground @max-2xl:hidden desktop:hidden"
         >
           {messages[locale].download}
         </a>

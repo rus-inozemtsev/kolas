@@ -4,6 +4,16 @@ export const APP_PATH = "/app";
 /** Address that opens the registration to a new visitor and the teams to a signed-in one. */
 export const START_PATH = `${APP_PATH}/start`;
 
+/**
+ * Addresses that the Mac app replaces with its own actions.
+ * The website has no pages at them and shows the links only in the app.
+ */
+export const DESKTOP_PATHS = {
+  settings: `${APP_PATH}/desktop/settings`,
+  update: `${APP_PATH}/desktop/update`,
+  signOut: `${APP_PATH}/desktop/sign-out`,
+} as const;
+
 /** Address of the form of a new team. */
 export const NEW_TEAM_PATH = `${APP_PATH}/new`;
 

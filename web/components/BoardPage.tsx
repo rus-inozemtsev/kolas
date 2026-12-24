@@ -54,7 +54,7 @@ export function BoardPage({
         <button
           type="button"
           data-compose
-          data-key="KeyN ⌃⌥KeyN"
+          data-key="KeyN ⌃⌥KeyN ⌘KeyN"
           className={`max-md:hidden ${UI_PRIMARY}`}
         >
           <Plus aria-hidden className="size-4" />

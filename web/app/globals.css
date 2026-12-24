@@ -7,6 +7,8 @@
 
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
 @custom-variant signed-in (&:where([data-signed-in] *));
+@custom-variant desktop (&:where([data-desktop] *));
+@custom-variant update-ready (&:where([data-update] *));
 @custom-variant app-dark (&:where([data-theme="app-dark"] *));
 
 @theme inline {
@@ -25,6 +27,19 @@
       opacity: 0;
     }
   }
+}
+
+/** Height of the working part. The header of the window takes a part of it in the Mac app. */
+:root {
+  --app-height: 100dvh;
+}
+
+:root[data-desktop] {
+  --app-height: calc(100dvh - var(--window-bar-height));
+}
+
+:root[data-fullscreen] .window-header {
+  padding-left: 1rem;
 }
 
 /** Colors of the working part inside a page of the website. */

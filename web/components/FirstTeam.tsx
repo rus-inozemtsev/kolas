@@ -28,7 +28,7 @@ interface FirstTeamProps {
 export function FirstTeam({ locale, account, backPath }: FirstTeamProps) {
   const { app: texts, download } = messages[locale];
   return (
-    <div className="relative grid min-h-dvh text-sm lg:grid-cols-[minmax(28rem,2fr)_3fr]">
+    <div className="relative grid min-h-(--app-height) text-sm lg:grid-cols-[minmax(28rem,2fr)_3fr]">
       <div className="flex flex-col px-6 pb-8 sm:px-10">
         <AppHeader locale={locale}>
           <div className="lg:absolute lg:top-0 lg:right-6 lg:z-10 lg:flex lg:h-bar lg:items-center">

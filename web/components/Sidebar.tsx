@@ -6,6 +6,7 @@
 import {
   ChevronsUpDown,
   CircleUser,
+  Download,
   Keyboard,
   Layers,
   Settings,
@@ -18,7 +19,7 @@ import { SearchField } from "@/components/SearchField";
 import { TeamMark } from "@/components/TeamMark";
 import type { TeamSummary } from "@/lib/board";
 import type { AppMessages } from "@/lib/messages";
-import { boardPath, MINE, settingsPath } from "@/lib/paths";
+import { boardPath, DESKTOP_PATHS, MINE, settingsPath } from "@/lib/paths";
 import { memberName, type Team } from "@/lib/types";
 
 /** Identifier of the menu with the teams. */
@@ -124,6 +125,14 @@ export function Sidebar({
         <Settings aria-hidden className="size-4 shrink-0" />
         {texts.teamSettings}
       </Link>
+      <a
+        href={DESKTOP_PATHS.update}
+        className={`not-update-ready:hidden ${ITEM}`}
+      >
+        <Download aria-hidden className="size-4 shrink-0" />
+        <span className="mr-auto text-foreground">{texts.installUpdate}</span>
+        <Key>⌘U</Key>
+      </a>
       <button
         type="button"
         popoverTarget={KEYS_ID}

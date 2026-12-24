@@ -4,6 +4,7 @@
  */
 import type { Metadata, Viewport } from "next";
 import { Document } from "@/components/Document";
+import { WindowHeader } from "@/components/WindowHeader";
 import { getTheme } from "@/lib/preferences";
 import { getLocale } from "@/lib/session";
 
@@ -35,6 +36,7 @@ export default async function Layout({ children }: LayoutProps<"/app">) {
   const [locale, theme] = await Promise.all([getLocale(), getTheme()]);
   return (
     <Document locale={locale} theme={theme}>
+      <WindowHeader />
       {children}
     </Document>
   );

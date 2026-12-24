@@ -4,6 +4,8 @@ import type { Theme } from "@/lib/preferences";
 
 /** Texts of the task manager. */
 export interface AppMessages {
+  appSettings: string;
+  installUpdate: string;
   allTasks: string;
   copyLink: string;
   findTeam: string;
@@ -199,6 +201,8 @@ export const messages: Record<Locale, Messages> = {
       close: "Зразумела",
     },
     app: {
+      appSettings: "Налады праграмы",
+      installUpdate: "Абнавіць праграму",
       allTasks: "Усе задачы",
       copyLink: "Скапіяваць спасылку",
       findTeam: "Знайсці каманду",
@@ -376,6 +380,8 @@ export const messages: Record<Locale, Messages> = {
       close: "Понятно",
     },
     app: {
+      appSettings: "Настройки приложения",
+      installUpdate: "Обновить приложение",
       allTasks: "Все задачи",
       copyLink: "Скопировать ссылку",
       findTeam: "Найти команду",
@@ -552,6 +558,8 @@ export const messages: Record<Locale, Messages> = {
       close: "Got it",
     },
     app: {
+      appSettings: "App settings",
+      installUpdate: "Install the update",
       allTasks: "All tasks",
       copyLink: "Copy the link",
       findTeam: "Find a team",

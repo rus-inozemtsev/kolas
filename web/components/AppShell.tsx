@@ -47,7 +47,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   return (
-    <div className="flex h-dvh pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-sm max-md:flex-col">
+    <div className="flex h-(--app-height) pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-sm max-md:flex-col">
       <Sidebar
         team={team}
         members={members}
@@ -57,7 +57,7 @@ export function AppShell({
         query={query}
         texts={texts}
       />
-      <main className="flex min-h-0 min-w-0 flex-1 overflow-hidden border-line md:my-2 md:mr-2 md:rounded-panel md:border md:bg-panel md:max-lg:ml-2">
+      <main className="flex min-h-0 min-w-0 flex-1 overflow-hidden border-line md:my-2 desktop:mt-0 md:mr-2 md:rounded-panel md:border md:bg-panel md:max-lg:ml-2">
         {children}
       </main>
       <nav
