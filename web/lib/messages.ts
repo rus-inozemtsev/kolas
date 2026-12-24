@@ -95,7 +95,9 @@ export interface Messages {
   headline: string;
   lead: string;
   languages: string;
-  ornament: string;
+  /** Description of the picture on the first screen. */
+  picture: string;
+  demo: { title: string; hint: string; touchHint: string };
   features: { illustration: IllustrationName; title: string; text: string }[];
   start: string;
   signIn: string;
@@ -120,7 +122,13 @@ export const messages: Record<Locale, Messages> = {
     headline: "Задачы ўсіх вашых каманд у\u00a0адным месцы",
     lead: "Праца, сям’я, свой праект. У кожнай каманды ў Kolas свае задачы і ўдзельнікі, а вы пераключаецеся паміж імі адным націскам. Усё асноўнае даступна з клавіятуры.",
     languages: "Мова",
-    ornament: "Арнамент «Колас»: сноп з чырвоных крыжыкаў",
+    picture: "Вышыўка: парастак, малады колас і спелы колас",
+    demo: {
+      title: "Прыклад дошкі",
+      hint: "Паспрабуйце: перацягніце задачу або ссуньце яе клавішамі ⇧← і ⇧→.",
+      touchHint:
+        "Паспрабуйце: націсніце на задачу, і яна пяройдзе ў наступную калонку.",
+    },
     features: [
       {
         illustration: "code",
@@ -282,7 +290,13 @@ export const messages: Record<Locale, Messages> = {
     headline: "Задачи всех ваших команд в\u00a0одном месте",
     lead: "Работа, семья, свой проект. У каждой команды в Kolas свои задачи и участники, а вы переключаетесь между ними одним нажатием. Всё основное доступно с клавиатуры.",
     languages: "Язык",
-    ornament: "Орнамент «Колас»: сноп из красных крестиков",
+    picture: "Вышивка: росток, молодой колос и спелый колос",
+    demo: {
+      title: "Пример доски",
+      hint: "Попробуйте: перетащите задачу или сдвиньте её клавишами ⇧← и ⇧→.",
+      touchHint:
+        "Попробуйте: нажмите на задачу, и она перейдёт в следующую колонку.",
+    },
     features: [
       {
         illustration: "code",
@@ -444,7 +458,12 @@ export const messages: Record<Locale, Messages> = {
     headline: "The tasks of all your teams in\u00a0one place",
     lead: "Work, family, a project of your own. Every team in Kolas has its own tasks and members, and you switch between them in a moment. Everything essential works from the keyboard.",
     languages: "Language",
-    ornament: "The “Kolas” ornament: a sheaf of red cross-stitches",
+    picture: "Cross-stitch: a sprout, a young ear and a ripe ear of grain",
+    demo: {
+      title: "Example of a board",
+      hint: "Try it: drag a task, or move it with ⇧← and ⇧→.",
+      touchHint: "Try it: tap a task and it moves to the next column.",
+    },
     features: [
       {
         illustration: "code",

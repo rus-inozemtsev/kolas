@@ -8,12 +8,11 @@
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
 
 @theme {
-  --animate-stitch: stitch 350ms ease-out backwards;
+  --animate-grow: grow 350ms ease-out backwards;
 
-  @keyframes stitch {
+  @keyframes grow {
     from {
       opacity: 0;
-      transform: scale(0.3);
     }
   }
 }

@@ -1,10 +1,10 @@
 /**
  * @see https://tailwindcss.com/docs/responsive-design
  */
-import { ExampleBoard } from "@/components/ExampleBoard";
+import { DemoBoard } from "@/components/DemoBoard";
+import { Field } from "@/components/Field";
 import { Footer } from "@/components/Footer";
 import { Illustration } from "@/components/Illustration";
-import { Sheaf } from "@/components/Sheaf";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { authPageUrl } from "@/lib/env";
@@ -29,7 +29,7 @@ export function Landing({ locale, isSignedIn }: LandingProps) {
         paths={isSignedIn ? pagePaths(ABOUT_PATH) : LOCALES}
       />
       <main className="flex flex-1 flex-col justify-center gap-16 py-16">
-        <section className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
+        <section className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
           <div className="flex flex-col items-start gap-4">
             <h1 className="text-4xl leading-tight text-balance sm:text-5xl sm:leading-tight">
               {texts.headline}
@@ -50,16 +50,9 @@ export function Landing({ locale, isSignedIn }: LandingProps) {
               </a>
             </div>
           </div>
-          <div className="order-first size-40 rounded-[2rem] bg-brand-tile p-4 text-brand-stitch md:order-none md:size-72 md:rounded-[3rem] md:p-7">
-            <Sheaf className="size-full" label={texts.ornament} isAnimated />
-          </div>
+          <Field label={texts.picture} className="w-67.5 shrink-0 lg:w-108" />
         </section>
-        <div
-          aria-hidden
-          className="flex h-88 gap-3 overflow-hidden rounded-3xl bg-stone-200/70 p-4 text-sm [mask-image:linear-gradient(black_70%,transparent)] max-md:h-72 max-md:*:min-w-60"
-        >
-          <ExampleBoard locale={locale} columnClassName="h-96" />
-        </div>
+        <DemoBoard locale={locale} />
         <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {texts.features.slice(0, 4).map(({ illustration, title, text }) => (
             <li key={illustration}>
@@ -69,7 +62,7 @@ export function Landing({ locale, isSignedIn }: LandingProps) {
             </li>
           ))}
         </ul>
-        <ul className="grid gap-x-12 gap-y-10 border-t border-stone-300 pt-16 md:grid-cols-2">
+        <ul className="grid gap-x-12 gap-y-10 border-t border-brand-line pt-16 md:grid-cols-2">
           {texts.features.slice(4).map(({ illustration, title, text }) => (
             <li key={illustration} className="flex items-start gap-6">
               <Illustration name={illustration} className="size-26 shrink-0" />
