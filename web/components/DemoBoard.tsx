@@ -14,6 +14,9 @@ import { STATUSES } from "@/lib/types";
 /** Type of the data of a dragged example. */
 const EXAMPLE_TYPE = "application/x-kolas-example";
 
+/** Styles of the width of each column. */
+const WIDTHS = ["md:flex-5", "md:flex-4", "md:flex-3"];
+
 /** Change of the column for each key pressed with Shift. */
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
@@ -96,58 +99,62 @@ export function DemoBoard({ locale }: { locale: Locale }) {
               setTarget(undefined);
               move(Number(event.dataTransfer.getData(EXAMPLE_TYPE)), column);
             }}
-            className={`flex flex-1 snap-start flex-col rounded-panel max-md:min-w-64 ${target === column ? "bg-line/50" : "bg-hover/60"}`}
+            className={`h-full snap-start max-md:w-64 max-md:shrink-0 ${WIDTHS[column]}`}
           >
-            <p className="flex h-11 shrink-0 items-center gap-2 px-3.5 font-semibold">
-              <StatusIcon status={status} />
-              {texts[status]}
-            </p>
-            <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-0.5 pb-2">
-              {tasks
-                .filter((task) => task.column === column)
-                .map((task) => (
-                  <li
-                    key={task.number}
-                    draggable
-                    onDragStart={(event) => {
-                      event.dataTransfer.setData(
-                        EXAMPLE_TYPE,
-                        String(task.number),
-                      );
-                      event.dataTransfer.effectAllowed = "move";
-                    }}
-                  >
-                    <button
-                      ref={task.number === moved?.number ? button : undefined}
-                      type="button"
-                      onClick={() =>
-                        move(task.number, (column + 1) % STATUSES.length)
-                      }
-                      onKeyDown={(event) => {
-                        const step = STEPS[event.code];
-                        if (event.shiftKey && step) {
-                          event.preventDefault();
-                          move(task.number, column + step);
-                        }
+            <div
+              className={`flex max-h-full flex-col rounded-panel ${target === column ? "bg-line/50" : "bg-hover/60"}`}
+            >
+              <p className="flex h-11 shrink-0 items-center gap-2 px-3.5 font-semibold">
+                <StatusIcon status={status} />
+                {texts[status]}
+              </p>
+              <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-0.5 pb-2">
+                {tasks
+                  .filter((task) => task.column === column)
+                  .map((task) => (
+                    <li
+                      key={task.number}
+                      draggable
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData(
+                          EXAMPLE_TYPE,
+                          String(task.number),
+                        );
+                        event.dataTransfer.effectAllowed = "move";
                       }}
-                      className="flex w-full flex-col gap-2 rounded-control border border-line/70 bg-surface p-3 text-left shadow-xs outline-none hover:border-foreground/35 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
                     >
-                      <span
-                        className={`leading-snug font-medium ${status === "done" ? "text-muted" : ""}`}
+                      <button
+                        ref={task.number === moved?.number ? button : undefined}
+                        type="button"
+                        onClick={() =>
+                          move(task.number, (column + 1) % STATUSES.length)
+                        }
+                        onKeyDown={(event) => {
+                          const step = STEPS[event.code];
+                          if (event.shiftKey && step) {
+                            event.preventDefault();
+                            move(task.number, column + step);
+                          }
+                        }}
+                        className="flex w-full flex-col gap-2 rounded-control border border-line/70 bg-surface p-3 text-left shadow-xs outline-none hover:border-foreground/35 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
                       >
-                        {task.title}
-                      </span>
-                      <span className="flex h-7 w-full items-center justify-between text-xs text-muted tabular-nums">
-                        {task.number}
-                        <Avatar
-                          isMe={task.member === 0}
-                          name={texts.exampleMembers[task.member]}
-                        />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-            </ul>
+                        <span
+                          className={`leading-snug font-medium ${status === "done" ? "text-muted" : ""}`}
+                        >
+                          {task.title}
+                        </span>
+                        <span className="flex h-7 w-full items-center justify-between text-xs text-muted tabular-nums">
+                          {task.number}
+                          <Avatar
+                            isMe={task.member === 0}
+                            name={texts.exampleMembers[task.member]}
+                          />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </div>
           </div>
         ))}
       </div>

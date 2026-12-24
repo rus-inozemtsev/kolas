@@ -9,6 +9,9 @@ const ARM = 0.32;
 /** Delay between the appearance of adjacent rows, in milliseconds. */
 const ROW_DELAY = 25;
 
+/** Number of crosses of the ground to the right of the pattern. */
+const GROUND_LENGTH = 200;
+
 /** Returns the path of the crosses that a letter marks in a row. */
 function drawRow(row: string, y: number, mark: string): string {
   return [...row]
@@ -31,13 +34,14 @@ interface FieldProps {
  * Picture of three stages of an ear made of cross-stitches.
  *
  * - draws a path for each row and thread
+ * - continues the ground to the right, beyond the box of the picture
  * - shows the rows one by one, from the ground to the top
  */
 export function Field({ className, label }: FieldProps) {
   return (
     <svg
       viewBox={`-0.5 -0.5 ${SCENE[0].length} ${SCENE.length}`}
-      className={`fill-none ${className}`}
+      className={`overflow-visible fill-none ${className}`}
       strokeWidth={0.29}
       strokeLinecap="round"
       role="img"
@@ -52,7 +56,17 @@ export function Field({ className, label }: FieldProps) {
           {Object.entries(THREADS)
             .filter(([mark]) => row.includes(mark))
             .map(([mark, thread]) => (
-              <path key={mark} d={drawRow(row, y, mark)} className={thread} />
+              <path
+                key={mark}
+                d={drawRow(
+                  y === SCENE.length - 1
+                    ? row + mark.repeat(GROUND_LENGTH)
+                    : row,
+                  y,
+                  mark,
+                )}
+                className={thread}
+              />
             ))}
         </g>
       ))}
