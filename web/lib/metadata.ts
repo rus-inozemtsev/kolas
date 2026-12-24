@@ -10,8 +10,13 @@ import { SITE_URL } from "@/lib/site";
 
 export const viewport: Viewport = { themeColor: "#fff7ed" };
 
-/** Size of the preview images. */
-const IMAGE_SIZE = { width: 1200, height: 630 };
+/** Picture of the preview card. */
+const PREVIEW = {
+  url: "/opengraph/kolas.png",
+  width: 1200,
+  height: 630,
+  alt: "Kolas by Plotno",
+};
 
 /** Contents of the metadata of one page. */
 interface PageDescription {
@@ -48,13 +53,7 @@ function pageMetadata({
       url,
       title,
       description,
-      images: [
-        {
-          url: `/opengraph/${locale}.png`,
-          ...IMAGE_SIZE,
-          alt: messages[locale].title,
-        },
-      ],
+      images: [PREVIEW],
     },
     twitter: { card: "summary_large_image" },
   };
