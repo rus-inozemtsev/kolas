@@ -1,3 +1,4 @@
+import type { IllustrationName } from "@/lib/illustrations";
 import type { Locale } from "@/lib/locales";
 
 /** Texts of the task manager. */
@@ -95,7 +96,7 @@ export interface Messages {
   lead: string;
   languages: string;
   ornament: string;
-  features: { title: string; text: string }[];
+  features: { illustration: IllustrationName; title: string; text: string }[];
   start: string;
   signIn: string;
   download: string;
@@ -121,26 +122,32 @@ export const messages: Record<Locale, Messages> = {
     ornament: "Арнамент «Колас»: сноп з чырвоных крыжыкаў",
     features: [
       {
+        illustration: "keyboard",
         title: "Усё з клавіятуры",
         text: "Стварыць, знайсці, адкрыць і перанесці задачу можна без мышы. Спіс клавіш адкрывае «?».",
       },
       {
+        illustration: "teams",
         title: "Некалькі каманд",
         text: "Адзін акаўнт для ўсіх каманд. Чужыя задачы каманда не бачыць.",
       },
       {
+        illustration: "columns",
         title: "Тры калонкі",
         text: "Зрабіць, у працы, гатова. Перацягніце задачу, і ўсе ведаюць, як справы.",
       },
       {
+        illustration: "document",
         title: "Файлы побач з задачай",
         text: "Макеты, дамовы і здымкі экрана ляжаць там, дзе яны патрэбныя. Адкрыць іх могуць толькі ўдзельнікі каманды.",
       },
       {
+        illustration: "quick",
         title: "Запіс за секунду",
         text: "На Mac націсніце ⌃⌥⌘K, запішыце задачу і вярніцеся да справы.",
       },
       {
+        illustration: "code",
         title: "Адкрыты код",
         text: "Увесь код ляжыць на GitHub пад ліцэнзіяй Apache 2.0.",
       },
@@ -266,26 +273,32 @@ export const messages: Record<Locale, Messages> = {
     ornament: "Орнамент «Колас»: сноп из красных крестиков",
     features: [
       {
+        illustration: "keyboard",
         title: "Всё с клавиатуры",
         text: "Создать, найти, открыть и перенести задачу можно без мыши. Список клавиш открывает «?».",
       },
       {
+        illustration: "teams",
         title: "Несколько команд",
         text: "Один аккаунт для всех команд. Чужие задачи команда не видит.",
       },
       {
+        illustration: "columns",
         title: "Три колонки",
         text: "Сделать, в работе, готово. Перетащите задачу, и все знают, как дела.",
       },
       {
+        illustration: "document",
         title: "Файлы рядом с задачей",
         text: "Макеты, договоры и скриншоты лежат там, где они нужны. Открыть их могут только участники команды.",
       },
       {
+        illustration: "quick",
         title: "Запись за секунду",
         text: "На Mac нажмите ⌃⌥⌘K, запишите задачу и вернитесь к делу.",
       },
       {
+        illustration: "code",
         title: "Открытый код",
         text: "Весь код лежит на GitHub под лицензией Apache 2.0.",
       },
@@ -411,26 +424,32 @@ export const messages: Record<Locale, Messages> = {
     ornament: "The “Kolas” ornament: a sheaf of red cross-stitches",
     features: [
       {
+        illustration: "keyboard",
         title: "Keyboard friendly",
         text: "Create, find, open and move a task without a mouse. Press “?” for the list of keys.",
       },
       {
+        illustration: "teams",
         title: "Several teams",
         text: "One account for all your teams. A team never sees the tasks of another.",
       },
       {
+        illustration: "columns",
         title: "Three columns",
         text: "To do, in progress, done. Drag a task and everyone knows where it stands.",
       },
       {
+        illustration: "document",
         title: "Files next to the task",
         text: "Designs, contracts and screenshots stay where they are needed. Only members of the team can open them.",
       },
       {
+        illustration: "quick",
         title: "Captured in a second",
         text: "On a Mac, press ⌃⌥⌘K, write the task down and get back to what you were doing.",
       },
       {
+        illustration: "code",
         title: "Open source",
         text: "All the code is on GitHub under the Apache 2.0 license.",
       },
