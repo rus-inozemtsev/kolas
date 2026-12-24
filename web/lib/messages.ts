@@ -539,7 +539,7 @@ export const messages: Record<Locale, Messages> = {
     features: [
       {
         illustration: "code",
-        title: "Open source",
+        title: "Source available",
         text: "The service and the Mac app are on GitHub under the PolyForm Strict 1.0.0 license with additional permissions.",
       },
       {
