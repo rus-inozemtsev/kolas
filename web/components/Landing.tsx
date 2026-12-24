@@ -20,7 +20,7 @@ export function Landing({ locale }: { locale: Locale }) {
   return (
     <div className="overflow-x-clip">
       <div className="mx-auto flex min-h-svh w-full max-w-page flex-col px-gutter py-6">
-        <SiteHeader locale={locale} paths={LOCALES} />
+        <SiteHeader locale={locale} paths={LOCALES} isMain />
         <main className="flex flex-1 flex-col justify-center gap-16 py-16">
           <section className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
             <div className="flex flex-col items-start gap-4">

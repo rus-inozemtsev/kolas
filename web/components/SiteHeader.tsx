@@ -13,6 +13,8 @@ interface SiteHeaderProps {
   locale: Locale;
   /** Addresses of the page in each language. */
   paths: Record<Locale, string>;
+  /** Whether the button is the main one of the page on a small screen. */
+  isMain?: boolean;
 }
 
 /**
@@ -21,7 +23,7 @@ interface SiteHeaderProps {
  * - shows the name, the documentation, the languages and the button of the working part in one row
  * - moves the documentation and the languages to the second row on a small screen
  */
-export function SiteHeader({ locale, paths }: SiteHeaderProps) {
+export function SiteHeader({ locale, paths, isMain }: SiteHeaderProps) {
   const texts = messages[locale];
   const appUrl = `${APP_PATH}?${LANGUAGE_PARAM}=${locale}`;
   return (
@@ -29,7 +31,7 @@ export function SiteHeader({ locale, paths }: SiteHeaderProps) {
       <Brand locale={locale} />
       <a
         href={appUrl}
-        className="ui-button ui-button-brand ui-page-size md:hidden"
+        className={`ui-button ui-page-size md:hidden ${isMain ? "ui-button-brand" : "ui-button-secondary"}`}
       >
         {texts.open}
       </a>
