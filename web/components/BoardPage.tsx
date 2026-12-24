@@ -12,6 +12,7 @@ import { SearchField } from "@/components/SearchField";
 import { TaskColumn } from "@/components/TaskColumn";
 import type { Column } from "@/lib/board";
 import { type BoardQuery, MINE } from "@/lib/paths";
+import { COMPOSE_BUTTON } from "@/lib/styles";
 import { type Member, memberName, type Team } from "@/lib/types";
 
 /** Properties of the board. */
@@ -54,7 +55,7 @@ export function BoardPage({
           type="button"
           data-compose
           data-key="KeyN ⌃⌥KeyN ⌘KeyN"
-          className={`ui-button max-md:hidden ${isBoardEmpty ? "ui-button-secondary" : "ui-button-primary"}`}
+          className={`ui-button max-md:hidden ${isBoardEmpty ? "ui-button-secondary" : COMPOSE_BUTTON}`}
         >
           <Plus aria-hidden className="size-4" />
           {texts.newTask}

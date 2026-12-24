@@ -12,6 +12,7 @@ import { TaskComposer } from "@/components/TaskComposer";
 import { type Column, COLUMN_STEP } from "@/lib/board";
 import type { AppMessages } from "@/lib/messages";
 import { type BoardQuery, boardPath } from "@/lib/paths";
+import { COMPOSE_BUTTON } from "@/lib/styles";
 import type { Member, Status } from "@/lib/types";
 
 /** Name of the text of an empty column for each status. */
@@ -98,7 +99,7 @@ export function TaskColumn({
               <button
                 type="button"
                 data-compose
-                className="ui-button ui-button-primary"
+                className={`ui-button ${COMPOSE_BUTTON}`}
               >
                 <Plus aria-hidden className="size-4" />
                 {texts.newTask}

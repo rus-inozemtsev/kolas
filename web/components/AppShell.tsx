@@ -12,6 +12,7 @@ import { TeamMark } from "@/components/TeamMark";
 import { TeamMenu } from "@/components/TeamMenu";
 import type { TeamSummary } from "@/lib/board";
 import { boardPath, MINE } from "@/lib/paths";
+import { COMPOSE_BUTTON } from "@/lib/styles";
 import type { Team } from "@/lib/types";
 
 /** Identifier of the search field on a narrow screen. */
@@ -88,7 +89,7 @@ export function AppShell({
               type="button"
               data-compose
               aria-label={texts.newTask}
-              className={`ui-button ml-1 h-touch w-14 ${isBoardEmpty ? "ui-button-secondary" : "ui-button-primary"}`}
+              className={`ui-button ml-1 h-touch w-14 ${isBoardEmpty ? "ui-button-secondary" : COMPOSE_BUTTON}`}
             >
               <Plus aria-hidden className="size-5" />
             </button>
