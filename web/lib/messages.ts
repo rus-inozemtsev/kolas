@@ -128,14 +128,15 @@ export interface Messages {
   picture: string;
   demo: { title: string; hint: string; touchHint: string };
   features: { illustration: IllustrationName; title: string; text: string }[];
-  start: string;
   signIn: string;
   download: string;
   docs: string;
   /** Link to the page about the product. */
   about: string;
-  /** Button that opens the working part for a signed-in visitor. */
+  /** Button that opens the working part on a small screen. */
   open: string;
+  /** Button that opens the working part. */
+  openInBrowser: string;
   /** Page for an address that does not exist. */
   missing: { title: string; text: string; home: string };
   cookies: { title: string; text: string; more: string; close: string };
@@ -200,12 +201,12 @@ export const messages: Record<Locale, Messages> = {
         text: "На Mac націсніце ⌃⌥⌘K, запішыце задачу і вярніцеся да справы.",
       },
     ],
-    start: "Пачаць",
     signIn: "Увайсці",
     download: "Спампаваць для Mac",
     docs: "Дакументацыя",
     about: "Пра Kolas",
     open: "Адкрыць",
+    openInBrowser: "Адкрыць у браўзеры",
     missing: {
       title: "Старонка не знойдзена",
       text: "Магчыма, у адрасе памылка або старонку выдалілі.",
@@ -402,12 +403,12 @@ export const messages: Record<Locale, Messages> = {
         text: "На Mac нажмите ⌃⌥⌘K, запишите задачу и вернитесь к делу.",
       },
     ],
-    start: "Начать",
     signIn: "Войти",
     download: "Скачать для Mac",
     docs: "Документация",
     about: "О Kolas",
     open: "Открыть",
+    openInBrowser: "Открыть в браузере",
     missing: {
       title: "Страница не найдена",
       text: "Возможно, в адресе ошибка или страницу удалили.",
@@ -603,12 +604,12 @@ export const messages: Record<Locale, Messages> = {
         text: "On a Mac, press ⌃⌥⌘K, write the task down and get back to what you were doing.",
       },
     ],
-    start: "Get started",
     signIn: "Sign in",
     download: "Download for Mac",
     docs: "Docs",
     about: "About Kolas",
     open: "Open",
+    openInBrowser: "Open in the browser",
     missing: {
       title: "Page not found",
       text: "The address may be wrong, or the page was removed.",

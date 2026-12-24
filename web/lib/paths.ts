@@ -1,9 +1,6 @@
 /** Address of the working part. */
 export const APP_PATH = "/app";
 
-/** Address that opens the registration to a new visitor and the teams to a signed-in one. */
-export const START_PATH = `${APP_PATH}/start`;
-
 /**
  * Addresses that the Mac app replaces with its own actions.
  * The website has no pages at them and shows the links only in the app.

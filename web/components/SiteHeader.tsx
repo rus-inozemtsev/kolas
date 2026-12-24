@@ -1,9 +1,12 @@
+/**
+ * @see https://tailwindcss.com/docs/order
+ * @see https://tailwindcss.com/docs/responsive-design
+ */
 import { Brand } from "@/components/Brand";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { DOCS_URLS, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { APP_PATH } from "@/lib/paths";
-import { TEXT_BUTTON } from "@/lib/styles";
+import { APP_PATH, LANGUAGE_PARAM } from "@/lib/paths";
 
 /** Properties of the header. */
 interface SiteHeaderProps {
@@ -12,27 +15,42 @@ interface SiteHeaderProps {
   paths: Record<Locale, string>;
 }
 
-/** Header of the pages of the website: the name of the product, the documentation, the languages and the working part. */
+/**
+ * Header of the pages of the website.
+ *
+ * - shows the name, the documentation, the languages and the button of the working part in one row
+ * - moves the documentation and the languages to the second row on a small screen
+ */
 export function SiteHeader({ locale, paths }: SiteHeaderProps) {
   const texts = messages[locale];
+  const appUrl = `${APP_PATH}?${LANGUAGE_PARAM}=${locale}`;
   return (
-    <header className="flex h-10 items-center gap-3 sm:gap-6">
-      <span className="mr-auto">
-        <Brand locale={locale} />
-      </span>
-      <a href={DOCS_URLS[locale]} className={`hidden sm:inline ${TEXT_BUTTON}`}>
-        {texts.docs.toLowerCase()}
-      </a>
-      <LanguageSwitcher
-        current={locale}
-        label={texts.languages}
-        paths={paths}
-      />
+    <header className="flex flex-wrap items-center justify-between gap-y-4 md:h-10 md:flex-nowrap">
+      <Brand locale={locale} />
       <a
-        href={`${APP_PATH}?lang=${locale}`}
-        className={`signed-in:hidden ${TEXT_BUTTON}`}
+        href={appUrl}
+        className="ui-button ui-button-brand ui-page-size md:hidden"
       >
-        {texts.signIn.toLowerCase()}
+        {texts.open}
+      </a>
+      <div className="flex w-full items-center justify-between md:ml-8 md:w-auto md:flex-1">
+        <a
+          href={DOCS_URLS[locale]}
+          className="text-base underline-offset-4 hover:underline"
+        >
+          {texts.docs.toLowerCase()}
+        </a>
+        <LanguageSwitcher
+          current={locale}
+          label={texts.languages}
+          paths={paths}
+        />
+      </div>
+      <a
+        href={appUrl}
+        className="ui-button ui-button-secondary ui-page-size ml-6 hidden md:inline-flex"
+      >
+        {texts.openInBrowser}
       </a>
     </header>
   );

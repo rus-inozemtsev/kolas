@@ -6,7 +6,6 @@
 @import "./plotno.css";
 
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
-@custom-variant signed-in (&:where([data-signed-in] *));
 @custom-variant desktop (&:where([data-desktop] *));
 @custom-variant app-dark (&:where([data-theme="app-dark"] *));
 @custom-variant composing (&:where(:root:has([data-composer][open]) *));

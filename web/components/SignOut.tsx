@@ -1,6 +1,3 @@
-/**
- * @see https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
- */
 import { useState } from "react";
 import { useApp } from "@/components/AppContext";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -10,7 +7,6 @@ import { LOCALES } from "@/lib/locales";
 import { DESKTOP_PATHS } from "@/lib/paths";
 import { isDesktop } from "@/lib/platform";
 import type { ActionState } from "@/lib/team-actions";
-import { SIGNED_IN_KEY } from "@/lib/visitor";
 import { useWorkspace } from "@/lib/use-workspace";
 import { endSession } from "@/lib/workspace";
 
@@ -31,7 +27,6 @@ export function SignOut() {
     if (code) {
       return { error: errorText(texts, code) };
     }
-    localStorage.removeItem(SIGNED_IN_KEY);
     forgetTeam();
     window.location.assign(
       isDesktop() ? DESKTOP_PATHS.signOut : LOCALES[locale],

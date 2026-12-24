@@ -9,13 +9,11 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { START_PATH } from "@/lib/paths";
-import { TEXT_BUTTON } from "@/lib/styles";
 
 /** Number of the advantages that all products share. They come first. */
 const COMMON_COUNT = 4;
 
-/** Page about the product. The main button has another name for a signed-in visitor. */
+/** Page about the product. The button that downloads the Mac app is hidden on a small screen. */
 export function Landing({ locale }: { locale: Locale }) {
   const texts = messages[locale];
   const [main, ...others] = texts.features.slice(COMMON_COUNT);
@@ -30,21 +28,12 @@ export function Landing({ locale }: { locale: Locale }) {
                 {texts.headline}
               </h1>
               <p className="max-w-xl text-xl">{texts.lead}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <a
-                  href={`${START_PATH}?lang=${locale}`}
-                  className="ui-button ui-button-brand ui-page-size"
-                >
-                  <span className="signed-in:hidden">{texts.start}</span>
-                  <span className="hidden signed-in:inline">{texts.open}</span>
-                </a>
-                <a
-                  href={DOWNLOAD_URL}
-                  className={`hidden sm:inline ${TEXT_BUTTON}`}
-                >
-                  {texts.download}
-                </a>
-              </div>
+              <a
+                href={DOWNLOAD_URL}
+                className="ui-button ui-button-brand ui-page-size mt-4 hidden md:inline-flex"
+              >
+                {texts.download}
+              </a>
             </div>
             <Field
               label={texts.picture}

@@ -8,7 +8,6 @@ import { CookieNotice } from "@/components/CookieNotice";
 import type { Locale } from "@/lib/locales";
 import type { Theme } from "@/lib/themes";
 import {
-  SIGNED_IN_SCRIPT,
   THEME_COOKIE_SCRIPT,
   THEME_SCRIPT,
   VISITOR_SCRIPT,
@@ -41,11 +40,7 @@ function documentScript(theme?: Theme, isOffline?: boolean): string {
   if (!theme) {
     return VISITOR_SCRIPT;
   }
-  return (
-    VISITOR_SCRIPT +
-    (isOffline ? THEME_COOKIE_SCRIPT : SIGNED_IN_SCRIPT) +
-    THEME_SCRIPT
-  );
+  return VISITOR_SCRIPT + (isOffline ? THEME_COOKIE_SCRIPT : "") + THEME_SCRIPT;
 }
 
 /**

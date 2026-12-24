@@ -10,10 +10,7 @@ export const COOKIE_NOTICE_KEY = "cookie-notice";
 /** Value that marks the cookie notice as closed. */
 export const COOKIE_NOTICE_CLOSED = "closed";
 
-/** Key of the local storage record about the sign-in. The working part writes it. */
-export const SIGNED_IN_KEY = "signed-in";
-
-/** Inline script that marks the document if the cookie notice was closed or the visitor signed in earlier. */
+/** Inline script that marks the document if the cookie notice was closed earlier. */
 export const VISITOR_SCRIPT = `(() => {
   try {
     const { dataset } = document.documentElement;
@@ -21,16 +18,6 @@ export const VISITOR_SCRIPT = `(() => {
     if (notice) {
       dataset.cookieNotice = notice;
     }
-    if (localStorage.getItem("${SIGNED_IN_KEY}")) {
-      dataset.signedIn = "";
-    }
-  } catch {}
-})();`;
-
-/** Inline script of the working part that keeps the mark of the sign-in. */
-export const SIGNED_IN_SCRIPT = `(() => {
-  try {
-    localStorage.setItem("${SIGNED_IN_KEY}", "1");
   } catch {}
 })();`;
 
