@@ -1,5 +1,5 @@
 /**
- * @see https://swr.vercel.app/docs/error-handling
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch
  */
 
 /** Statuses of a proxy that cannot reach the service. */
