@@ -139,19 +139,21 @@ export function DemoBoard({ locale }: { locale: Locale }) {
                             move(task.number, column + step);
                           }
                         }}
-                        className="flex w-full flex-col gap-2 rounded-control border border-line bg-card p-3 text-left outline-none hover:border-field focus:border-selected-line focus:bg-selected"
+                        className="block w-full rounded-control border border-line bg-card p-3 text-left outline-none hover:border-field focus:border-selected-line focus:bg-selected"
                       >
-                        <span
-                          className={`leading-snug ${status === "done" ? "text-muted" : "font-medium"}`}
-                        >
-                          {task.title}
-                        </span>
-                        <span className="flex h-5 w-full items-center justify-between text-xs text-faint tabular-nums">
-                          {task.number}
+                        <span className="flex gap-3">
+                          <span
+                            className={`min-w-0 flex-1 leading-snug text-pretty wrap-break-word ${status === "done" ? "text-muted" : "font-medium"}`}
+                          >
+                            {task.title}
+                          </span>
                           <Avatar
                             isMe={task.member === 0}
                             name={texts.exampleMembers[task.member]}
                           />
+                        </span>
+                        <span className="mt-2 flex h-4 items-center text-xs text-faint tabular-nums">
+                          {task.number}
                         </span>
                       </button>
                     </li>
