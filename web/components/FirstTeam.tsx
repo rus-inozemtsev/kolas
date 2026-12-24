@@ -4,14 +4,12 @@
  */
 import { Download } from "lucide-react";
 import type { ReactNode } from "react";
-import { Avatar } from "@/components/Avatar";
 import { Brand } from "@/components/Brand";
-import { StatusIcon } from "@/components/StatusIcon";
+import { ExampleBoard } from "@/components/ExampleBoard";
 import { TeamForm } from "@/components/TeamForm";
 import { DOWNLOAD_URL } from "@/lib/download";
 import type { Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { STATUSES } from "@/lib/types";
 import { UI_SECONDARY } from "@/lib/ui";
 
 /** Properties of the screen of the first team. */
@@ -62,34 +60,7 @@ export function FirstTeam({ locale, onCreate, children }: FirstTeamProps) {
         className="relative overflow-hidden border-l border-line/70 bg-hover/50 max-lg:hidden"
       >
         <div className="absolute top-1/2 left-14 flex w-[56rem] -translate-y-1/2 gap-3">
-          {STATUSES.map((status, column) => (
-            <div
-              key={status}
-              className="flex h-[26rem] flex-1 flex-col gap-2 rounded-panel bg-background p-2.5"
-            >
-              <div className="flex items-center gap-2 px-1 py-1 font-semibold">
-                <StatusIcon status={status} />
-                {texts[status]}
-              </div>
-              {texts.exampleTasks[column].map((title, row) => (
-                <div
-                  key={title}
-                  className="rounded-control border border-line/70 bg-surface p-3 shadow-xs"
-                >
-                  <p className={status === "done" ? "text-muted" : ""}>
-                    {title}
-                  </p>
-                  <div className="mt-3 flex items-center justify-between text-xs text-muted">
-                    {3 * row + column + 1}
-                    <Avatar
-                      isMe={(row + column) % 2 === 0}
-                      name={texts.exampleMembers[(row + column) % 2]}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
+          <ExampleBoard locale={locale} columnClassName="h-[26rem]" />
         </div>
       </div>
     </div>

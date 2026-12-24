@@ -12,8 +12,8 @@ const ARM = 0.32;
 
 /** Letters of the patterns with the classes of their colors. */
 const COLORS = [
-  { mark: "o", className: "stroke-field" },
-  { mark: "X", className: "stroke-brand-text" },
+  { mark: "o", className: "stroke-stone-700" },
+  { mark: "X", className: "stroke-amber-700" },
 ];
 
 /** Returns the path of all crosses that a letter marks in a pattern. */

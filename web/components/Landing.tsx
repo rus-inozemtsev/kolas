@@ -1,6 +1,7 @@
 /**
  * @see https://tailwindcss.com/docs/responsive-design
  */
+import { ExampleBoard } from "@/components/ExampleBoard";
 import { Footer } from "@/components/Footer";
 import { Illustration } from "@/components/Illustration";
 import { Sheaf } from "@/components/Sheaf";
@@ -53,18 +54,29 @@ export function Landing({ locale, isSignedIn }: LandingProps) {
             <Sheaf className="size-full" label={texts.ornament} isAnimated />
           </div>
         </section>
-        <ul className="grid gap-x-12 gap-y-8 md:grid-cols-2">
-          {texts.features.map(({ illustration, title, text }) => (
-            <li
-              key={illustration}
-              className="grid grid-cols-[auto_1fr] content-start gap-x-4 border-t-2 border-brand-line pt-4 sm:grid-rows-[auto_1fr] sm:gap-x-6"
-            >
-              <Illustration
-                name={illustration}
-                className="size-16 sm:row-span-2 sm:size-26"
-              />
-              <h2 className="self-end text-xl text-brand-text">{title}</h2>
-              <p className="col-span-2 mt-2 sm:col-span-1 sm:mt-1">{text}</p>
+        <div
+          aria-hidden
+          className="flex h-88 gap-3 overflow-hidden rounded-3xl bg-stone-200/70 p-4 text-sm [mask-image:linear-gradient(black_70%,transparent)] max-md:h-72 max-md:*:min-w-60"
+        >
+          <ExampleBoard locale={locale} columnClassName="h-96" />
+        </div>
+        <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {texts.features.slice(0, 4).map(({ illustration, title, text }) => (
+            <li key={illustration}>
+              <Illustration name={illustration} className="size-16" />
+              <h2 className="mt-4 text-xl">{title}</h2>
+              <p className="mt-1 text-base text-muted">{text}</p>
+            </li>
+          ))}
+        </ul>
+        <ul className="grid gap-x-12 gap-y-10 border-t border-stone-300 pt-16 md:grid-cols-2">
+          {texts.features.slice(4).map(({ illustration, title, text }) => (
+            <li key={illustration} className="flex items-start gap-6">
+              <Illustration name={illustration} className="size-26 shrink-0" />
+              <div>
+                <h2 className="text-xl">{title}</h2>
+                <p className="mt-1">{text}</p>
+              </div>
             </li>
           ))}
         </ul>
