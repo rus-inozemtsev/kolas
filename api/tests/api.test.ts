@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { migrate } from "drizzle-orm/bun-sql/migrator";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { decodeJwt, exportJWK, generateKeyPair, SignJWT } from "jose";
 
 const ORIGIN = "https://kolas.test";
 const ISSUER = "https://auth.test/api/auth";
@@ -18,6 +18,12 @@ const languages = new Map<string, string>();
 /** Returns the user of a session. */
 const sessionUser = (request: Request) =>
   request.headers.get("cookie")?.match(/session=(\w+)/)?.[1];
+
+/** Returns the user of an access token without a check of the signature. */
+const tokenUser = (request: Request) => {
+  const token = request.headers.get("authorization")?.split(" ")[1];
+  return token && decodeJwt(token).sub;
+};
 
 /** Auth API that accepts any user name as a session and knows one public key. */
 const authServer = Bun.serve({
@@ -42,10 +48,21 @@ const authServer = Bun.serve({
           : null,
       );
     },
-    "/api/auth/oauth2/userinfo": (request) =>
-      request.headers.has("authorization")
-        ? Response.json({ name: "Token User", email: "token@a.test" })
-        : new Response(null, { status: 401 }),
+    "/api/auth/oauth2/userinfo": (request) => {
+      const user = tokenUser(request);
+      return user
+        ? Response.json({
+            name: "Token User",
+            email: "token@a.test",
+            language: languages.get(user) ?? null,
+          })
+        : new Response(null, { status: 401 });
+    },
+    "/api/auth/oauth2/language": async (request) => {
+      const { language } = await request.json();
+      languages.set(tokenUser(request) ?? "", language);
+      return Response.json({ language });
+    },
     "/api/auth/update-user": async (request) => {
       const { language } = await request.json();
       languages.set(sessionUser(request) ?? "", language);
@@ -322,6 +339,20 @@ test("keeps the language of the user in the account", async () => {
   expect((await save("be")).status).toBe(204);
   expect((await call(user, "GET", "/me")).body.language).toBe("be");
   expect((await save("xx")).status).toBe(422);
+});
+
+test("keeps the language that the user chose in the Mac app", async () => {
+  const user = unique("o");
+  const headers = {
+    cookie: `__Host-kolas-token=${await sign(ORIGIN, user)}`,
+    origin: ORIGIN,
+  };
+  const read = () => call(user, "GET", "/me", undefined, headers);
+  expect((await read()).body.language).toBeNull();
+  const change = { language: "ru" };
+  const saved = await call(user, "PATCH", "/me", change, headers);
+  expect(saved.status).toBe(204);
+  expect((await read()).body.language).toBe("ru");
 });
 
 test("counts all tasks, the tasks of the user and the tasks of a list", async () => {

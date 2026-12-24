@@ -1,6 +1,7 @@
 /**
  * @see https://better-auth.com/docs/authentication/email-password#sign-out
  * @see https://better-auth.com/docs/concepts/users-accounts#update-user
+ * @see https://github.com/rus-inozemtsev/plotno-auth#readme
  * @see https://elysiajs.com/essential/handler.html
  */
 import { Elysia, t } from "elysia";
@@ -10,12 +11,13 @@ import { loadProfile, userPlugin } from "../user";
 /**
  * Sends a change of the account to the auth API.
  *
- * - passes the cookies of the user on
+ * - passes the cookies or the access token of the user on
  * - throws an error if the API rejects the change
  * - returns an empty answer with the new cookies
  */
 async function forward(
   request: Request,
+  token: string | undefined,
   path: string,
   body: object,
 ): Promise<Response> {
@@ -23,8 +25,10 @@ async function forward(
     method: "POST",
     headers: {
       "content-type": "application/json",
-      cookie: request.headers.get("cookie") ?? "",
       origin: env.publicUrl,
+      ...(token
+        ? { authorization: `Bearer ${token}` }
+        : { cookie: request.headers.get("cookie") ?? "" }),
     },
     body: JSON.stringify(body),
   });
@@ -51,10 +55,13 @@ export const accountRoutes = new Elysia()
   )
   .patch(
     "/me",
-    ({ user, request, body, status }) =>
-      user.token
-        ? status(204, undefined)
-        : forward(request, "/api/auth/update-user", body),
+    ({ user, request, body }) =>
+      forward(
+        request,
+        user.token,
+        user.token ? "/api/auth/oauth2/language" : "/api/auth/update-user",
+        body,
+      ),
     {
       signedIn: true,
       body: t.Object({
@@ -67,6 +74,6 @@ export const accountRoutes = new Elysia()
     ({ user, request, status }) =>
       user.token
         ? status(204, undefined)
-        : forward(request, "/api/auth/sign-out", {}),
+        : forward(request, undefined, "/api/auth/sign-out", {}),
     { signedIn: true },
   );

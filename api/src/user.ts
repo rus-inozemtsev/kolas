@@ -65,14 +65,14 @@ async function verifyToken(token: string): Promise<string | null> {
   }
 }
 
-/** Returns the user to whom an access token belongs, without the name and the email. */
+/** Returns the user to whom an access token belongs, without the data of the account. */
 async function findTokenUser(token: string): Promise<User | null> {
   const id = await verifyToken(token);
   return id ? { id, name: null, email: null, language: null, token } : null;
 }
 
 /**
- * Returns the user with the name and the email.
+ * Returns the user with the name, the email and the language.
  *
  * - returns the user of a session cookie unchanged
  * - requests the data of the user of an access token from the auth API
@@ -89,10 +89,12 @@ export async function loadProfile(user: User): Promise<User> {
   if (response.status >= 500) {
     throw new Error(`Auth API answered with status ${response.status}`);
   }
-  const { name = null, email = null } = response.ok
-    ? ((await response.json()) as Partial<User>)
-    : {};
-  return { ...user, name, email };
+  const {
+    name = null,
+    email = null,
+    language = null,
+  } = response.ok ? ((await response.json()) as Partial<User>) : {};
+  return { ...user, name, email, language };
 }
 
 /** Returns the access token from the cookies of the window of the Mac app. */
