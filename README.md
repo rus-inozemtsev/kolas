@@ -56,7 +56,7 @@ Every main function of the board works without a mouse. The `?` key shows the li
 | `Esc`                 | Close the window or clear the search         |
 | `?`, `⌘/`             | List of keys                                 |
 
-On Windows and Linux `Ctrl` replaces `⌘`. A deleted task or file can be returned for ten seconds: the deletion is sent after that.
+On Windows and Linux `Ctrl` replaces `⌘`. A deleted task or file can be returned for ten seconds: the deletion is sent after that, or when the page closes.
 
 ## Pages
 

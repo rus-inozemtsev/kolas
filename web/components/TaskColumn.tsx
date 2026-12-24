@@ -4,6 +4,7 @@
 import { Plus } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import { AppLink } from "@/components/AppLink";
+import { Key } from "@/components/Key";
 import { Stage } from "@/components/Stage";
 import { StatusIcon } from "@/components/StatusIcon";
 import { TaskCard } from "@/components/TaskCard";
@@ -101,6 +102,7 @@ export function TaskColumn({
               >
                 <Plus aria-hidden className="size-4" />
                 {texts.newTask}
+                <Key>N</Key>
               </button>
             )}
             {isBoardEmpty && (

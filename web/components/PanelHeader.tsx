@@ -30,11 +30,14 @@ export function PanelHeader({ team, title, children }: PanelHeaderProps) {
       <span className="flex min-w-0 items-center gap-1.5 text-sm max-lg:hidden">
         <AppLink
           href={boardPath(team.id)}
-          className="truncate rounded text-muted outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset"
+          className="truncate rounded @max-md:hidden text-muted outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset"
         >
           {team.name}
         </AppLink>
-        <ChevronRight aria-hidden className="size-3.5 shrink-0 text-faint" />
+        <ChevronRight
+          aria-hidden
+          className="size-3.5 shrink-0 text-faint @max-md:hidden"
+        />
         <h1 className="truncate font-medium tracking-normal">{title}</h1>
       </span>
       <div className="ml-auto flex shrink-0 items-center gap-3">

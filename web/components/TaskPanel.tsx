@@ -42,7 +42,7 @@ export function TaskPanel({
   return (
     <section
       aria-label={texts.task}
-      className="flex w-80 shrink-0 flex-col lg:w-112 border-line bg-background max-md:fixed max-md:inset-0 max-md:z-30 max-md:w-full max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)] md:border-l md:bg-transparent"
+      className="flex w-80 shrink-0 flex-col xl:w-112 border-line bg-background max-md:fixed max-md:inset-0 max-md:z-30 max-md:w-full max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)] md:border-l md:bg-transparent"
     >
       <div className="flex h-bar shrink-0 items-center gap-1 px-2 md:pr-3 md:pl-6">
         <AppLink

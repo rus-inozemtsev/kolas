@@ -111,7 +111,7 @@ export function DemoBoard({ locale }: { locale: Locale }) {
                 <StatusIcon status={status} />
                 {texts[status]}
               </p>
-              <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
+              <ul className="-m-1 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-1">
                 {tasks
                   .filter((task) => task.column === column)
                   .map((task) => (
@@ -139,7 +139,7 @@ export function DemoBoard({ locale }: { locale: Locale }) {
                             move(task.number, column + step);
                           }
                         }}
-                        className="block w-full rounded-control border border-line bg-card p-3 text-left outline-none hover:border-field focus:border-selected-line focus:bg-selected"
+                        className="block w-full rounded-control border border-line bg-card p-3 text-left outline-none hover:border-field focus:border-selected-line focus:bg-selected focus-visible:ring-3 focus-visible:ring-foreground/30"
                       >
                         <span className="flex gap-3">
                           <span

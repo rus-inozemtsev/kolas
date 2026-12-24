@@ -29,7 +29,7 @@ export function TaskCard({ task, href, isOpen, assignee }: TaskCardProps) {
         draggable
         data-task={task.id}
         aria-current={isOpen ? "true" : undefined}
-        className="block rounded-control border border-line bg-card p-3 outline-none [content-visibility:auto] hover:border-field focus:border-selected-line focus:bg-selected aria-[current]:border-selected-line aria-[current]:bg-selected data-moving:opacity-50"
+        className="block rounded-control border border-line bg-card p-3 outline-none [content-visibility:auto] hover:border-field focus:border-selected-line focus:bg-selected focus-visible:ring-3 focus-visible:ring-foreground/30 aria-[current]:border-selected-line aria-[current]:bg-selected data-moving:opacity-50"
       >
         <span className="flex gap-3">
           <span

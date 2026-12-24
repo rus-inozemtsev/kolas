@@ -116,9 +116,9 @@ export function TaskFiles({ teamId, taskId, files }: TaskFilesProps) {
           </button>
         </div>
       ))}
-      <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-control border border-dashed border-line px-3 text-sm text-muted hover:border-field hover:text-foreground has-focus-visible:ring-3 has-focus-visible:ring-foreground/30 pointer-coarse:h-touch">
+      <label className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-control border border-dashed border-line px-3 py-2 text-sm text-muted hover:border-field hover:text-foreground has-focus-visible:ring-3 has-focus-visible:ring-foreground/30 pointer-coarse:min-h-touch">
         <Plus aria-hidden className="size-4 shrink-0" />
-        <span className="min-w-0 truncate">
+        <span className="min-w-0">
           {isBusy ? texts.uploading : texts.dropFiles}
         </span>
         <input

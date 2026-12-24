@@ -33,7 +33,7 @@ export function AccountMenu() {
       <div
         id={MENU_ID}
         popover="auto"
-        className="ui-menu fixed top-14 right-3 left-auto m-0 w-64 md:top-16 desktop:top-25"
+        className="ui-menu fixed top-14 right-3 left-auto m-0 w-72 md:top-16 desktop:top-25"
       >
         <p className="truncate px-3 pt-1 pb-2 text-xs text-muted">
           {account.email ?? name}
