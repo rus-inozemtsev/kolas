@@ -94,13 +94,13 @@ export function TaskComposer({
           className="field-sizing-content w-full resize-none leading-snug outline-none placeholder:text-muted pointer-coarse:text-base"
         />
         <div className="flex gap-2">
-          <button type="submit" className="ui-button ui-button-primary">
+          <button type="submit" className="ui-button ui-button-secondary">
             {texts.add}
           </button>
           <button
             type="button"
             onClick={close}
-            className="ui-button ui-button-secondary"
+            className="ui-button ui-button-quiet"
           >
             {texts.close}
           </button>

@@ -20,6 +20,8 @@ interface BoardPageProps {
   members: Member[];
   columns: Column[];
   query: BoardQuery;
+  /** Tells whether the whole board has no tasks. */
+  isBoardEmpty: boolean;
   /** Tells whether the device has received only a part of the tasks. */
   isPartial: boolean;
 }
@@ -30,6 +32,7 @@ export function BoardPage({
   members,
   columns,
   query,
+  isBoardEmpty,
   isPartial,
 }: BoardPageProps) {
   const { account, texts } = useApp();
@@ -44,7 +47,6 @@ export function BoardPage({
       : member
         ? memberName(member)
         : texts.allTasks;
-  const isFiltered = Boolean(query.q || query.who);
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <PanelHeader team={team} title={title}>
@@ -52,7 +54,7 @@ export function BoardPage({
           type="button"
           data-compose
           data-key="KeyN ⌃⌥KeyN ⌘KeyN"
-          className="ui-button ui-button-primary max-md:hidden"
+          className={`ui-button max-md:hidden ${isBoardEmpty ? "ui-button-secondary" : "ui-button-primary"}`}
         >
           <Plus aria-hidden className="size-4" />
           {texts.newTask}
@@ -77,9 +79,7 @@ export function BoardPage({
               query={query}
               members={members}
               assigneeId={assignee ?? null}
-              isBoardEmpty={
-                !isFiltered && columns.every(({ total }) => total === 0)
-              }
+              isBoardEmpty={isBoardEmpty}
               isPartial={isPartial}
             />
           ))}

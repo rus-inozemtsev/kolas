@@ -28,6 +28,8 @@ interface AppShellProps extends TeamSummary {
   /** Selected filter by the assignee, or null outside of the board. */
   who: string | null;
   query?: string;
+  /** Tells whether the whole board has no tasks. */
+  isBoardEmpty: boolean;
   children: ReactNode;
 }
 
@@ -39,6 +41,7 @@ export function AppShell({
   count,
   who,
   query = "",
+  isBoardEmpty,
   children,
 }: AppShellProps) {
   const { texts } = useApp();
@@ -85,7 +88,7 @@ export function AppShell({
               type="button"
               data-compose
               aria-label={texts.newTask}
-              className="ui-button ui-button-primary ml-1 h-touch w-14"
+              className={`ui-button ml-1 h-touch w-14 ${isBoardEmpty ? "ui-button-secondary" : "ui-button-primary"}`}
             >
               <Plus aria-hidden className="size-5" />
             </button>

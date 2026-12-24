@@ -25,6 +25,12 @@ export function WorkspaceScreen({ view, place }: WorkspaceScreenProps) {
   if (!team) {
     return <TeamMissing text={texts.teamMissing} label={texts.toMyTeams} />;
   }
+  const isBoardEmpty =
+    !isSettings &&
+    !isPartial &&
+    !query.q &&
+    !query.who &&
+    columns.every(({ total }) => total === 0);
   return (
     <AppShell
       key={team.id}
@@ -34,6 +40,7 @@ export function WorkspaceScreen({ view, place }: WorkspaceScreenProps) {
       count={count}
       who={isSettings ? null : (query.who ?? "")}
       query={query.q}
+      isBoardEmpty={isBoardEmpty}
     >
       {isSettings ? (
         <TeamSettings team={team} members={members} />
@@ -43,6 +50,7 @@ export function WorkspaceScreen({ view, place }: WorkspaceScreenProps) {
           members={members}
           columns={columns}
           query={query}
+          isBoardEmpty={isBoardEmpty}
           isPartial={isPartial}
         />
       )}

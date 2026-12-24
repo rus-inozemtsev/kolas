@@ -21,7 +21,7 @@ export function SiteHeader({ locale, paths }: SiteHeaderProps) {
         <Brand locale={locale} />
       </span>
       <a href={DOCS_URLS[locale]} className={`hidden sm:inline ${TEXT_BUTTON}`}>
-        {texts.docs}
+        {texts.docs.toLowerCase()}
       </a>
       <LanguageSwitcher
         current={locale}
