@@ -1,0 +1,177 @@
+import type { Change, ExchangeAnswer, Fields, Row } from "./protocol";
+
+/** Change in the queue of a device. */
+export interface QueuedChange extends Change {
+  /** Time before which the change is not sent, so that the user can cancel it, in milliseconds. */
+  holdUntil?: number;
+}
+
+/** Copy of the records of a scope. */
+export interface ScopeState {
+  /** Last known revision, or undefined until the first exchange has delivered the whole scope. */
+  cursor?: number;
+  /** Rows of the server by their keys, without the deleted ones. */
+  rows: ReadonlyMap<string, Row>;
+}
+
+/** Data of one account on a device. */
+export interface State<Account> {
+  account: Account | null;
+  scopes: ReadonlyMap<string, ScopeState>;
+  /** Changes in the order in which the user made them. */
+  queue: readonly QueuedChange[];
+}
+
+/** Update of the data. The same update applied twice gives the same result. */
+export interface Batch<Account> {
+  account?: Account;
+  /** Scopes that lose all rows before the new ones are added. */
+  cleared?: string[];
+  /** Scopes that disappear from the device with their changes. */
+  dropped?: string[];
+  rows?: { scope: string; rows: Row[] }[];
+  cursors?: Record<string, number>;
+  queued?: QueuedChange[];
+  /** Identifiers of the changes that leave the queue. */
+  dequeued?: string[];
+}
+
+/** Record with the changes of the user. */
+export type RecordOf<T> = T & { id: string };
+
+/** Returns the data of a device without an account. */
+export function emptyState<Account>(): State<Account> {
+  return { account: null, scopes: new Map(), queue: [] };
+}
+
+/** Returns the key of a record inside its scope. */
+export function rowKey(kind: string, id: string): string {
+  return `${kind}/${id}`;
+}
+
+/**
+ * Adds rows to a scope.
+ *
+ * - skips a row that is older than the known one
+ * - skips an unknown row that the cursor has already passed, because the record is deleted
+ * - adds a row, or removes the record if it is deleted
+ */
+function mergeRows(scope: ScopeState | undefined, added: Row[]) {
+  const rows = new Map(scope?.rows);
+  const cursor = scope?.cursor ?? -1;
+  for (const row of added) {
+    const key = rowKey(row.kind, row.id);
+    if ((rows.get(key)?.revision ?? cursor + 1) > row.revision) {
+      continue;
+    }
+    if (row.fields) {
+      rows.set(key, row);
+    } else {
+      rows.delete(key);
+    }
+  }
+  return rows;
+}
+
+/**
+ * Applies an update to the data.
+ *
+ * - removes the dropped scopes with their changes and clears the replaced ones
+ * - merges the rows and moves the cursors
+ * - removes the finished changes from the queue and adds the new ones
+ * - returns new data and leaves the previous data unchanged
+ */
+export function applyBatch<Account>(
+  state: State<Account>,
+  batch: Batch<Account>,
+): State<Account> {
+  const scopes = new Map(state.scopes);
+  for (const id of batch.dropped ?? []) {
+    scopes.delete(id);
+  }
+  for (const id of batch.cleared ?? []) {
+    scopes.set(id, { rows: new Map() });
+  }
+  for (const { scope, rows } of batch.rows ?? []) {
+    const known = scopes.get(scope);
+    scopes.set(scope, { ...known, rows: mergeRows(known, rows) });
+  }
+  for (const [id, cursor] of Object.entries(batch.cursors ?? {})) {
+    scopes.set(id, { rows: scopes.get(id)?.rows ?? new Map(), cursor });
+  }
+
+  const removed = new Set(batch.dequeued);
+  const dropped = new Set(batch.dropped);
+  const added = batch.queued ?? [];
+  const known = new Set(added.map(({ id }) => id));
+  const kept = state.queue.filter(
+    ({ id, scope }) =>
+      !removed.has(id) && !dropped.has(scope) && !known.has(id),
+  );
+  const isQueueSame = kept.length === state.queue.length && added.length === 0;
+  return {
+    account: batch.account ?? state.account,
+    scopes,
+    queue: isQueueSame ? state.queue : [...kept, ...added],
+  };
+}
+
+/**
+ * Turns an answer of the server into an update.
+ *
+ * - removes the sent changes from the queue
+ * - drops the scopes that are not in the answer
+ * - moves the cursor of each scope to the revision of the answer
+ */
+export function describeAnswer<Account>(
+  state: State<Account>,
+  sent: readonly Change[],
+  answer: ExchangeAnswer,
+): Batch<Account> {
+  const available = new Set(answer.scopes.map(({ id }) => id));
+  const known = new Set([
+    ...state.scopes.keys(),
+    ...state.queue.map(({ scope }) => scope),
+  ]);
+  return {
+    dequeued: sent.map(({ id }) => id),
+    dropped: [...known].filter((id) => !available.has(id)),
+    cleared: answer.scopes.filter(({ isReset }) => isReset).map(({ id }) => id),
+    rows: answer.scopes.map(({ id, rows }) => ({ scope: id, rows })),
+    cursors: Object.fromEntries(
+      answer.scopes.map(({ id, revision }) => [id, revision]),
+    ),
+  };
+}
+
+/**
+ * Returns the records of one kind with the changes of the user.
+ *
+ * - takes the rows of the server
+ * - applies the changes from the queue in their order
+ */
+export function readRecords(
+  { scopes, queue }: Pick<State<unknown>, "scopes" | "queue">,
+  scope: string,
+  kind: string,
+): RecordOf<Fields>[] {
+  const records = new Map<string, RecordOf<Fields>>();
+  for (const row of scopes.get(scope)?.rows.values() ?? []) {
+    if (row.kind === kind && row.fields) {
+      records.set(row.id, { ...row.fields, id: row.id });
+    }
+  }
+  for (const change of queue) {
+    if (change.scope !== scope || change.kind !== kind) {
+      continue;
+    }
+    const { record: id, type, fields } = change;
+    const known = records.get(id);
+    if (type === "delete") {
+      records.delete(id);
+    } else if (known || type === "create") {
+      records.set(id, { ...known, ...fields, id });
+    }
+  }
+  return [...records.values()];
+}
