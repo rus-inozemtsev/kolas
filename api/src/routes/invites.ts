@@ -8,7 +8,7 @@ import { Elysia, t } from "elysia";
 import { db } from "../db/client";
 import { invites, members, teams } from "../db/schema";
 import { memberPlugin, teamParams } from "../member";
-import { userPlugin } from "../user";
+import { loadProfile, userPlugin } from "../user";
 
 /** Period during which an invitation link works, in milliseconds. */
 const INVITE_LIFETIME = 7 * 24 * 60 * 60 * 1000;
@@ -82,11 +82,12 @@ export const inviteRoutes = new Elysia()
   )
   .post(
     "/invites/:token",
-    async ({ user: { id: userId, name, email }, params, status }) => {
+    async ({ user, params, status }) => {
       const team = await findInvitedTeam(params.token);
       if (!team) {
         return status(404, { error: "invite_not_found" });
       }
+      const { id: userId, name, email } = await loadProfile(user);
       await db
         .insert(members)
         .values({ teamId: team.id, userId, name, email, role: "member" })

@@ -42,6 +42,10 @@ const authServer = Bun.serve({
           : null,
       );
     },
+    "/api/auth/oauth2/userinfo": (request) =>
+      request.headers.has("authorization")
+        ? Response.json({ name: "Token User", email: "token@a.test" })
+        : new Response(null, { status: 401 }),
     "/api/auth/update-user": async (request) => {
       const { language } = await request.json();
       languages.set(sessionUser(request) ?? "", language);
@@ -145,15 +149,40 @@ test("rejects requests without a user and changes from another origin", async ()
   expect(status).toBe(401);
 });
 
+/** Signs an access token of the Mac app. */
+const sign = (audience: string, user = "tokenuser") =>
+  new SignJWT({ azp: "kolas-desktop" })
+    .setProtectedHeader({ alg: "EdDSA", kid: "k", typ: "at+jwt" })
+    .setSubject(user)
+    .setIssuer(ISSUER)
+    .setAudience(audience)
+    .setExpirationTime("5m")
+    .sign(privateKey);
+
+test("accepts the token of the Mac app from a cookie", async () => {
+  const user = unique("t");
+  const token = await sign(ORIGIN, user);
+  const headers = {
+    cookie: `theme=dark; __Host-kolas-token=${token}`,
+    origin: ORIGIN,
+  };
+  const { body: account } = await call("", "GET", "/me", undefined, headers);
+  expect(account).toMatchObject({ id: user, email: "token@a.test" });
+
+  const name = { name: "Team" };
+  const { body: team } = await call("", "POST", "/teams", name, headers);
+  const members = `/teams/${team.id}/members`;
+  expect(
+    (await call("", "GET", members, undefined, headers)).body[0].name,
+  ).toBe("Token User");
+
+  const other = { ...headers, origin: "https://other.test" };
+  expect((await call("", "POST", "/teams", name, other)).status).toBe(401);
+  const wrong = { cookie: "__Host-kolas-token=x; session=a" };
+  expect((await call("", "GET", "/me", undefined, wrong)).status).toBe(401);
+});
+
 test("accepts only access tokens issued for this service", async () => {
-  const sign = (audience: string) =>
-    new SignJWT({ azp: "kolas-desktop" })
-      .setProtectedHeader({ alg: "EdDSA", kid: "k", typ: "at+jwt" })
-      .setSubject("tokenuser")
-      .setIssuer(ISSUER)
-      .setAudience(audience)
-      .setExpirationTime("5m")
-      .sign(privateKey);
   const send = async (audience: string) =>
     (
       await call("", "GET", "/teams", undefined, {

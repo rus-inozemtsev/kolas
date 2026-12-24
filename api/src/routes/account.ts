@@ -5,7 +5,7 @@
  */
 import { Elysia, t } from "elysia";
 import { env } from "../env";
-import { userPlugin } from "../user";
+import { loadProfile, userPlugin } from "../user";
 
 /**
  * Sends a change of the account to the auth API.
@@ -43,17 +43,18 @@ export const accountRoutes = new Elysia()
   .use(userPlugin)
   .get(
     "/me",
-    ({ user: { id, name, email, language } }) => ({
-      id,
-      name,
-      email,
-      language,
-    }),
+    async ({ user }) => {
+      const { id, name, email, language } = await loadProfile(user);
+      return { id, name, email, language };
+    },
     { signedIn: true },
   )
   .patch(
     "/me",
-    ({ request, body }) => forward(request, "/api/auth/update-user", body),
+    ({ user, request, body, status }) =>
+      user.token
+        ? status(204, undefined)
+        : forward(request, "/api/auth/update-user", body),
     {
       signedIn: true,
       body: t.Object({
@@ -63,6 +64,9 @@ export const accountRoutes = new Elysia()
   )
   .post(
     "/sign-out",
-    ({ request }) => forward(request, "/api/auth/sign-out", {}),
+    ({ user, request, status }) =>
+      user.token
+        ? status(204, undefined)
+        : forward(request, "/api/auth/sign-out", {}),
     { signedIn: true },
   );

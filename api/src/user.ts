@@ -10,6 +10,14 @@ import { env } from "./env";
 /** Methods that do not change data. */
 const SAFE_METHODS = ["GET", "HEAD"];
 
+/**
+ * Name of the cookie in which the Mac app gives its window an access token.
+ * The prefix forbids other sites of the domain to set the cookie.
+ */
+const TOKEN_COOKIE = env.publicUrl.startsWith("https:")
+  ? "__Host-kolas-token"
+  : "kolas-token";
+
 /** User who sent a request. The fields after the identifier are known only for a session cookie. */
 export interface User {
   id: string;
@@ -17,19 +25,21 @@ export interface User {
   email: string | null;
   /** Language that the user chose for all products. */
   language: string | null;
+  /** Access token that proved the sign-in. */
+  token?: string;
 }
 
 /** Public keys of the auth service. */
 const keys = createRemoteJWKSet(new URL("/api/auth/jwks", env.authApiUrl));
 
 /**
- * Returns the user to whom an access token belongs.
+ * Returns the identifier of the user to whom an access token belongs.
  *
  * - verifies the signature, the issuer, the audience and the type of the token
  * - returns null if the token is not valid
  * - throws an error if the keys of the auth service are not available
  */
-async function verifyToken(token: string): Promise<User | null> {
+async function verifyToken(token: string): Promise<string | null> {
   try {
     const { payload } = await jwtVerify(token, keys, {
       issuer: env.authIssuer,
@@ -37,9 +47,7 @@ async function verifyToken(token: string): Promise<User | null> {
       typ: "at+jwt",
       requiredClaims: ["sub", "exp", "azp"],
     });
-    return payload.sub
-      ? { id: payload.sub, name: null, email: null, language: null }
-      : null;
+    return payload.sub ?? null;
   } catch (error) {
     const isRejected =
       error instanceof errors.JWTClaimValidationFailed ||
@@ -55,6 +63,44 @@ async function verifyToken(token: string): Promise<User | null> {
     }
     throw error;
   }
+}
+
+/** Returns the user to whom an access token belongs, without the name and the email. */
+async function findTokenUser(token: string): Promise<User | null> {
+  const id = await verifyToken(token);
+  return id ? { id, name: null, email: null, language: null, token } : null;
+}
+
+/**
+ * Returns the user with the name and the email.
+ *
+ * - returns the user of a session cookie unchanged
+ * - requests the data of the user of an access token from the auth API
+ * - leaves them empty if the token does not permit to read them
+ */
+export async function loadProfile(user: User): Promise<User> {
+  if (!user.token) {
+    return user;
+  }
+  const response = await fetch(
+    new URL("/api/auth/oauth2/userinfo", env.authApiUrl),
+    { headers: { authorization: `Bearer ${user.token}` } },
+  );
+  if (response.status >= 500) {
+    throw new Error(`Auth API answered with status ${response.status}`);
+  }
+  const { name = null, email = null } = response.ok
+    ? ((await response.json()) as Partial<User>)
+    : {};
+  return { ...user, name, email };
+}
+
+/** Returns the access token from the cookies of the window of the Mac app. */
+function readTokenCookie(cookie: string): string | undefined {
+  return cookie
+    .split(/;\s*/)
+    .find((item) => item.startsWith(`${TOKEN_COOKIE}=`))
+    ?.slice(TOKEN_COOKIE.length + 1);
 }
 
 /**
@@ -84,20 +130,24 @@ async function verifyCookie(cookie: string): Promise<User | null> {
  * Finds the user who sent a request.
  *
  * - verifies the access token if the request has one
- * - otherwise verifies the session cookie
- * - rejects a cookie on a changing request from another origin
+ * - rejects cookies on a changing request from another origin
+ * - verifies the access token from the cookie of the Mac app, or the session cookie
  */
 export async function findUser(request: Request): Promise<User | null> {
   const [scheme, token] =
     request.headers.get("authorization")?.split(" ") ?? [];
   if (scheme?.toLowerCase() === "bearer" && token) {
-    return verifyToken(token);
+    return findTokenUser(token);
   }
   const cookie = request.headers.get("cookie");
   const isTrusted =
     SAFE_METHODS.includes(request.method) ||
     request.headers.get("origin") === env.publicUrl;
-  return cookie && isTrusted ? verifyCookie(cookie) : null;
+  if (!cookie || !isTrusted) {
+    return null;
+  }
+  const appToken = readTokenCookie(cookie);
+  return appToken ? findTokenUser(appToken) : verifyCookie(cookie);
 }
 
 /** Plugin that gives routes the user and rejects requests without one. */

@@ -8,7 +8,7 @@ import { db } from "../db/client";
 import { files, members, tasks, teams } from "../db/schema";
 import { isMember, memberPlugin, teamParams } from "../member";
 import { deleteObjects, fileKey } from "../storage";
-import { userPlugin } from "../user";
+import { loadProfile, userPlugin } from "../user";
 
 const nameSchema = t.String({ minLength: 1, maxLength: 100, pattern: "\\S" });
 
@@ -29,8 +29,9 @@ export const teamRoutes = new Elysia({ prefix: "/teams" })
   )
   .post(
     "/",
-    ({ user: { id: userId, name, email }, body, status }) =>
-      db.transaction(async (tx) => {
+    async ({ user, body, status }) => {
+      const { id: userId, name, email } = await loadProfile(user);
+      return db.transaction(async (tx) => {
         const [team] = await tx
           .insert(teams)
           .values({ name: body.name.trim() })
@@ -39,7 +40,8 @@ export const teamRoutes = new Elysia({ prefix: "/teams" })
           .insert(members)
           .values({ teamId: team.id, userId, name, email, role: "owner" });
         return status(201, { ...team, role: "owner" as const });
-      }),
+      });
+    },
     { signedIn: true, body: t.Object({ name: nameSchema }) },
   )
   .patch(
