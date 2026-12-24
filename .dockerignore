@@ -1,0 +1,6 @@
+**/node_modules
+**/.next
+web/board
+**/.env*
+**/tests
+.git

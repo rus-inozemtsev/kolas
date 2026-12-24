@@ -6,7 +6,9 @@
 services:
   # Website. The only service with a public domain. Forwards /api/* to the API.
   kolas-web:
-    build: ./web
+    build:
+      context: .
+      dockerfile: web/Dockerfile
     environment:
       KOLAS_API_URL: ${KOLAS_API_URL:?}
       AUTH_URL: ${AUTH_URL:?}
@@ -17,7 +19,9 @@ services:
 
   # Tasks API. Reachable only by services in the same Docker network.
   kolas-api:
-    build: ./api
+    build:
+      context: .
+      dockerfile: api/Dockerfile
     environment:
       DATABASE_URL: ${DATABASE_URL:?}
       AUTH_API_URL: ${AUTH_API_URL:?}

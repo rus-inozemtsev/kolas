@@ -7,12 +7,13 @@
     "dev": "bun run --watch src/index.ts",
     "check": "bun lint && bun fmt --check && bun check"
   },
-  "packageManager": "bun@1.5.0",
   "dependencies": {
+    "@sinclair/typebox": "0.34.52",
     "aws4fetch": "^1.0.20",
     "drizzle-orm": "0.45.4",
     "elysia": "1.4.34",
-    "jose": "6.3.1"
+    "jose": "6.3.1",
+    "plotno-sync": "workspace:*"
   },
   "devDependencies": {
     "bun-types": "1.5.0",

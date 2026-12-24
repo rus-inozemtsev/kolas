@@ -2,12 +2,25 @@
   "name": "kolas",
   "private": true,
   "license": "LicenseRef-PolyForm-Strict-1.0.0-with-additional-permissions",
+  "workspaces": [
+    "api",
+    "sync",
+    "web"
+  ],
   "scripts": {
-    "check": "bun run --cwd api check && bun run --cwd web check",
+    "check": "bun run --cwd sync check && bun run --cwd api check && bun run --cwd web check",
     "prepare": "husky"
   },
   "packageManager": "bun@1.5.0",
   "devDependencies": {
     "husky": "9.1.7"
-  }
+  },
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
 }

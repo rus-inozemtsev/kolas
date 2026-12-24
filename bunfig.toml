@@ -1,0 +1,4 @@
+# @see https://bun.sh/docs/pm/cli/install#installation-strategies
+
+[install]
+linker = "hoisted"
