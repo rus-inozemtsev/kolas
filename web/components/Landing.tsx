@@ -63,7 +63,7 @@ export function Landing({ locale, isSignedIn }: LandingProps) {
             />
           </section>
           <DemoBoard locale={locale} />
-          <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-[4fr_5fr_4fr_4fr]">
+          <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-[19fr_22fr_22fr_23fr]">
             {texts.features
               .slice(0, COMMON_COUNT)
               .map(({ illustration, title, text }) => (
@@ -76,13 +76,13 @@ export function Landing({ locale, isSignedIn }: LandingProps) {
                 </li>
               ))}
           </ul>
-          <div className="grid gap-x-20 gap-y-12 border-t border-brand-line pt-16 lg:grid-cols-[5fr_6fr]">
-            <div>
+          <div className="grid gap-x-10 gap-y-12 border-t border-brand-line pt-16 lg:grid-cols-[19fr_22fr_22fr_23fr]">
+            <div className="lg:col-span-2 lg:pr-10">
               <Illustration name={main.illustration} className="size-26" />
               <h2 className="mt-6 text-3xl">{main.title}</h2>
               <p className="mt-2 max-w-md text-xl">{main.text}</p>
             </div>
-            <ul className="flex flex-col gap-8">
+            <ul className="flex flex-col gap-8 lg:col-span-2">
               {others.map(({ illustration, title, text }) => (
                 <li key={illustration} className="flex items-start gap-6">
                   <Illustration
