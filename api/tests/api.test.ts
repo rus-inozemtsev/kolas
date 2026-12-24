@@ -431,3 +431,169 @@ test("deletes a team with everything in it", async () => {
   expect((await call(user, "GET", "/teams")).body).toEqual([]);
   await expect(getObject(`${teamId}/${file.id}`)).rejects.toThrow("404");
 });
+
+/** Change of a task from a device. */
+function change(
+  teamId: string,
+  type: "create" | "update" | "delete",
+  record: string,
+  fields: Record<string, unknown> = {},
+) {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    scope: teamId,
+    kind: "task",
+    record,
+    fields,
+    createdAt: Date.now(),
+  };
+}
+
+/** Exchanges the changes of a device with the service. */
+async function exchange(
+  user: string,
+  changes: ReturnType<typeof change>[] = [],
+  cursors: Record<string, number> = {},
+) {
+  const body = { account: user, changes, cursors };
+  return call(user, "POST", "/sync", body);
+}
+
+test("exchanges the tasks that were created without a connection", async () => {
+  const owner = unique("a");
+  const teamId = await createTeam(owner);
+  const id = crypto.randomUUID();
+  const created = change(teamId, "create", id, { title: " Offline " });
+  const { body: first } = await exchange(owner, [created]);
+  expect(first.rejected).toEqual([]);
+  const [scope] = first.scopes;
+  expect(scope).toMatchObject({ id: teamId, isReset: true, hasMore: false });
+  expect(scope.rows.map(({ kind }: { kind: string }) => kind).sort()).toEqual([
+    "member",
+    "task",
+    "team",
+  ]);
+  const task = scope.rows.find(({ kind }: { kind: string }) => kind === "task");
+  expect(task).toMatchObject({
+    id,
+    fields: { title: "Offline", number: 1, status: "todo" },
+  });
+
+  const { body: again } = await exchange(owner, [created], {
+    [teamId]: scope.revision,
+  });
+  expect(again).toEqual({
+    rejected: [],
+    scopes: [
+      {
+        id: teamId,
+        revision: scope.revision,
+        isReset: false,
+        hasMore: false,
+        rows: [],
+      },
+    ],
+  });
+});
+
+test("merges the changes of two members by fields", async () => {
+  const owner = unique("a");
+  const member = unique("b");
+  const teamId = await createTeam(owner);
+  await join(owner, member, teamId);
+  const { id } = await createTask(owner, teamId);
+  await exchange(owner, [change(teamId, "update", id, { title: "New" })]);
+  await exchange(member, [
+    change(teamId, "update", id, { status: "done", assigneeId: "stranger" }),
+  ]);
+  const { body } = await call(owner, "GET", `/teams/${teamId}/tasks/${id}`);
+  expect(body).toMatchObject({
+    title: "New",
+    status: "done",
+    assigneeId: null,
+  });
+});
+
+test("sends the deletions and frees the tasks of a removed member", async () => {
+  const owner = unique("a");
+  const member = unique("b");
+  const teamId = await createTeam(owner);
+  await join(owner, member, teamId);
+  const kept = await createTask(owner, teamId);
+  const removed = await createTask(owner, teamId);
+  const path = `/teams/${teamId}`;
+  await call(owner, "PATCH", `${path}/tasks/${kept.id}`, {
+    assigneeId: member,
+  });
+  const file = await (await upload(owner, teamId, removed.id, "a.txt")).json();
+  const { body: before } = await exchange(owner);
+  const cursors = { [teamId]: before.scopes[0].revision };
+
+  await exchange(owner, [change(teamId, "delete", removed.id)]);
+  await call(owner, "DELETE", `${path}/members/${member}`);
+  const { body: after } = await exchange(owner, [], cursors);
+  const news = after.scopes[0];
+  expect(news.isReset).toBe(false);
+  const deleted = news.rows.filter(
+    ({ fields }: { fields: unknown }) => fields === null,
+  );
+  expect(deleted.map(({ id }: { id: string }) => id).sort()).toEqual(
+    [removed.id, file.id, member].sort(),
+  );
+  expect(
+    news.rows.find(({ id }: { id: string }) => id === kept.id).fields
+      .assigneeId,
+  ).toBeNull();
+  const revisions = news.rows.map(
+    ({ revision }: { revision: number }) => revision,
+  );
+  expect(new Set(revisions).size).toBe(revisions.length);
+});
+
+test("does not accept the changes of a removed member", async () => {
+  const owner = unique("a");
+  const member = unique("b");
+  const teamId = await createTeam(owner);
+  await join(owner, member, teamId);
+  const { id } = await createTask(owner, teamId, "Before");
+  await call(owner, "DELETE", `/teams/${teamId}/members/${member}`);
+  const update = change(teamId, "update", id, { title: "After" });
+  const { body } = await exchange(member, [update], { [teamId]: 1 });
+  expect(body).toEqual({
+    rejected: [{ id: update.id, error: "no_access" }],
+    scopes: [],
+  });
+  const { body: task } = await call(
+    owner,
+    "GET",
+    `/teams/${teamId}/tasks/${id}`,
+  );
+  expect(task.title).toBe("Before");
+});
+
+test("protects the exchange from wrong accounts, records and fields", async () => {
+  const owner = unique("a");
+  const other = unique("b");
+  const teamId = await createTeam(owner);
+  const otherTeam = await createTeam(other);
+  const { id } = await createTask(other, otherTeam, "Foreign");
+  const wrong = { account: other, changes: [], cursors: {} };
+  expect((await call(owner, "POST", "/sync", wrong)).status).toBe(409);
+  expect((await call("", "POST", "/sync", wrong, {})).status).toBe(401);
+
+  const { body } = await exchange(owner, [
+    change(teamId, "update", id, { title: "Mine" }),
+    change(teamId, "create", id, { title: "Mine" }),
+    change(teamId, "create", crypto.randomUUID(), { title: " " }),
+    { ...change(teamId, "update", teamId, { name: "x" }), kind: "team" },
+  ]);
+  expect(body.rejected.map(({ error }: { error: string }) => error)).toEqual([
+    "not_found",
+    "invalid_change",
+    "invalid_change",
+    "invalid_change",
+  ]);
+  const path = `/teams/${otherTeam}/tasks/${id}`;
+  expect((await call(other, "GET", path)).body.title).toBe("Foreign");
+});

@@ -4,9 +4,11 @@
  */
 import { and, asc, eq } from "drizzle-orm";
 import { Elysia, t } from "elysia";
+import { deleteFiles, isTask } from "../changes";
 import { db } from "../db/client";
 import { files, tasks } from "../db/schema";
 import { memberPlugin, taskParams, teamParams } from "../member";
+import { lockTeam, takeRevisions } from "../revisions";
 import {
   deleteObjects,
   fileKey,
@@ -14,7 +16,6 @@ import {
   MAX_FILE_SIZE,
   putObject,
 } from "../storage";
-import { isTask } from "./tasks";
 
 /** Type of a file for which the browser reports none. */
 const UNKNOWN_TYPE = "application/octet-stream";
@@ -26,6 +27,7 @@ const fields = {
   type: files.type,
   size: files.size,
   createdAt: files.createdAt,
+  revision: files.revision,
 };
 
 const fileParams = t.Object({
@@ -73,18 +75,23 @@ export const fileRoutes = new Elysia({ prefix: "/teams/:teamId" })
       const key = fileKey(teamId, id);
       await putObject(key, body);
       try {
-        const [file] = await db
-          .insert(files)
-          .values({
-            id,
-            teamId,
-            taskId,
-            name: query.name,
-            type: request.headers.get("content-type") || UNKNOWN_TYPE,
-            size: body.byteLength,
-            uploadedBy: userId,
-          })
-          .returning(fields);
+        const file = await db.transaction(async (tx) => {
+          const revision = await takeRevisions(tx, teamId);
+          const [added] = await tx
+            .insert(files)
+            .values({
+              id,
+              teamId,
+              taskId,
+              name: query.name,
+              type: request.headers.get("content-type") || UNKNOWN_TYPE,
+              size: body.byteLength,
+              uploadedBy: userId,
+              revision,
+            })
+            .returning(fields);
+          return added;
+        });
         return status(201, file);
       } catch (error) {
         await deleteObjects([key]);
@@ -123,11 +130,11 @@ export const fileRoutes = new Elysia({ prefix: "/teams/:teamId" })
   .delete(
     "/files/:fileId",
     async ({ params: { teamId, fileId }, status }) => {
-      const rows = await db
-        .delete(files)
-        .where(isFile(teamId, fileId))
-        .returning({ id: files.id });
-      if (rows.length === 0) {
+      const removed = await db.transaction(async (tx) => {
+        await lockTeam(tx, teamId);
+        return deleteFiles(tx, teamId, [fileId]);
+      });
+      if (removed.length === 0) {
         return status(404, { error: "file_not_found" });
       }
       await deleteObjects([fileKey(teamId, fileId)]);

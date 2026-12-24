@@ -8,6 +8,7 @@ import { Elysia, t } from "elysia";
 import { db } from "../db/client";
 import { invites, members, teams } from "../db/schema";
 import { memberPlugin, teamParams } from "../member";
+import { takeRevisions } from "../revisions";
 import { loadProfile, userPlugin } from "../user";
 
 /** Period during which an invitation link works, in milliseconds. */
@@ -88,10 +89,20 @@ export const inviteRoutes = new Elysia()
         return status(404, { error: "invite_not_found" });
       }
       const { id: userId, name, email } = await loadProfile(user);
-      await db
-        .insert(members)
-        .values({ teamId: team.id, userId, name, email, role: "member" })
-        .onConflictDoNothing();
+      await db.transaction(async (tx) => {
+        const revision = await takeRevisions(tx, team.id);
+        await tx
+          .insert(members)
+          .values({
+            teamId: team.id,
+            userId,
+            name,
+            email,
+            role: "member",
+            revision,
+          })
+          .onConflictDoNothing();
+      });
       return team;
     },
     { signedIn: true, params: tokenParams },

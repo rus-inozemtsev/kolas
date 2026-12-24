@@ -8,6 +8,7 @@ import { db } from "./db/client";
 import { accountRoutes } from "./routes/account";
 import { fileRoutes } from "./routes/files";
 import { inviteRoutes } from "./routes/invites";
+import { syncRoutes } from "./routes/sync";
 import { taskRoutes } from "./routes/tasks";
 import { teamRoutes } from "./routes/teams";
 import { MAX_FILE_SIZE } from "./storage";
@@ -34,5 +35,6 @@ export const app = new Elysia({ serve: { maxRequestBodySize: MAX_FILE_SIZE } })
       .use(teamRoutes)
       .use(inviteRoutes)
       .use(taskRoutes)
-      .use(fileRoutes),
+      .use(fileRoutes)
+      .use(syncRoutes),
   );

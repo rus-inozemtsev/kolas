@@ -3,11 +3,23 @@
  * @see https://orm.drizzle.team/docs/transactions
  * @see https://www.postgresql.org/docs/current/functions-matching.html#FUNCTIONS-LIKE
  */
-import { and, desc, eq, ilike, or, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { Elysia, t } from "elysia";
+import {
+  canAssign,
+  createTask,
+  deleteTask,
+  isTask,
+  newTaskSchema,
+  statusSchema,
+  taskChangeSchema,
+  taskFields,
+  updateTask,
+} from "../changes";
 import { db } from "../db/client";
-import { files, members, tasks, teams } from "../db/schema";
-import { isMember, memberPlugin, taskParams, teamParams } from "../member";
+import { files, tasks } from "../db/schema";
+import { memberPlugin, taskParams, teamParams } from "../member";
+import { lockTeam } from "../revisions";
 import { deleteObjects, fileKey } from "../storage";
 
 /** Number of tasks on one page of the list if the request does not set it. */
@@ -15,42 +27,6 @@ const PAGE_SIZE = 50;
 
 /** Largest number of tasks on one page of the list. */
 const MAX_PAGE_SIZE = 1000;
-
-/** Fields of a task that the API returns. */
-const fields = {
-  id: tasks.id,
-  number: tasks.number,
-  title: tasks.title,
-  description: tasks.description,
-  status: tasks.status,
-  assigneeId: tasks.assigneeId,
-  createdAt: tasks.createdAt,
-};
-
-const titleSchema = t.String({ minLength: 1, maxLength: 500, pattern: "\\S" });
-const descriptionSchema = t.String({ maxLength: 20_000 });
-const statusSchema = t.Union([
-  t.Literal("todo"),
-  t.Literal("doing"),
-  t.Literal("done"),
-]);
-const assigneeSchema = t.Nullable(t.String({ minLength: 1, maxLength: 200 }));
-
-/** Condition that selects a task of a team. */
-export function isTask(teamId: string, id: string) {
-  return and(eq(tasks.teamId, teamId), eq(tasks.id, id));
-}
-
-/** Checks that a task can be assigned to a user. */
-async function canAssign(
-  teamId: string,
-  userId: string | null | undefined,
-): Promise<boolean> {
-  if (!userId) {
-    return true;
-  }
-  return (await db.$count(members, isMember(teamId, userId))) > 0;
-}
 
 /**
  * Builds the conditions of a search.
@@ -84,7 +60,7 @@ export const taskRoutes = new Elysia({ prefix: "/teams/:teamId/tasks" })
       const [rows, total] = await Promise.all([
         db
           .select({
-            ...fields,
+            ...taskFields,
             fileCount: db.$count(files, eq(files.taskId, tasks.id)),
           })
           .from(tasks)
@@ -126,48 +102,28 @@ export const taskRoutes = new Elysia({ prefix: "/teams/:teamId/tasks" })
   )
   .post(
     "/",
-    async ({ params: { teamId }, userId, body, status }) => {
-      if (!(await canAssign(teamId, body.assigneeId))) {
-        return status(422, { error: "assignee_not_found" });
-      }
-      return db.transaction(async (tx) => {
-        const [team] = await tx
-          .update(teams)
-          .set({ lastTaskNumber: sql`${teams.lastTaskNumber} + 1` })
-          .where(eq(teams.id, teamId))
-          .returning({ number: teams.lastTaskNumber });
-        if (!team) {
+    ({ params: { teamId }, userId, body, status }) =>
+      db.transaction(async (tx) => {
+        if (!(await lockTeam(tx, teamId))) {
           return status(404, { error: "team_not_found" });
         }
-        const [task] = await tx
-          .insert(tasks)
-          .values({
-            ...body,
-            title: body.title.trim(),
-            teamId,
-            number: team.number,
-            createdBy: userId,
-          })
-          .returning(fields);
+        if (!(await canAssign(tx, teamId, body.assigneeId))) {
+          return status(422, { error: "assignee_not_found" });
+        }
+        const task = await createTask(tx, {
+          teamId,
+          createdBy: userId,
+          fields: body,
+        });
         return status(201, task);
-      });
-    },
-    {
-      params: teamParams,
-      memberOnly: "member",
-      body: t.Object({
-        title: titleSchema,
-        description: t.Optional(descriptionSchema),
-        status: t.Optional(statusSchema),
-        assigneeId: t.Optional(assigneeSchema),
       }),
-    },
+    { params: teamParams, memberOnly: "member", body: newTaskSchema },
   )
   .get(
     "/:taskId",
     async ({ params: { teamId, taskId }, status }) => {
       const [task] = await db
-        .select(fields)
+        .select(taskFields)
         .from(tasks)
         .where(isTask(teamId, taskId));
       return task ?? status(404, { error: "task_not_found" });
@@ -176,54 +132,30 @@ export const taskRoutes = new Elysia({ prefix: "/teams/:teamId/tasks" })
   )
   .patch(
     "/:taskId",
-    async ({ params: { teamId, taskId }, body, status }) => {
-      if (!(await canAssign(teamId, body.assigneeId))) {
-        return status(422, { error: "assignee_not_found" });
-      }
-      const [task] = await db
-        .update(tasks)
-        .set({ ...body, title: body.title?.trim() })
-        .where(isTask(teamId, taskId))
-        .returning(fields);
-      return task ?? status(404, { error: "task_not_found" });
-    },
-    {
-      params: taskParams,
-      memberOnly: "member",
-      body: t.Partial(
-        t.Object({
-          title: titleSchema,
-          description: descriptionSchema,
-          status: statusSchema,
-          assigneeId: assigneeSchema,
-        }),
-        { minProperties: 1 },
-      ),
-    },
+    ({ params: { teamId, taskId }, body, status }) =>
+      db.transaction(async (tx) => {
+        await lockTeam(tx, teamId);
+        if (!(await canAssign(tx, teamId, body.assigneeId))) {
+          return status(422, { error: "assignee_not_found" });
+        }
+        return (
+          (await updateTask(tx, teamId, taskId, body)) ??
+          status(404, { error: "task_not_found" })
+        );
+      }),
+    { params: taskParams, memberOnly: "member", body: taskChangeSchema },
   )
   .delete(
     "/:taskId",
     async ({ params: { teamId, taskId }, status }) => {
       const removed = await db.transaction(async (tx) => {
-        const [task] = await tx
-          .select({ id: tasks.id })
-          .from(tasks)
-          .where(isTask(teamId, taskId))
-          .for("update");
-        if (!task) {
-          return null;
-        }
-        const rows = await tx
-          .delete(files)
-          .where(eq(files.taskId, taskId))
-          .returning({ id: files.id });
-        await tx.delete(tasks).where(isTask(teamId, taskId));
-        return rows;
+        await lockTeam(tx, teamId);
+        return deleteTask(tx, teamId, taskId);
       });
       if (!removed) {
         return status(404, { error: "task_not_found" });
       }
-      await deleteObjects(removed.map(({ id }) => fileKey(teamId, id)));
+      await deleteObjects(removed.map((id) => fileKey(teamId, id)));
       return status(204);
     },
     { params: taskParams, memberOnly: "member" },

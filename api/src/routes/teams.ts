@@ -2,15 +2,51 @@
  * @see https://elysiajs.com/essential/validation.html
  * @see https://orm.drizzle.team/docs/transactions
  */
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { Elysia, t } from "elysia";
-import { db } from "../db/client";
+import { db, type Transaction } from "../db/client";
 import { files, members, tasks, teams } from "../db/schema";
 import { isMember, memberPlugin, teamParams } from "../member";
+import { lockTeam, recordDeletions, takeRevisions } from "../revisions";
 import { deleteObjects, fileKey } from "../storage";
 import { loadProfile, userPlugin } from "../user";
 
 const nameSchema = t.String({ minLength: 1, maxLength: 100, pattern: "\\S" });
+
+/** Removes the assignee from the tasks of a team. Each task gets its own revision. */
+async function freeTasks(
+  tx: Transaction,
+  teamId: string,
+  assigneeId: string,
+): Promise<void> {
+  const isAssigned = and(
+    eq(tasks.teamId, teamId),
+    eq(tasks.assigneeId, assigneeId),
+  );
+  const count = await tx.$count(tasks, isAssigned);
+  if (count === 0) {
+    return;
+  }
+  const first = await takeRevisions(tx, teamId, count);
+  const positions = tx
+    .select({
+      id: tasks.id,
+      position: sql<number>`row_number() over (order by ${tasks.id})`.as(
+        "position",
+      ),
+    })
+    .from(tasks)
+    .where(isAssigned)
+    .as("positions");
+  await tx
+    .update(tasks)
+    .set({
+      assigneeId: null,
+      revision: sql`${first - 1} + ${positions.position}`,
+    })
+    .from(positions)
+    .where(eq(tasks.id, positions.id));
+}
 
 /** Routes of the teams and their members. */
 export const teamRoutes = new Elysia({ prefix: "/teams" })
@@ -20,7 +56,13 @@ export const teamRoutes = new Elysia({ prefix: "/teams" })
     "/",
     ({ userId }) =>
       db
-        .select({ id: teams.id, name: teams.name, role: members.role })
+        .select({
+          id: teams.id,
+          name: teams.name,
+          createdAt: teams.createdAt,
+          revision: teams.revision,
+          role: members.role,
+        })
         .from(teams)
         .innerJoin(members, eq(members.teamId, teams.id))
         .where(eq(members.userId, userId))
@@ -36,9 +78,14 @@ export const teamRoutes = new Elysia({ prefix: "/teams" })
           .insert(teams)
           .values({ name: body.name.trim() })
           .returning({ id: teams.id, name: teams.name });
-        await tx
-          .insert(members)
-          .values({ teamId: team.id, userId, name, email, role: "owner" });
+        await tx.insert(members).values({
+          teamId: team.id,
+          userId,
+          name,
+          email,
+          role: "owner",
+          revision: await takeRevisions(tx, team.id),
+        });
         return status(201, { ...team, role: "owner" as const });
       });
     },
@@ -46,14 +93,16 @@ export const teamRoutes = new Elysia({ prefix: "/teams" })
   )
   .patch(
     "/:teamId",
-    async ({ params, body }) => {
-      const [team] = await db
-        .update(teams)
-        .set({ name: body.name.trim() })
-        .where(eq(teams.id, params.teamId))
-        .returning({ id: teams.id, name: teams.name });
-      return team;
-    },
+    ({ params: { teamId }, body }) =>
+      db.transaction(async (tx) => {
+        const revision = await takeRevisions(tx, teamId);
+        const [team] = await tx
+          .update(teams)
+          .set({ name: body.name.trim(), revision })
+          .where(eq(teams.id, teamId))
+          .returning({ id: teams.id, name: teams.name });
+        return team;
+      }),
     {
       params: teamParams,
       memberOnly: "owner",
@@ -64,16 +113,7 @@ export const teamRoutes = new Elysia({ prefix: "/teams" })
     "/:teamId",
     async ({ params: { teamId }, status }) => {
       const removed = await db.transaction(async (tx) => {
-        await tx
-          .select({ id: teams.id })
-          .from(teams)
-          .where(eq(teams.id, teamId))
-          .for("update");
-        await tx
-          .select({ id: tasks.id })
-          .from(tasks)
-          .where(eq(tasks.teamId, teamId))
-          .for("update");
+        await lockTeam(tx, teamId);
         const rows = await tx
           .delete(files)
           .where(eq(files.teamId, teamId))
@@ -96,6 +136,8 @@ export const teamRoutes = new Elysia({ prefix: "/teams" })
           name: members.name,
           email: members.email,
           role: members.role,
+          createdAt: members.createdAt,
+          revision: members.revision,
         })
         .from(members)
         .where(eq(members.teamId, params.teamId))
@@ -109,24 +151,20 @@ export const teamRoutes = new Elysia({ prefix: "/teams" })
         return status(403, { error: "owner_only" });
       }
       return db.transaction(async (tx) => {
+        await lockTeam(tx, teamId);
         const [removed] = await tx
           .select({ role: members.role })
           .from(members)
-          .where(isMember(teamId, removedId))
-          .for("update");
+          .where(isMember(teamId, removedId));
         if (!removed) {
           return status(404, { error: "member_not_found" });
         }
         if (removed.role === "owner") {
           return status(409, { error: "owner_stays" });
         }
-        await tx
-          .update(tasks)
-          .set({ assigneeId: null })
-          .where(
-            and(eq(tasks.teamId, teamId), eq(tasks.assigneeId, removedId)),
-          );
+        await freeTasks(tx, teamId, removedId);
         await tx.delete(members).where(isMember(teamId, removedId));
+        await recordDeletions(tx, teamId, "member", [removedId]);
         return status(204);
       });
     },

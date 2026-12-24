@@ -23,14 +23,28 @@ export const memberRole = pgEnum("member_role", ["owner", "member"]);
 /** Statuses of a task in the order of work. */
 export const taskStatus = pgEnum("task_status", ["todo", "doing", "done"]);
 
+/** Kinds of the rows that the devices copy. */
+export const recordKind = pgEnum("record_kind", [
+  "team",
+  "member",
+  "task",
+  "file",
+]);
+
 const createdAt = timestamp("created_at", { withTimezone: true })
   .notNull()
   .defaultNow();
 
-/** Teams. Each team numbers its tasks on its own. */
+/** Number of the last change of a row among all changes of its team. */
+const revision = integer("revision").notNull();
+
+/** Teams. Each team numbers its tasks and its changes on its own. */
 export const teams = pgTable("teams", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
+  /** Number of the last change of the name. */
+  revision: integer("revision").notNull().default(1),
+  lastRevision: integer("last_revision").notNull().default(1),
   lastTaskNumber: integer("last_task_number").notNull().default(0),
   createdAt,
 });
@@ -46,11 +60,13 @@ export const members = pgTable(
     role: memberRole("role").notNull(),
     name: text("name"),
     email: text("email"),
+    revision,
     createdAt,
   },
   (table) => [
     primaryKey({ columns: [table.teamId, table.userId] }),
     index("members_user_id_idx").on(table.userId),
+    index("members_team_id_revision_idx").on(table.teamId, table.revision),
   ],
 );
 
@@ -77,10 +93,12 @@ export const tasks = pgTable(
     status: taskStatus("status").notNull().default("todo"),
     assigneeId: text("assignee_id"),
     createdBy: text("created_by").notNull(),
+    revision,
     createdAt,
   },
   (table) => [
     uniqueIndex("tasks_team_id_number_idx").on(table.teamId, table.number),
+    index("tasks_team_id_revision_idx").on(table.teamId, table.revision),
     unique("tasks_team_id_id_unique").on(table.teamId, table.id),
     index("tasks_team_id_status_number_idx").on(
       table.teamId,
@@ -106,14 +124,40 @@ export const files = pgTable(
     type: text("type").notNull(),
     size: bigint("size", { mode: "number" }).notNull(),
     uploadedBy: text("uploaded_by").notNull(),
+    revision,
     createdAt,
   },
   (table) => [
     index("files_team_id_task_id_idx").on(table.teamId, table.taskId),
+    index("files_team_id_revision_idx").on(table.teamId, table.revision),
     foreignKey({
       name: "files_task_fk",
       columns: [table.teamId, table.taskId],
       foreignColumns: [tasks.teamId, tasks.id],
     }).onDelete("cascade"),
   ],
+);
+
+/** Deleted rows of the teams, by which the devices remove their copies. */
+export const deletions = pgTable(
+  "deletions",
+  {
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    kind: recordKind("kind").notNull(),
+    recordId: text("record_id").notNull(),
+    revision,
+  },
+  (table) => [
+    primaryKey({ columns: [table.teamId, table.kind, table.recordId] }),
+    index("deletions_team_id_revision_idx").on(table.teamId, table.revision),
+  ],
+);
+
+/** Changes that the devices have sent, by which the service recognizes a repeated one. */
+export const appliedChanges = pgTable(
+  "applied_changes",
+  { id: uuid("id").primaryKey(), createdAt },
+  (table) => [index("applied_changes_created_at_idx").on(table.createdAt)],
 );
