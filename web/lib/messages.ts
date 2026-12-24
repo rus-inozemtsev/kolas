@@ -123,9 +123,24 @@ export const messages: Record<Locale, Messages> = {
     ornament: "Арнамент «Колас»: сноп з чырвоных крыжыкаў",
     features: [
       {
+        illustration: "code",
+        title: "Адкрыты код",
+        text: "Сэрвіс і праграма для Mac ляжаць на GitHub пад ліцэнзіяй Apache 2.0.",
+      },
+      {
         illustration: "keyboard",
         title: "Усё з клавіятуры",
         text: "Стварыць, знайсці, адкрыць і перанесці задачу можна без мышы. Спіс клавіш адкрывае «?».",
+      },
+      {
+        illustration: "light",
+        title: "Мала важыць",
+        text: "Праграма для Mac займае 9 МБ на дыску, а спампаваць трэба толькі 4,3 МБ.",
+      },
+      {
+        illustration: "fast",
+        title: "Працуе імгненна",
+        text: "Дошка з тысячай задач адкрываецца за 0,2 секунды, калі не лічыць сетку.",
       },
       {
         illustration: "teams",
@@ -144,13 +159,8 @@ export const messages: Record<Locale, Messages> = {
       },
       {
         illustration: "quick",
-        title: "Запіс за секунду",
+        title: "Хуткі запіс",
         text: "На Mac націсніце ⌃⌥⌘K, запішыце задачу і вярніцеся да справы.",
-      },
-      {
-        illustration: "code",
-        title: "Адкрыты код",
-        text: "Увесь код ляжыць на GitHub пад ліцэнзіяй Apache 2.0.",
       },
     ],
     start: "Пачаць",
@@ -275,9 +285,24 @@ export const messages: Record<Locale, Messages> = {
     ornament: "Орнамент «Колас»: сноп из красных крестиков",
     features: [
       {
+        illustration: "code",
+        title: "Открытый код",
+        text: "Сервис и приложение для Mac лежат на GitHub под лицензией Apache 2.0.",
+      },
+      {
         illustration: "keyboard",
         title: "Всё с клавиатуры",
         text: "Создать, найти, открыть и перенести задачу можно без мыши. Список клавиш открывает «?».",
+      },
+      {
+        illustration: "light",
+        title: "Мало весит",
+        text: "Приложение для Mac занимает 9 МБ на диске, а скачать нужно всего 4,3 МБ.",
+      },
+      {
+        illustration: "fast",
+        title: "Работает мгновенно",
+        text: "Доска с тысячей задач открывается за 0,2 секунды, если не считать сеть.",
       },
       {
         illustration: "teams",
@@ -296,13 +321,8 @@ export const messages: Record<Locale, Messages> = {
       },
       {
         illustration: "quick",
-        title: "Запись за секунду",
+        title: "Быстрая запись",
         text: "На Mac нажмите ⌃⌥⌘K, запишите задачу и вернитесь к делу.",
-      },
-      {
-        illustration: "code",
-        title: "Открытый код",
-        text: "Весь код лежит на GitHub под лицензией Apache 2.0.",
       },
     ],
     start: "Начать",
@@ -427,9 +447,24 @@ export const messages: Record<Locale, Messages> = {
     ornament: "The “Kolas” ornament: a sheaf of red cross-stitches",
     features: [
       {
+        illustration: "code",
+        title: "Open source",
+        text: "The service and the Mac app are on GitHub under the Apache 2.0 license.",
+      },
+      {
         illustration: "keyboard",
         title: "Keyboard friendly",
         text: "Create, find, open and move a task without a mouse. Press “?” for the list of keys.",
+      },
+      {
+        illustration: "light",
+        title: "Lightweight",
+        text: "The Mac app takes 9 MB on the disk, and the download is only 4.3 MB.",
+      },
+      {
+        illustration: "fast",
+        title: "Blazing fast",
+        text: "A board with a thousand tasks opens in 0.2 seconds, not counting the network.",
       },
       {
         illustration: "teams",
@@ -448,13 +483,8 @@ export const messages: Record<Locale, Messages> = {
       },
       {
         illustration: "quick",
-        title: "Captured in a second",
+        title: "Quick capture",
         text: "On a Mac, press ⌃⌥⌘K, write the task down and get back to what you were doing.",
-      },
-      {
-        illustration: "code",
-        title: "Open source",
-        text: "All the code is on GitHub under the Apache 2.0 license.",
       },
     ],
     start: "Get started",

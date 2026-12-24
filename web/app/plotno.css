@@ -199,9 +199,15 @@
   }
 
   .document > h1 {
-    font-size: 2.25rem;
+    font-size: 1.875rem;
     line-height: 1.25;
     text-wrap: balance;
+  }
+
+  @media (width >= 40rem) {
+    .document > h1 {
+      font-size: 2.25rem;
+    }
   }
 
   .document > h2 {
