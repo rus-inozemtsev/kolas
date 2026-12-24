@@ -54,13 +54,13 @@ const adapter: ServerAdapter<string> = {
       return null;
     }
     const known = scope.rows.get(change.record);
+    applied.push(change.id);
     if (change.type === "update" && !known?.fields) {
       return "not_found";
     }
     if (change.type === "create" && known) {
       return "invalid_change";
     }
-    applied.push(change.id);
     scope.revision += 1;
     scope.rows.set(change.record, {
       kind: change.kind,
@@ -289,10 +289,63 @@ test("does not send a held deletion when another page closes", async () => {
   a.client.create("s", "k", "1", { title: "One" });
   await a.client.exchange();
   const id = a.client.remove("s", "k", "1", 60_000);
-  a.client.flush();
+  await a.client.settle();
+  const other = await connect("a", a.storage);
+  other.client.flush();
+  await other.client.settle();
   a.client.cancel(id);
   await a.client.exchange();
   expect(a.read()).toEqual([{ id: "1", title: "One" }]);
+});
+
+test("sends its own held deletion when the page closes", async () => {
+  const a = await connect("a");
+  a.client.create("s", "k", "1", { title: "One" });
+  await a.client.exchange();
+  a.client.remove("s", "k", "1", 60_000);
+  a.client.flush();
+  await a.client.settle();
+  expect(scopes.get("s")?.rows.get("1")?.fields).toBeNull();
+});
+
+test("does not return a change that another page has replaced", async () => {
+  const a = await connect("a");
+  a.client.create("s", "k", "1", { title: "One" });
+  await a.client.settle();
+  const other = await connect("a", a.storage);
+  failure = "offline";
+  const exchange = a.client.exchange();
+  other.client.update("s", "k", "1", { title: "Two" });
+  await exchange;
+  await other.client.settle();
+  const [mark] = a.client.getSnapshot().queue;
+  other.client.receive({ sent: [mark?.id ?? ""] });
+  expect(other.client.getSnapshot().queue).toHaveLength(1);
+  failure = null;
+  await other.client.exchange();
+  expect(scopes.get("s")?.rows.get("1")?.fields).toEqual({ title: "Two" });
+});
+
+test("keeps a change made while the creation is on its way when the page closes", async () => {
+  const storage = memoryStorage();
+  const closing = createSyncClient<Account>({
+    storage,
+    transport: async (request, { isFinal }) =>
+      isFinal
+        ? answerExchange(adapter, "a", structuredClone(request))
+        : new Promise(() => {}),
+  });
+  await closing.load();
+  await closing.setAccount({ id: "a" });
+  closing.create("s", "k", "1", { title: "One" });
+  void closing.exchange();
+  await Bun.sleep(1);
+  closing.update("s", "k", "1", { title: "Two" });
+  closing.flush();
+  await closing.settle();
+  const again = await connect("a", storage);
+  await again.client.exchange();
+  expect(again.read()).toEqual([{ id: "1", title: "Two" }]);
 });
 
 test("deletion wins over a change", async () => {

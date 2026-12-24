@@ -34,6 +34,8 @@ export interface Batch<Account> {
   rows?: { scope: string; rows: Row[] }[];
   cursors?: Record<string, number>;
   queued?: QueuedChange[];
+  /** Identifiers of the changes that were sent. A change that is not in the queue stays out of it. */
+  sent?: string[];
   /** Identifiers of the changes that leave the queue. */
   dequeued?: string[];
 }
@@ -81,7 +83,7 @@ function mergeRows(scope: ScopeState | undefined, added: Row[]) {
  * - removes the dropped scopes with their changes and clears the replaced ones
  * - merges the rows and moves the cursors
  * - removes the finished changes from the queue
- * - replaces the known changes in their places and adds the new ones to the end
+ * - adds the new changes to the queue and marks the sent ones
  * - returns new data and leaves the previous data unchanged
  */
 export function applyBatch<Account>(
@@ -105,20 +107,23 @@ export function applyBatch<Account>(
 
   const removed = new Set(batch.dequeued);
   const dropped = new Set(batch.dropped);
-  const added = new Map(batch.queued?.map((change) => [change.id, change]));
+  const sent = new Set(batch.sent);
+  const added = batch.queued ?? [];
+  const known = new Set(added.map(({ id }) => id));
+  const kept = state.queue.filter(
+    ({ id, scope }) =>
+      !removed.has(id) && !dropped.has(scope) && !known.has(id),
+  );
   const isQueueSame =
-    added.size === 0 &&
-    !state.queue.some(({ id, scope }) => removed.has(id) || dropped.has(scope));
-  const kept = state.queue
-    .filter(({ id, scope }) => !removed.has(id) && !dropped.has(scope))
-    .map((change) => added.get(change.id) ?? change);
-  for (const { id } of kept) {
-    added.delete(id);
-  }
+    kept.length === state.queue.length && added.length === 0 && sent.size === 0;
   return {
     account: batch.account ?? state.account,
     scopes,
-    queue: isQueueSame ? state.queue : [...kept, ...added.values()],
+    queue: isQueueSame
+      ? state.queue
+      : [...kept, ...added].map((change) =>
+          sent.has(change.id) ? { ...change, isSent: true } : change,
+        ),
   };
 }
 

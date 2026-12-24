@@ -105,7 +105,8 @@ export function createSyncClient<Account extends { id: string }>({
     status: "syncing",
   };
   const listeners = new Set<() => void>();
-  const inFlight = new Set<string>();
+  /** Changes that this client put on hold. */
+  const heldHere = new Set<string>();
   let loading: Promise<void> | null = null;
   let writing: Promise<void> = Promise.resolve();
   let running: Promise<void> | null = null;
@@ -148,11 +149,16 @@ export function createSyncClient<Account extends { id: string }>({
     timer = setTimeout(() => void exchange(), delay);
   };
 
-  /** Returns the changes that may be sent now. */
-  const readyChanges = () =>
+  /** Returns the changes for one request: the ones that are not on hold and the held ones that meet a condition. */
+  const selectChanges = (isReleased: (id: string) => boolean) =>
     snapshot.queue
-      .filter(({ holdUntil = 0 }) => holdUntil <= Date.now())
+      .filter(
+        ({ id, holdUntil = 0 }) => holdUntil <= Date.now() || isReleased(id),
+      )
       .slice(0, MAX_CHANGES);
+
+  /** Returns the changes that may be sent now. */
+  const readyChanges = () => selectChanges(() => false);
 
   const buildRequest = (
     account: string,
@@ -169,11 +175,9 @@ export function createSyncClient<Account extends { id: string }>({
 
   /** Marks changes as sent, so that the next changes of their records do not join them. */
   const markSent = (changes: readonly QueuedChange[]) => {
-    const queued = changes
-      .filter(({ isSent }) => !isSent)
-      .map((change) => ({ ...change, isSent: true }));
-    if (queued.length > 0) {
-      commit({ queued });
+    const sent = changes.flatMap(({ id, isSent }) => (isSent ? [] : [id]));
+    if (sent.length > 0) {
+      commit({ sent });
     }
   };
 
@@ -199,34 +203,24 @@ export function createSyncClient<Account extends { id: string }>({
     let hasMore = true;
     while (hasMore && snapshot.account && started === generation) {
       const sent = readyChanges();
-      for (const { id } of sent) {
-        inFlight.add(id);
+      markSent(sent);
+      await writing;
+      if (started !== generation || !snapshot.account) {
+        return;
       }
-      try {
-        markSent(sent);
-        await writing;
-        if (started !== generation || !snapshot.account) {
-          return;
-        }
-        const answer = await transport(
-          buildRequest(snapshot.account.id, sent),
-          { isFinal: false },
-        );
-        if (started !== generation) {
-          return;
-        }
-        commit(describeAnswer(snapshot, sent, answer));
-        if (answer.rejected.length > 0) {
-          onReject?.(answer.rejected, sent);
-        }
-        hasMore =
-          answer.scopes.some((scope) => scope.hasMore) ||
-          readyChanges().length > 0;
-      } finally {
-        for (const { id } of sent) {
-          inFlight.delete(id);
-        }
+      const answer = await transport(buildRequest(snapshot.account.id, sent), {
+        isFinal: false,
+      });
+      if (started !== generation) {
+        return;
       }
+      commit(describeAnswer(snapshot, sent, answer));
+      if (answer.rejected.length > 0) {
+        onReject?.(answer.rejected, sent);
+      }
+      hasMore =
+        answer.scopes.some((scope) => scope.hasMore) ||
+        readyChanges().length > 0;
     }
   };
 
@@ -237,10 +231,10 @@ export function createSyncClient<Account extends { id: string }>({
    * - otherwise waits for the end of the earliest hold
    */
   const planNext = () => {
-    const held = snapshot.queue.flatMap(({ holdUntil }) => holdUntil ?? []);
     if (timer !== undefined) {
       return;
     }
+    const held = snapshot.queue.flatMap(({ holdUntil }) => holdUntil ?? []);
     if (snapshot.status === "offline" || snapshot.status === "failed") {
       schedule(retry);
       retry = Math.min(retry * 2, MAX_RETRY);
@@ -331,6 +325,9 @@ export function createSyncClient<Account extends { id: string }>({
         },
       ],
     });
+    if (holdFor) {
+      heldHere.add(id);
+    }
     schedule(DELAY);
     return id;
   };
@@ -455,11 +452,14 @@ export function createSyncClient<Account extends { id: string }>({
     exchange,
 
     /**
-     * Sends the changes that are not on hold when the page closes, without waiting for the answer.
-     * The changes stay in the queue, and the server recognizes them the next time.
+     * Sends the queue when the page closes, without waiting for the answer.
+     *
+     * - leaves out the changes that another client holds
+     * - repeats the changes of the interrupted exchange
+     * - keeps everything in the queue, because the server recognizes a repeated change
      */
     flush(): void {
-      const queue = readyChanges().filter(({ id }) => !inFlight.has(id));
+      const queue = selectChanges((id) => heldHere.has(id));
       if (snapshot.account && queue.length > 0) {
         const { id } = snapshot.account;
         markSent(queue);

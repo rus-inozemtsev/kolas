@@ -152,6 +152,14 @@ export function indexedDbStorage<Account>(name: string): Storage<Account> {
       for (const change of batch.queued ?? []) {
         queue.put(change);
       }
+      for (const id of batch.sent ?? []) {
+        const request: IDBRequest<QueuedChange | undefined> = queue.get(id);
+        request.onsuccess = () => {
+          if (request.result) {
+            queue.put({ ...request.result, isSent: true });
+          }
+        };
+      }
       if (batch.dropped?.length) {
         const dropped = new Set(batch.dropped);
         const request = queue.openCursor();
