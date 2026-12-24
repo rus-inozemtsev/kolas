@@ -43,7 +43,7 @@ export function Sidebar({ team, members, count, who, query }: SidebarProps) {
   const { account, texts } = useApp();
   const isMine = who === MINE;
   return (
-    <aside className="flex w-58 shrink-0 flex-col gap-0.5 px-2 pt-2 pb-3 text-[0.8125rem] max-lg:hidden">
+    <aside className="flex w-58 shrink-0 flex-col gap-0.5 px-2 pt-2 pb-3 text-sm max-lg:hidden">
       <button
         type="button"
         popoverTarget={TEAMS_ID}

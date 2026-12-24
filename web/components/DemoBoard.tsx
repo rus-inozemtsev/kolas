@@ -107,7 +107,7 @@ export function DemoBoard({ locale }: { locale: Locale }) {
             <div
               className={`flex h-full flex-col rounded-control ${target === column ? "bg-hover" : ""}`}
             >
-              <p className="flex h-12 shrink-0 items-center gap-2 text-[0.8125rem] font-medium">
+              <p className="flex h-12 shrink-0 items-center gap-2 text-sm font-medium">
                 <StatusIcon status={status} />
                 {texts[status]}
               </p>

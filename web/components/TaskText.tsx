@@ -134,7 +134,7 @@ export function TaskText({ teamId, task, fields, children }: TaskTextProps) {
               save();
             }
           }}
-          className="-mx-2 field-sizing-content min-h-24 shrink-0 resize-none rounded-control px-2 py-1 text-[0.9375rem] leading-relaxed outline-none placeholder:text-faint hover:bg-hover focus:bg-transparent pointer-coarse:text-base"
+          className="-mx-2 field-sizing-content min-h-24 shrink-0 resize-none rounded-control px-2 py-1 text-base leading-relaxed outline-none placeholder:text-faint hover:bg-hover focus:bg-transparent"
         />
         {children}
       </div>

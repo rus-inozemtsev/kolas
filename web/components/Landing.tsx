@@ -48,7 +48,7 @@ export function Landing({ locale }: { locale: Locale }) {
             </div>
             <Field
               label={texts.picture}
-              className="w-67.5 shrink-0 lg:w-108 xl:-mr-20"
+              className="w-68 shrink-0 lg:w-108 xl:-mr-20"
             />
           </section>
           <DemoBoard locale={locale} />

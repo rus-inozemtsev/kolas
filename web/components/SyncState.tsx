@@ -10,7 +10,7 @@ import { workspace } from "@/lib/workspace";
 
 /** Styles of the caption. The icon stays on a narrow panel. */
 const STYLES =
-  "inline-flex h-8 items-center gap-1.5 text-[0.8125rem] whitespace-nowrap text-muted pointer-coarse:h-touch";
+  "inline-flex h-8 items-center gap-1.5 text-xs whitespace-nowrap text-muted pointer-coarse:h-touch";
 
 /** Styles of the caption that is a button. */
 const BUTTON = `rounded-control outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-field ${STYLES}`;

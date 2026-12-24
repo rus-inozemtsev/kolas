@@ -1,6 +1,6 @@
 /** Styles of the main button of the tool. */
 export const UI_PRIMARY =
-  "inline-flex h-control shrink-0 items-center justify-center gap-2 rounded-control bg-foreground px-3 font-medium whitespace-nowrap text-background outline-none hover:bg-foreground/85 focus-visible:ring-3 focus-visible:ring-foreground/30 disabled:cursor-default disabled:opacity-50 pointer-coarse:h-touch";
+  "inline-flex h-control shrink-0 items-center justify-center gap-2 rounded-control bg-foreground px-3 font-semibold whitespace-nowrap text-background outline-none hover:bg-foreground/85 focus-visible:ring-3 focus-visible:ring-foreground/30 disabled:cursor-default disabled:opacity-50 pointer-coarse:h-touch";
 
 /** Styles of a secondary button of the tool. */
 export const UI_SECONDARY =

@@ -86,7 +86,7 @@ export function TaskFiles({ teamId, taskId, files }: TaskFilesProps) {
       {files.map(({ id, name, size }) => (
         <div
           key={id}
-          className="flex h-10 items-center gap-2.5 rounded-control border border-line bg-card pr-1 pl-3 text-[0.8125rem] pointer-coarse:h-touch"
+          className="flex h-10 items-center gap-2.5 rounded-control border border-line bg-card pr-1 pl-3 text-sm pointer-coarse:h-touch"
         >
           <FileText aria-hidden className="size-4 shrink-0 text-faint" />
           <a
@@ -117,7 +117,7 @@ export function TaskFiles({ teamId, taskId, files }: TaskFilesProps) {
           </button>
         </div>
       ))}
-      <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-control border border-dashed border-line px-3 text-[0.8125rem] text-muted hover:border-field hover:text-foreground has-focus-visible:border-selected-line has-focus-visible:text-foreground pointer-coarse:h-touch">
+      <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-control border border-dashed border-line px-3 text-sm text-muted hover:border-field hover:text-foreground has-focus-visible:border-selected-line has-focus-visible:text-foreground pointer-coarse:h-touch">
         <Plus aria-hidden className="size-4 shrink-0" />
         <span className="min-w-0 truncate">
           {isBusy ? texts.uploading : texts.dropFiles}

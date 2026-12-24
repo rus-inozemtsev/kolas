@@ -16,8 +16,8 @@
   --hover: oklch(95.4% 0.038 75.164); /* orange-100 */
   --danger: oklch(50.5% 0.213 27.518); /* red-700 */
   --mark: oklch(50.5% 0.213 27.518); /* red-700 */
-  --window-name: rgb(0 0 0 / 65.5%);
-  --window-name-inactive: rgb(0 0 0 / 28%);
+  --window-name: rgb(0 0 0 / 65%); /* black */
+  --window-name-inactive: rgb(0 0 0 / 30%); /* black */
 
   --brand: oklch(14.5% 0 none); /* neutral-950 */
   --brand-hover: oklch(26.9% 0 none); /* neutral-800 */
@@ -43,7 +43,7 @@
   --sidebar-width: 16rem;
   --bar-height: 3.5rem;
   --window-bar-height: 44px;
-  --window-name-inset: 91px;
+  --window-name-inset: 92px;
   --control-height: 2.25rem;
   --touch-height: 2.75rem;
   --control-radius: 0.5rem;
@@ -66,12 +66,12 @@
   --hover: oklch(26.8% 0.007 34.298); /* stone-800 */
   --danger: oklch(70.4% 0.191 22.216); /* red-400 */
   --mark: oklch(63.7% 0.237 25.331); /* red-500 */
-  --window-name: rgb(255 255 255 / 57.5%);
-  --window-name-inactive: rgb(255 255 255 / 30%);
+  --window-name: rgb(255 255 255 / 60%); /* white */
+  --window-name-inactive: rgb(255 255 255 / 30%); /* white */
 }
 
 /**
- * Colors of the working part of Kolas.
+ * Colors of the working part of Kolas and of the Sontsa app.
  *
  * - panel holds the board, card lies on it
  * - faint is quieter than muted
@@ -108,11 +108,11 @@
   --field: oklch(55.6% 0 none); /* neutral-500 */
   --hover: oklch(26.9% 0 none / 60%); /* neutral-800 */
   --selected: oklch(26.9% 0 none); /* neutral-800 */
-  --selected-line: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --selected-line: oklch(97% 0 none); /* neutral-100 */
   --danger: oklch(70.4% 0.191 22.216); /* red-400 */
   --mark: oklch(63.7% 0.237 25.331); /* red-500 */
-  --window-name: rgb(255 255 255 / 57.5%);
-  --window-name-inactive: rgb(255 255 255 / 30%);
+  --window-name: rgb(255 255 255 / 60%); /* white */
+  --window-name-inactive: rgb(255 255 255 / 30%); /* white */
 }
 
 /** Colors of a product. The product is chosen by the attribute of the html element. */
@@ -216,7 +216,7 @@
 
 .window-name {
   color: var(--window-name);
-  font: 700 13px/16px -apple-system;
+  font: 700 14px/20px system-ui;
   letter-spacing: normal;
   -webkit-font-smoothing: auto;
   cursor: default;
@@ -352,6 +352,15 @@
 
   --font-sans: var(--font-main);
   --font-heading: var(--font-main);
-  --font-weight-medium: 450;
-  --text-xs: 0.8125rem;
+}
+
+/** Accents of the products on the dark working part. */
+:root[data-product="kolas"][data-theme="app-dark"] {
+  --selected-line: oklch(82.8% 0.189 84.429); /* amber-400 */
+}
+
+:root[data-product="sontsa"][data-theme="app-dark"] {
+  --brand-text: oklch(70.4% 0.191 22.216); /* red-400 */
+  --brand-soft: oklch(25.8% 0.092 26.042); /* red-950 */
+  --selected-line: oklch(62.3% 0.214 259.815); /* blue-500 */
 }

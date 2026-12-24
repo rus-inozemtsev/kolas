@@ -46,7 +46,7 @@ export function TaskCard({ task, href, isOpen, assignee }: TaskCardProps) {
           )}
         </span>
         {isDescribed && (
-          <span className="mt-1.5 line-clamp-2 text-[0.8125rem] leading-snug text-muted">
+          <span className="mt-1.5 line-clamp-2 text-xs leading-snug text-muted">
             {task.description}
           </span>
         )}

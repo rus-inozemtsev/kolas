@@ -53,7 +53,7 @@ export function TaskPanel({
         >
           <ArrowLeft aria-hidden className="size-5" />
         </AppLink>
-        <span className="mr-auto text-[0.8125rem] text-muted tabular-nums">
+        <span className="mr-auto text-sm text-muted tabular-nums">
           {task && (task.number ?? texts.notSent)}
         </span>
         {task && (

@@ -20,7 +20,11 @@ function closeNotice(): void {
 /** Button that closes the cookie notice. */
 export function CloseCookieNotice({ label }: { label: string }) {
   return (
-    <button type="button" onClick={closeNotice} className={UI_PRIMARY}>
+    <button
+      type="button"
+      onClick={closeNotice}
+      className={`${UI_PRIMARY} pointer-fine:h-10`}
+    >
       {label}
     </button>
   );

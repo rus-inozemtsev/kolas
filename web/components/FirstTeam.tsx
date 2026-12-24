@@ -67,13 +67,10 @@ export function FirstTeam({ backPath }: FirstTeamProps) {
         aria-hidden
         className="relative overflow-hidden border-l border-line bg-panel max-lg:hidden"
       >
-        <div className="absolute top-1/2 left-14 flex w-[56rem] -translate-y-1/2 gap-3">
+        <div className="absolute top-1/2 left-14 flex w-224 -translate-y-1/2 gap-3">
           {STATUSES.map((status, column) => (
-            <div
-              key={status}
-              className="flex h-[26rem] flex-1 flex-col gap-2 p-1"
-            >
-              <div className="flex items-center gap-2 px-1 py-1 text-[0.8125rem] font-medium">
+            <div key={status} className="flex h-104 flex-1 flex-col gap-2 p-1">
+              <div className="flex items-center gap-2 px-1 py-1 text-sm font-medium">
                 <StatusIcon status={status} />
                 {texts[status]}
               </div>

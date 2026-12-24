@@ -60,7 +60,7 @@ export function TaskColumn({
       aria-label={texts[status]}
       className={`relative min-h-0 min-w-0 flex-col rounded-control max-md:hidden data-target:bg-hover md:flex ${TAB_STYLES[status]}`}
     >
-      <h2 className="flex h-12 shrink-0 items-center gap-2 text-[0.8125rem] font-medium tracking-normal max-md:sr-only">
+      <h2 className="flex h-12 shrink-0 items-center gap-2 text-sm font-medium tracking-normal max-md:sr-only">
         <StatusIcon status={status} />
         {texts[status]}
         {total > 0 && (
