@@ -14,6 +14,9 @@ export const STUDIO_URLS: Record<Locale, string> = {
   ru: "https://plotno.by/ru",
 };
 
+/** Path of the page about the product without the language. */
+export const ABOUT_PATH = "/about";
+
 /** Returns the addresses of one page in each language. The path starts with a slash. */
 export function pagePaths(path: string): Record<Locale, string> {
   return {

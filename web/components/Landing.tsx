@@ -1,22 +1,24 @@
 /**
  * @see https://tailwindcss.com/docs/responsive-design
- * @see https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases
  */
 import { Brand } from "@/components/Brand";
 import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Sheaf } from "@/components/Sheaf";
+import { DOWNLOAD_URL } from "@/lib/download";
 import { authPageUrl } from "@/lib/env";
-import { LOCALES, type Locale } from "@/lib/locales";
+import { ABOUT_PATH, LOCALES, pagePaths, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import { PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
 
-/** Address of the disk image with the latest version of the Mac app. */
-const DOWNLOAD_URL =
-  "https://github.com/rus-inozemtsev/kolas-desktop/releases/latest/download/kolas_aarch64.dmg";
+/** Properties of the landing page. */
+interface LandingProps {
+  locale: Locale;
+  isSignedIn?: boolean;
+}
 
-/** Page for visitors who are not signed in. */
-export function Landing({ locale }: { locale: Locale }) {
+/** Page about the product. A signed-in visitor gets links to the tasks instead of the sign-in. */
+export function Landing({ locale, isSignedIn }: LandingProps) {
   const texts = messages[locale];
   const path = LOCALES[locale];
   return (
@@ -25,10 +27,19 @@ export function Landing({ locale }: { locale: Locale }) {
         <span className="mr-auto">
           <Brand locale={locale} />
         </span>
-        <LanguageSwitcher current={locale} label={texts.languages} />
-        <a href={authPageUrl(locale, "/sign-in", path)} className={TEXT_BUTTON}>
-          {texts.signIn}
-        </a>
+        <LanguageSwitcher
+          current={locale}
+          label={texts.languages}
+          paths={isSignedIn ? pagePaths(ABOUT_PATH) : LOCALES}
+        />
+        {!isSignedIn && (
+          <a
+            href={authPageUrl(locale, "/sign-in", path)}
+            className={TEXT_BUTTON}
+          >
+            {texts.signIn}
+          </a>
+        )}
       </header>
       <main className="flex flex-1 flex-col justify-center gap-16 py-14">
         <section className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
@@ -39,10 +50,10 @@ export function Landing({ locale }: { locale: Locale }) {
             <p className="max-w-xl text-xl">{texts.lead}</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
-                href={authPageUrl(locale, "/sign-up", path)}
+                href={isSignedIn ? path : authPageUrl(locale, "/sign-up", path)}
                 className={PRIMARY_BUTTON}
               >
-                {texts.start}
+                {isSignedIn ? texts.open : texts.start}
               </a>
               <a
                 href={DOWNLOAD_URL}

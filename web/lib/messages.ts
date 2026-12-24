@@ -71,6 +71,10 @@ export interface Messages {
   start: string;
   signIn: string;
   download: string;
+  /** Link to the page about the product. */
+  about: string;
+  /** Link from the page about the product to the tasks. */
+  open: string;
   cookies: { title: string; text: string; more: string; close: string };
   app: AppMessages;
 }
@@ -114,6 +118,8 @@ export const messages: Record<Locale, Messages> = {
     start: "Пачаць",
     signIn: "Увайсці",
     download: "Спампаваць для Mac",
+    about: "Пра Kolas",
+    open: "Адкрыць Kolas",
     cookies: {
       title: "Паведамленне пра cookie",
       text: "Нам патрэбныя толькі cookie для ўваходу. Cookie для рэкламы і аналітыкі мы не ставім. Яшчэ браўзер запомніць, што вы закрылі гэта паведамленне.",
@@ -217,6 +223,8 @@ export const messages: Record<Locale, Messages> = {
     start: "Начать",
     signIn: "Войти",
     download: "Скачать для Mac",
+    about: "О Kolas",
+    open: "Открыть Kolas",
     cookies: {
       title: "Сообщение о cookie",
       text: "Нам нужны только cookie для входа. Cookie для рекламы и аналитики мы не ставим. Ещё браузер запомнит, что вы закрыли это сообщение.",
@@ -321,6 +329,8 @@ export const messages: Record<Locale, Messages> = {
     start: "Get started",
     signIn: "Sign in",
     download: "Download for Mac",
+    about: "About Kolas",
+    open: "Open Kolas",
     cookies: {
       title: "Cookie notice",
       text: "We only use the cookies that keep you signed in. We do not set cookies for ads or analytics. Your browser will also remember that you closed this message.",
