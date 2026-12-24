@@ -25,7 +25,7 @@ interface Removal {
  * - forgets the item when the change is sent or may be sent
  */
 export function useRemoval(teamId: string, kind: keyof typeof KINDS) {
-  const [last, setPending] = useState<Removal | null>(null);
+  const [last, setLast] = useState<Removal | null>(null);
   const { queue } = useWorkspace();
   const isHeld = queue.some(
     ({ id, isSent }) => id === last?.changeId && !isSent,
@@ -34,7 +34,7 @@ export function useRemoval(teamId: string, kind: keyof typeof KINDS) {
 
   useEffect(() => {
     if (last) {
-      const timer = setTimeout(() => setPending(null), UNDO_TIME);
+      const timer = setTimeout(() => setLast(null), UNDO_TIME);
       return () => clearTimeout(timer);
     }
   }, [last]);
@@ -43,12 +43,12 @@ export function useRemoval(teamId: string, kind: keyof typeof KINDS) {
     pending,
     remove: (id: string, name: string) => {
       const changeId = workspace().remove(teamId, kind, id, UNDO_TIME);
-      setPending({ id, name, changeId });
+      setLast({ id, name, changeId });
     },
     undo: () => {
       if (pending) {
         workspace().cancel(pending.changeId);
-        setPending(null);
+        setLast(null);
       }
     },
   };
