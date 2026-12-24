@@ -26,14 +26,14 @@ export function Landing({ locale, isSignedIn }: LandingProps) {
         locale={locale}
         paths={isSignedIn ? pagePaths(ABOUT_PATH) : LOCALES}
       />
-      <main className="flex flex-1 flex-col justify-center gap-16 py-14">
+      <main className="flex flex-1 flex-col justify-center gap-16 py-16">
         <section className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
-          <div className="flex flex-col items-start gap-6">
+          <div className="flex flex-col items-start gap-4">
             <h1 className="text-4xl leading-tight text-balance sm:text-5xl sm:leading-tight">
               {texts.headline}
             </h1>
             <p className="max-w-xl text-xl">{texts.lead}</p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href={isSignedIn ? path : authPageUrl(locale, "/sign-up", path)}
                 className={PRIMARY_BUTTON}
@@ -48,16 +48,14 @@ export function Landing({ locale, isSignedIn }: LandingProps) {
               </a>
             </div>
           </div>
-          <Sheaf
-            className="order-first size-40 md:order-none md:size-72"
-            label={texts.ornament}
-            isAnimated
-          />
+          <div className="order-first size-40 rounded-[2rem] bg-brand-tile p-4 text-brand-stitch md:order-none md:size-72 md:rounded-[3rem] md:p-7">
+            <Sheaf className="size-full" label={texts.ornament} isAnimated />
+          </div>
         </section>
         <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
           {texts.features.map(({ title, text }) => (
-            <li key={title} className="border-t border-line pt-4">
-              <h2 className="text-xl">{title}</h2>
+            <li key={title} className="border-t-2 border-brand-line pt-4">
+              <h2 className="text-xl text-brand-text">{title}</h2>
               <p className="mt-1">{text}</p>
             </li>
           ))}

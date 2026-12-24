@@ -10,7 +10,7 @@ const ICONS = { todo: Circle, doing: CircleDot, done: CircleCheck };
 /** Color of the icon of each status. */
 const COLORS: Record<Status, string> = {
   todo: "text-muted",
-  doing: "text-mark",
+  doing: "text-foreground",
   done: "text-foreground",
 };
 

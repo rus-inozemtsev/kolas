@@ -14,7 +14,7 @@ export function Brand({ locale }: { locale: Locale }) {
         href={LOCALES[locale]}
         className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight"
       >
-        <Sheaf className="size-8" />
+        <Sheaf className="size-8 text-brand-text" />
         Kolas
       </Link>
       <StudioLink locale={locale} />

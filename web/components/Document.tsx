@@ -34,6 +34,7 @@ export function Document({ locale, children }: DocumentProps) {
   return (
     <html
       lang={locale}
+      data-product="kolas"
       className={`${commissioner.variable} antialiased`}
       suppressHydrationWarning
     >

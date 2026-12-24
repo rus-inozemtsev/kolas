@@ -35,7 +35,7 @@ export function FirstTeam({ locale, onCreate, children }: FirstTeamProps) {
           </div>
         </header>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 py-12">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <h1 className="text-3xl text-balance">{texts.firstTeam}</h1>
             <p className="text-base text-pretty text-muted">
               {texts.firstTeamText}

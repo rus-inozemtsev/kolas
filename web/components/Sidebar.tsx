@@ -73,7 +73,7 @@ export function Sidebar({
           >
             <span
               aria-hidden
-              className="flex size-6 shrink-0 items-center justify-center rounded-md bg-line/80 text-xs font-bold group-aria-[current]:bg-mark group-aria-[current]:text-background"
+              className="flex size-6 shrink-0 items-center justify-center rounded-md bg-line/80 text-xs font-bold group-aria-[current]:bg-foreground group-aria-[current]:text-background"
             >
               {[...name.trim()][0]?.toUpperCase()}
             </span>

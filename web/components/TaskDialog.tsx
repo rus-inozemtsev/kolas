@@ -120,7 +120,7 @@ export function TaskDialog({
           >
             {(isPending) => (
               <>
-                <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
+                <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto p-4">
                   <textarea
                     name="title"
                     aria-label={texts.name}
@@ -150,7 +150,7 @@ export function TaskDialog({
                     }}
                     className="-mx-2 field-sizing-content shrink-0 resize-none rounded-control px-2 py-1 text-xl leading-snug font-semibold tracking-tight outline-none hover:bg-surface focus-visible:bg-surface focus-visible:ring-1 focus-visible:ring-line"
                   />
-                  <div className="grid grid-cols-[6rem_minmax(0,1fr)] sm:grid-cols-[7rem_minmax(0,1fr)] items-center gap-y-3">
+                  <div className="grid grid-cols-[6rem_minmax(0,1fr)] sm:grid-cols-[7rem_minmax(0,1fr)] items-center gap-y-4">
                     <span id="status-label" className="text-muted">
                       {texts.status}
                     </span>
@@ -202,7 +202,7 @@ export function TaskDialog({
                       }).format(new Date(task.createdAt))}
                     </time>
                   </div>
-                  <label className="flex shrink-0 flex-col gap-2">
+                  <label className="flex shrink-0 flex-col gap-1.5">
                     <span className="font-semibold">{texts.description}</span>
                     <textarea
                       name="description"

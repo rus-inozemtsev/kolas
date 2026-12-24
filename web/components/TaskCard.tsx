@@ -49,7 +49,7 @@ export function TaskCard({
             onOpen(task.id);
           }
         }}
-        className="flex flex-col gap-2.5 rounded-control border border-line/70 bg-surface p-3 shadow-xs outline-none hover:border-foreground/35 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
+        className="flex flex-col gap-2 rounded-control border border-line/70 bg-surface p-3 shadow-xs outline-none hover:border-foreground/35 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
       >
         <span
           className={`leading-snug font-medium break-words ${task.status === "done" ? "text-muted" : ""}`}

@@ -12,7 +12,7 @@ import { GITHUB_URL, START_YEAR } from "@/lib/site";
 
 /** Styles of a footer link. */
 const LINK =
-  "border-b border-foreground/25 hover:border-foreground hover:text-foreground";
+  "border-b border-foreground/25 hover:border-brand-text hover:text-foreground";
 
 /**
  * Footer of the website in one language.
@@ -25,7 +25,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   await connection();
   const year = new Date().getFullYear();
   return (
-    <footer className="flex flex-col gap-4 text-base text-muted lg:flex-row lg:items-baseline lg:gap-5">
+    <footer className="flex flex-col gap-6 text-base text-muted lg:flex-row lg:items-baseline lg:gap-5">
       <p>
         <Link href={pagePaths(ABOUT_PATH)[locale]} className={LINK}>
           {messages[locale].title}

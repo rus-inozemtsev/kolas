@@ -127,8 +127,8 @@ export function TeamDialog({
       <ModalHeader closeLabel={texts.close} onClose={onClose}>
         <span className="truncate">{team.name}</span>
       </ModalHeader>
-      <div className="flex min-h-0 flex-col gap-6 overflow-y-auto p-4">
-        <section className="flex flex-col gap-2">
+      <div className="flex min-h-0 flex-col gap-8 overflow-y-auto p-4">
+        <section className="flex flex-col gap-3">
           <h3 className="font-semibold">{texts.members}</h3>
           <ul className="divide-y divide-line/70 rounded-control border border-line bg-surface">
             {members.map((member) => (
@@ -170,9 +170,9 @@ export function TeamDialog({
         </section>
 
         {isOwner && (
-          <section className="flex flex-col gap-2">
+          <section className="flex flex-col gap-3">
             <h3 className="font-semibold">{texts.inviteSection}</h3>
-            <p className="text-muted">{texts.inviteHint}</p>
+            <p className="-mt-2 text-muted">{texts.inviteHint}</p>
             {inviteUrl && (
               <div className="flex gap-2">
                 <input

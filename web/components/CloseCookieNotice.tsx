@@ -3,7 +3,7 @@
  */
 "use client";
 
-import { PRIMARY_BUTTON } from "@/lib/styles";
+import { UI_PRIMARY } from "@/lib/ui";
 import { COOKIE_NOTICE_CLOSED, COOKIE_NOTICE_KEY } from "@/lib/visitor";
 
 /**
@@ -20,7 +20,7 @@ function closeNotice(): void {
 /** Button that closes the cookie notice. */
 export function CloseCookieNotice({ label }: { label: string }) {
   return (
-    <button type="button" onClick={closeNotice} className={PRIMARY_BUTTON}>
+    <button type="button" onClick={closeNotice} className={UI_PRIMARY}>
       {label}
     </button>
   );

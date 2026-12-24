@@ -119,7 +119,7 @@ export function TaskFiles({
           void add([...event.dataTransfer.files]);
         }
       }}
-      className="flex shrink-0 flex-col gap-2"
+      className="flex shrink-0 flex-col gap-3"
     >
       <h3 className="font-semibold">{texts.files}</h3>
       {files.length > 0 && (

@@ -1,11 +1,9 @@
 /**
  * @see https://tailwindcss.com/docs/theme
  * @see https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants
- * @see https://github.com/tailwindlabs/tailwindcss-typography
  */
 @import "tailwindcss";
 @import "./plotno.css";
-@plugin "@tailwindcss/typography";
 
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
 
@@ -32,6 +30,10 @@
 
   button {
     @apply cursor-pointer;
+  }
+
+  .document a {
+    @apply border-b border-foreground/25 hover:border-brand-text;
   }
 }
 

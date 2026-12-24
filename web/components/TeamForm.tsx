@@ -30,7 +30,7 @@ export function TeamForm({
   return (
     <ActionForm
       texts={texts}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
       onSubmit={(data) => onSave(String(data.get("name")))}
     >
       {(isPending) => (
@@ -51,7 +51,7 @@ export function TeamForm({
             />
           </label>
           {examples.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="-mt-2 flex flex-wrap gap-2">
               {examples.map((example) => (
                 <button
                   key={example}

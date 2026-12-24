@@ -22,7 +22,7 @@ export function Avatar({ name, isMe, className = "" }: AvatarProps) {
   return (
     <span
       title={name}
-      className={`relative inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold tracking-tight ${isMe ? "bg-mark text-background" : "bg-line text-foreground"} ${className}`}
+      className={`relative inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold tracking-tight ${isMe ? "bg-foreground text-background" : "bg-line text-foreground"} ${className}`}
     >
       <span aria-hidden>{initials(name)}</span>
       <span className="sr-only">{name}</span>

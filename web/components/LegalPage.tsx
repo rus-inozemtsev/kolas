@@ -1,6 +1,5 @@
 /**
  * @see https://nextjs.org/docs/app/api-reference/functions/not-found
- * @see https://github.com/tailwindlabs/tailwindcss-typography
  */
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
@@ -26,9 +25,9 @@ export function LegalPage({ locale, name }: LegalPageProps) {
   }
   const { title, Text } = LEGAL[name][locale];
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-page flex-col gap-6 px-gutter py-6">
+    <div className="mx-auto flex min-h-svh w-full max-w-page flex-col px-gutter py-6">
       <SiteHeader locale={locale} paths={pagePaths(legalPath(name))} />
-      <main className="prose w-full max-w-text flex-1 py-6 text-lg prose-neutral">
+      <main className="document w-full max-w-text flex-1 py-16">
         <h1>{title}</h1>
         <Text />
       </main>
