@@ -151,7 +151,7 @@ export const messages: Record<Locale, Messages> = {
     about: "Пра Kolas",
     open: "Адкрыць Kolas",
     missing: {
-      title: "Старонкі няма",
+      title: "Старонка не знойдзена",
       text: "Магчыма, у адрасе памылка або старонку выдалілі.",
       home: "На галоўную",
     },
@@ -296,7 +296,7 @@ export const messages: Record<Locale, Messages> = {
     about: "О Kolas",
     open: "Открыть Kolas",
     missing: {
-      title: "Страницы нет",
+      title: "Страница не найдена",
       text: "Возможно, в адресе ошибка или страницу удалили.",
       home: "На главную",
     },

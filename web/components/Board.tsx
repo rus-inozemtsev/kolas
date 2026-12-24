@@ -195,79 +195,85 @@ export function Board({
 
   return (
     <main className="flex min-w-0 flex-1 flex-col">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 border-b border-line/70 px-4 py-2.5 xl:h-bar xl:flex-nowrap xl:py-0">
-        <button
-          type="button"
-          onClick={onOpenMenu}
-          aria-label={texts.teams}
-          className={`-ml-1.5 lg:hidden ${UI_ICON}`}
-        >
-          <Menu aria-hidden className="size-5" />
-        </button>
-        <h1 className="min-w-0 truncate text-base">{team.name}</h1>
-        <button
-          type="button"
-          onClick={onOpenTeam}
-          aria-label={texts.members}
-          title={texts.members}
-          className="mr-auto flex h-control shrink-0 items-center gap-2 rounded-control px-1.5 text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
-        >
-          <span className="flex -space-x-0.5">
-            {members.slice(0, MAX_AVATARS).map((member) => (
-              <Avatar
-                key={member.userId}
-                isMe={member.userId === accountId}
-                name={memberName(member)}
-                className="ring-2 ring-background"
-              />
-            ))}
-          </span>
-          {members.length > MAX_AVATARS && (
-            <span>+{members.length - MAX_AVATARS}</span>
-          )}
-          <UserPlus aria-hidden className="size-4" />
-        </button>
-        <div className="flex items-center gap-2 max-xl:order-last max-xl:w-full xl:min-w-0">
-          <label className="relative flex min-w-0 items-center flex-1">
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute left-2.5 size-4 text-muted"
-            />
-            <input
-              ref={searchField}
-              type="search"
-              onKeyDown={leave}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={texts.search}
-              aria-label={texts.search}
-              maxLength={200}
-              className={`peer pl-8.5 xl:w-56 xl:min-w-32 2xl:w-72 ${UI_FIELD}`}
-            />
-            <span className="pointer-events-none absolute right-2.5 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden">
-              <Key>⌘K</Key>
-            </span>
-          </label>
+      <header className="@container shrink-0 border-b border-line/70">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 md:h-bar md:flex-nowrap md:py-0">
           <button
             type="button"
-            aria-pressed={isMine}
-            onClick={() => setIsMine(!isMine)}
-            className={`aria-pressed:border-foreground aria-pressed:bg-hover ${UI_SECONDARY}`}
+            onClick={onOpenMenu}
+            aria-label={texts.teams}
+            className={`-ml-1.5 lg:hidden ${UI_ICON}`}
           >
-            {texts.mine}
+            <Menu aria-hidden className="size-5" />
           </button>
+          <h1 className="max-w-80 min-w-0 truncate text-base">{team.name}</h1>
+          <button
+            type="button"
+            onClick={onOpenTeam}
+            aria-label={texts.members}
+            title={texts.members}
+            className="mr-auto flex h-control shrink-0 items-center gap-2 rounded-control px-1.5 text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
+          >
+            <span className="flex -space-x-0.5 md:hidden @min-[68rem]:flex">
+              {members.slice(0, MAX_AVATARS).map((member) => (
+                <Avatar
+                  key={member.userId}
+                  isMe={member.userId === accountId}
+                  name={memberName(member)}
+                  className="ring-2 ring-background"
+                />
+              ))}
+            </span>
+            {members.length > MAX_AVATARS && (
+              <span className="md:hidden @min-[68rem]:inline">
+                +{members.length - MAX_AVATARS}
+              </span>
+            )}
+            <UserPlus aria-hidden className="size-4" />
+          </button>
+          <div className="flex items-center gap-2 max-md:order-last max-md:w-full md:contents">
+            <label className="relative flex min-w-24 items-center max-md:flex-1 md:w-72 md:shrink-9999">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute left-2.5 size-4 text-muted"
+              />
+              <input
+                ref={searchField}
+                type="search"
+                onKeyDown={leave}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={texts.search}
+                aria-label={texts.search}
+                maxLength={200}
+                className={`peer pl-8.5 ${UI_FIELD}`}
+              />
+              <span className="pointer-events-none absolute right-2.5 @max-4xl:hidden peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden">
+                <Key>⌘K</Key>
+              </span>
+            </label>
+            <button
+              type="button"
+              aria-pressed={isMine}
+              onClick={() => setIsMine(!isMine)}
+              className={`aria-pressed:border-foreground aria-pressed:bg-hover ${UI_SECONDARY}`}
+            >
+              {texts.mine}
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setComposing("todo")}
+            aria-label={texts.newTask}
+            className={UI_PRIMARY}
+          >
+            <Plus aria-hidden className="size-4" />
+            <span className="max-sm:hidden">{texts.newTask}</span>
+            <span className="@max-4xl:hidden">
+              <Key>N</Key>
+            </span>
+          </button>
+          {children}
         </div>
-        <button
-          type="button"
-          onClick={() => setComposing("todo")}
-          aria-label={texts.newTask}
-          className={UI_PRIMARY}
-        >
-          <Plus aria-hidden className="size-4" />
-          <span className="max-sm:hidden">{texts.newTask}</span>
-          <Key>N</Key>
-        </button>
-        {children}
       </header>
 
       {notice && (
