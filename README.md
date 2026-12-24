@@ -71,7 +71,6 @@ These pages are built once and look the same for everyone. The working part has 
 | Address                | Screen                                                        |
 | ---------------------- | ------------------------------------------------------------- |
 | `/app`                 | The last open team, or the form of the first team             |
-| `/app/start`           | Registration for a new visitor, `/app` for a signed-in one    |
 | `/app/new`             | New team                                                      |
 | `/app/<team>`          | Board: `task`, `who`, `q` and the number of tasks in a column |
 | `/app/<team>/settings` | Members, invitation, name and deletion of a team              |

@@ -53,9 +53,11 @@ export function rememberTeam(teamId: string): void {
   savePreference(TEAM_COOKIE, teamId);
 }
 
-/** Returns the last open team. */
+/** Returns the last open team, or null on the server. */
 export function lastTeam(): string | null {
-  return localStorage.getItem(TEAM_COOKIE);
+  return typeof localStorage === "undefined"
+    ? null
+    : localStorage.getItem(TEAM_COOKIE);
 }
 
 /** Removes the preferences that belong to the user. */
