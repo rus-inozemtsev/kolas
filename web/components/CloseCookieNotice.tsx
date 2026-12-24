@@ -22,7 +22,7 @@ export function CloseCookieNotice({ label }: { label: string }) {
     <button
       type="button"
       onClick={closeNotice}
-      className="ui-button ui-button-primary ui-page-size"
+      className="ui-button ui-button-secondary ui-page-size"
     >
       {label}
     </button>

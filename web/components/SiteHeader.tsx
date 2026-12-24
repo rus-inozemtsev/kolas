@@ -32,7 +32,7 @@ export function SiteHeader({ locale, paths }: SiteHeaderProps) {
         href={`${APP_PATH}?lang=${locale}`}
         className={`signed-in:hidden ${TEXT_BUTTON}`}
       >
-        {texts.signIn}
+        {texts.signIn.toLowerCase()}
       </a>
     </header>
   );
