@@ -153,7 +153,7 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "code",
         title: "Адкрыты код",
-        text: "Сэрвіс і праграма для Mac ляжаць на GitHub пад ліцэнзіяй Apache 2.0.",
+        text: "Сэрвіс і праграма для Mac ляжаць на GitHub пад ліцэнзіяй PolyForm Strict 1.0.0.",
       },
       {
         illustration: "keyboard",
@@ -347,7 +347,7 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "code",
         title: "Открытый код",
-        text: "Сервис и приложение для Mac лежат на GitHub под лицензией Apache 2.0.",
+        text: "Сервис и приложение для Mac лежат на GitHub под лицензией PolyForm Strict 1.0.0.",
       },
       {
         illustration: "keyboard",
@@ -540,7 +540,7 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "code",
         title: "Open source",
-        text: "The service and the Mac app are on GitHub under the Apache 2.0 license.",
+        text: "The service and the Mac app are on GitHub under the PolyForm Strict 1.0.0 license.",
       },
       {
         illustration: "keyboard",
