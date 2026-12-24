@@ -14,6 +14,13 @@ export const STUDIO_URLS: Record<Locale, string> = {
   ru: "https://plotno.by/ru",
 };
 
+/** Addresses of the documentation in each language. */
+export const DOCS_URLS: Record<Locale, string> = {
+  en: "https://plotno.by/docs/kolas",
+  be: "https://plotno.by/be/docs/kolas",
+  ru: "https://plotno.by/ru/docs/kolas",
+};
+
 /** Path of the page about the product without the language. */
 export const ABOUT_PATH = "/about";
 

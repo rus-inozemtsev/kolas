@@ -11,7 +11,7 @@ import { Avatar } from "@/components/Avatar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { send } from "@/lib/api";
 import { DOWNLOAD_URL } from "@/lib/download";
-import { ABOUT_PATH, pagePaths, type Locale } from "@/lib/locales";
+import { ABOUT_PATH, DOCS_URLS, pagePaths, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import type { Account } from "@/lib/types";
 import { UI_ITEM } from "@/lib/ui";
@@ -31,7 +31,7 @@ async function signOut(): Promise<void> {
   window.location.reload();
 }
 
-/** Name of the signed-in user that opens a menu with the account page, the Mac app, the page about the product, the languages and the sign-out. */
+/** Name of the signed-in user that opens a menu with the account page, the Mac app, the documentation, the page about the product, the languages and the sign-out. */
 export function AccountMenu({
   locale,
   account,
@@ -39,7 +39,7 @@ export function AccountMenu({
   paths,
 }: AccountMenuProps) {
   const ref = useRef<HTMLDetailsElement>(null);
-  const { app: texts, about, download, languages } = messages[locale];
+  const { app: texts, about, docs, download, languages } = messages[locale];
   const name = account.name?.trim() || account.email || texts.account;
 
   useEffect(() => {
@@ -86,6 +86,9 @@ export function AccountMenu({
         </a>
         <a href={DOWNLOAD_URL} className={UI_ITEM}>
           {download}
+        </a>
+        <a href={DOCS_URLS[locale]} className={UI_ITEM}>
+          {docs}
         </a>
         <a href={pagePaths(ABOUT_PATH)[locale]} className={UI_ITEM}>
           {about}

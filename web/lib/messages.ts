@@ -100,6 +100,7 @@ export interface Messages {
   start: string;
   signIn: string;
   download: string;
+  docs: string;
   /** Link to the page about the product. */
   about: string;
   /** Link from the page about the product to the tasks. */
@@ -155,6 +156,7 @@ export const messages: Record<Locale, Messages> = {
     start: "Пачаць",
     signIn: "Увайсці",
     download: "Спампаваць для Mac",
+    docs: "Дакументацыя",
     about: "Пра Kolas",
     open: "Адкрыць Kolas",
     missing: {
@@ -306,6 +308,7 @@ export const messages: Record<Locale, Messages> = {
     start: "Начать",
     signIn: "Войти",
     download: "Скачать для Mac",
+    docs: "Документация",
     about: "О Kolas",
     open: "Открыть Kolas",
     missing: {
@@ -457,6 +460,7 @@ export const messages: Record<Locale, Messages> = {
     start: "Get started",
     signIn: "Sign in",
     download: "Download for Mac",
+    docs: "Docs",
     about: "About Kolas",
     open: "Open Kolas",
     missing: {
