@@ -10,8 +10,11 @@ import { files, members, tasks, teams } from "../db/schema";
 import { isMember, memberPlugin, taskParams, teamParams } from "../member";
 import { deleteObjects, fileKey } from "../storage";
 
-/** Number of tasks on one page of the list. */
+/** Number of tasks on one page of the list if the request does not set it. */
 const PAGE_SIZE = 50;
+
+/** Largest number of tasks on one page of the list. */
+const MAX_PAGE_SIZE = 1000;
 
 /** Fields of a task that the API returns. */
 const fields = {
@@ -71,26 +74,30 @@ export const taskRoutes = new Elysia({ prefix: "/teams/:teamId/tasks" })
   .get(
     "/",
     async ({ params, query }) => {
-      const rows = await db
-        .select({
-          ...fields,
-          fileCount: db.$count(files, eq(files.taskId, tasks.id)),
-        })
-        .from(tasks)
-        .where(
-          and(
-            eq(tasks.teamId, params.teamId),
-            query.status && eq(tasks.status, query.status),
-            query.assignee ? eq(tasks.assigneeId, query.assignee) : undefined,
-            ...matchWords(query.q ?? ""),
-          ),
-        )
-        .orderBy(desc(tasks.number))
-        .limit(PAGE_SIZE + 1)
-        .offset(query.offset ?? 0);
+      const { status, assignee, q = "", limit = PAGE_SIZE } = query;
+      const condition = and(
+        eq(tasks.teamId, params.teamId),
+        status && eq(tasks.status, status),
+        assignee ? eq(tasks.assigneeId, assignee) : undefined,
+        ...matchWords(q),
+      );
+      const [rows, total] = await Promise.all([
+        db
+          .select({
+            ...fields,
+            fileCount: db.$count(files, eq(files.taskId, tasks.id)),
+          })
+          .from(tasks)
+          .where(condition)
+          .orderBy(desc(tasks.number))
+          .limit(limit + 1)
+          .offset(query.offset ?? 0),
+        db.$count(tasks, condition),
+      ]);
       return {
-        items: rows.slice(0, PAGE_SIZE),
-        hasMore: rows.length > PAGE_SIZE,
+        items: rows.slice(0, limit),
+        hasMore: rows.length > limit,
+        total,
       };
     },
     {
@@ -101,8 +108,21 @@ export const taskRoutes = new Elysia({ prefix: "/teams/:teamId/tasks" })
         assignee: t.Optional(t.String({ maxLength: 200 })),
         q: t.Optional(t.String({ maxLength: 200 })),
         offset: t.Optional(t.Integer({ minimum: 0 })),
+        limit: t.Optional(t.Integer({ minimum: 1, maximum: MAX_PAGE_SIZE })),
       }),
     },
+  )
+  .get(
+    "/count",
+    async ({ params: { teamId }, userId }) => {
+      const isInTeam = eq(tasks.teamId, teamId);
+      const [all, mine] = await Promise.all([
+        db.$count(tasks, isInTeam),
+        db.$count(tasks, and(isInTeam, eq(tasks.assigneeId, userId))),
+      ]);
+      return { all, mine };
+    },
+    { params: teamParams, memberOnly: "member" },
   )
   .post(
     "/",

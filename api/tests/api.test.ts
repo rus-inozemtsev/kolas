@@ -12,6 +12,13 @@ const ISSUER = "https://auth.test/api/auth";
 
 const { publicKey, privateKey } = await generateKeyPair("EdDSA");
 
+/** Languages that the users chose. */
+const languages = new Map<string, string>();
+
+/** Returns the user of a session. */
+const sessionUser = (request: Request) =>
+  request.headers.get("cookie")?.match(/session=(\w+)/)?.[1];
+
 /** Auth API that accepts any user name as a session and knows one public key. */
 const authServer = Bun.serve({
   port: 0,
@@ -21,12 +28,24 @@ const authServer = Bun.serve({
         keys: [{ ...(await exportJWK(publicKey)), kid: "k", alg: "EdDSA" }],
       }),
     "/api/auth/get-session": (request) => {
-      const user = request.headers.get("cookie")?.match(/session=(\w+)/)?.[1];
+      const user = sessionUser(request);
       return Response.json(
         user
-          ? { user: { id: user, name: user, email: `${user}@a.test` } }
+          ? {
+              user: {
+                id: user,
+                name: user,
+                email: `${user}@a.test`,
+                language: languages.get(user),
+              },
+            }
           : null,
       );
+    },
+    "/api/auth/update-user": async (request) => {
+      const { language } = await request.json();
+      languages.set(sessionUser(request) ?? "", language);
+      return Response.json({ status: true });
     },
   },
 });
@@ -266,6 +285,31 @@ test("assigns tasks only to members and frees them when a member leaves", async 
   expect(leave.status).toBe(204);
   expect((await call(owner, "GET", path)).body.assigneeId).toBeNull();
   expect((await call(user, "GET", path)).status).toBe(404);
+});
+
+test("keeps the language of the user in the account", async () => {
+  const user = unique("o");
+  const save = (language: string) => call(user, "PATCH", "/me", { language });
+  expect((await save("be")).status).toBe(204);
+  expect((await call(user, "GET", "/me")).body.language).toBe("be");
+  expect((await save("xx")).status).toBe(422);
+});
+
+test("counts all tasks, the tasks of the user and the tasks of a list", async () => {
+  const owner = unique("o");
+  const teamId = await createTeam(owner);
+  const path = `/teams/${teamId}/tasks`;
+  await createTask(owner, teamId);
+  await createTask(owner, teamId);
+  await call(owner, "POST", path, { title: "Mine", assigneeId: owner });
+  const list = await call(owner, "GET", `${path}?status=todo&limit=2`);
+  expect(list.body).toMatchObject({ hasMore: true, total: 3 });
+  expect(list.body.items).toHaveLength(2);
+  const { body } = await call(owner, "GET", `${path}/count`);
+  expect(body.mine).toBe(1);
+  expect(body.all).toBe(3);
+  expect((await call(owner, "GET", `${path}?limit=0`)).status).toBe(422);
+  expect((await call(unique("x"), "GET", `${path}/count`)).status).toBe(404);
 });
 
 test("filters by status and searches by all words", async () => {
