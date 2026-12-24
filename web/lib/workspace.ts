@@ -7,7 +7,6 @@ import { ApiError, load, send } from "@/lib/api";
 import type { WorkspaceView } from "@/lib/board";
 import { DATABASE_NAME, EXCHANGE_PATH } from "@/lib/local-data";
 import { describeRows } from "@/lib/local-view";
-import { isDesktop } from "@/lib/platform";
 import type { Account } from "@/lib/types";
 
 /** Data of the working part on the device. */
@@ -81,15 +80,14 @@ export function followWorkspace(): () => void {
 /**
  * Ends the session and erases the data on the device.
  *
- * - returns the code of the error if the service cannot end the session
- * - leaves the rest of the sign-out to the Mac app if the page is open in it
+ * - returns the code of the error and keeps the data if the session is not ended
  */
 export async function endSession(): Promise<string | null> {
   try {
     await send("POST", "/api/sign-out");
   } catch (error) {
     const code = error instanceof ApiError ? error.code : "internal";
-    if (code !== "unauthorized" && !isDesktop()) {
+    if (code !== "unauthorized") {
       return code;
     }
   }
