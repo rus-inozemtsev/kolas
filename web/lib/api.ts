@@ -95,7 +95,7 @@ export async function upload(
   });
 }
 
-/** Loads data for SWR. */
+/** Loads data. */
 export async function load<T>(path: string): Promise<T> {
   return (await send<T>("GET", path)).data;
 }

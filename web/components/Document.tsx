@@ -80,7 +80,9 @@ export function Document({
       </head>
       <body>
         {children}
-        {!desktopSite && <CookieNotice locale={locale} />}
+        {!desktopSite && (
+          <CookieNotice locale={locale} isInApp={theme !== undefined} />
+        )}
       </body>
     </html>
   );

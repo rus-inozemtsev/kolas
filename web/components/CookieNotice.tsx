@@ -7,21 +7,29 @@ import { legalPath } from "@/lib/legal";
 import { pagePaths, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 
+/** Properties of the message about cookies. */
+interface CookieNoticeProps {
+  locale: Locale;
+  /** Tells whether the page belongs to the working part, which takes the whole screen of a phone. */
+  isInApp: boolean;
+}
+
 /**
- * Message about cookies over the page.
+ * Message about cookies.
  *
  * - shows the text with a link to the privacy policy and the close button
- * - takes the whole width at the bottom of a phone and a corner of a wide screen
+ * - stands at the end of the page on a narrow screen and lies over the corner of a wide one
+ * - is hidden on a narrow screen of the working part
  * - stays hidden after the visitor closes it
  */
-export function CookieNotice({ locale }: { locale: Locale }) {
+export function CookieNotice({ locale, isInApp }: CookieNoticeProps) {
   const { cookies } = messages[locale];
   return (
     <aside
       aria-label={cookies.title}
-      className="fixed inset-x-0 bottom-0 z-30 flex items-end gap-3 border-t border-line bg-background px-gutter pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-sm shadow-lg sm:right-4 sm:bottom-4 sm:left-auto sm:max-w-sm sm:flex-col sm:items-start sm:rounded-control sm:border sm:p-4 sm:text-base cookie-notice-closed:hidden desktop:hidden"
+      className={`mx-4 mb-4 flex flex-col items-start gap-3 rounded-panel border border-line bg-background p-4 text-base sm:fixed sm:right-4 sm:bottom-4 sm:z-30 sm:m-0 sm:max-w-sm sm:shadow-lg cookie-notice-closed:hidden desktop:hidden ${isInApp ? "max-sm:hidden" : ""}`}
     >
-      <p className="flex-1 leading-snug">
+      <p className="leading-snug">
         {cookies.text}{" "}
         <Link
           href={pagePaths(legalPath("privacy"))[locale]}
