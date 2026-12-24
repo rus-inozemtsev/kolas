@@ -17,6 +17,7 @@ interface TaskCardProps {
   task: TaskItem;
   teamId: string;
   assignee?: Member;
+  accountId: string;
   texts: AppMessages;
   onOpen: (taskId: string) => void;
 }
@@ -26,6 +27,7 @@ export function TaskCard({
   task,
   teamId,
   assignee,
+  accountId,
   texts,
   onOpen,
 }: TaskCardProps) {
@@ -47,14 +49,14 @@ export function TaskCard({
             onOpen(task.id);
           }
         }}
-        className="flex flex-col gap-2.5 rounded-lg border border-line/70 bg-white p-3 shadow-xs outline-none hover:border-foreground/35 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/20"
+        className="flex flex-col gap-2.5 rounded-control border border-line/70 bg-surface p-3 shadow-xs outline-none hover:border-foreground/35 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
       >
         <span
-          className={`leading-snug font-[450] break-words ${task.status === "done" ? "text-muted" : ""}`}
+          className={`leading-snug font-medium break-words ${task.status === "done" ? "text-muted" : ""}`}
         >
           {task.title}
         </span>
-        <span className="flex h-6 items-center gap-3 text-[0.8125rem] text-muted tabular-nums">
+        <span className="flex h-7 items-center gap-3 text-xs text-muted tabular-nums">
           <span>{task.number}</span>
           {task.description && (
             <AlignLeft
@@ -75,7 +77,7 @@ export function TaskCard({
           )}
           {assignee && (
             <Avatar
-              id={assignee.userId}
+              isMe={assignee.userId === accountId}
               name={memberName(assignee)}
               className="ml-auto"
             />

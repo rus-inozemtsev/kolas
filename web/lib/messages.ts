@@ -5,7 +5,18 @@ export interface AppMessages {
   addTask: string;
   created: string;
   descriptionHint: string;
-  discard: string;
+  columnFailed: string;
+  discardAction: string;
+  discardText: string;
+  keyAttach: string;
+  keyDelete: string;
+  keyEdge: string;
+  keyUndo: string;
+  offline: string;
+  removed: string;
+  retry: string;
+  saving: string;
+  undo: string;
   dropFiles: string;
   emptyDoing: string;
   emptyDone: string;
@@ -32,8 +43,6 @@ export interface AppMessages {
   copied: string;
   copy: string;
   createTeam: string;
-  deleteFile: string;
-  deleteTask: string;
   deleteTeam: string;
   deleteTeamConfirm: string;
   description: string;
@@ -94,6 +103,8 @@ export interface Messages {
   about: string;
   /** Link from the page about the product to the tasks. */
   open: string;
+  /** Page for an address that does not exist. */
+  missing: { title: string; text: string; home: string };
   cookies: { title: string; text: string; more: string; close: string };
   app: AppMessages;
 }
@@ -130,8 +141,8 @@ export const messages: Record<Locale, Messages> = {
         text: "На Mac націсніце ⌃⌥⌘K, запішыце задачу і вярніцеся да справы.",
       },
       {
-        title: "Хутка знайсці",
-        text: "Пошук па назве і апісанні. Адзін націск пакідае толькі вашы задачы.",
+        title: "Адкрыты код",
+        text: "Увесь код ляжыць на GitHub пад ліцэнзіяй Apache 2.0.",
       },
     ],
     start: "Пачаць",
@@ -139,6 +150,11 @@ export const messages: Record<Locale, Messages> = {
     download: "Спампаваць для Mac",
     about: "Пра Kolas",
     open: "Адкрыць Kolas",
+    missing: {
+      title: "Старонкі няма",
+      text: "Магчыма, у адрасе памылка або старонку выдалілі.",
+      home: "На галоўную",
+    },
     cookies: {
       title: "Паведамленне пра cookie",
       text: "Нам патрэбныя толькі cookie для ўваходу. Cookie для рэкламы і аналітыкі мы не ставім. Яшчэ браўзер запомніць, што вы закрылі гэта паведамленне.",
@@ -151,12 +167,10 @@ export const messages: Record<Locale, Messages> = {
       addFile: "Дадаць файлы",
       assignee: "Выканаўца",
       cancel: "Скасаваць",
-      close: "Зачыніць",
+      close: "Закрыць",
       copied: "Скапіявана",
       copy: "Скапіяваць",
       createTeam: "Стварыць каманду",
-      deleteFile: "Выдаліць файл? Вярнуць яго будзе нельга.",
-      deleteTask: "Выдаліць задачу разам з файламі? Вярнуць яе будзе нельга.",
       deleteTeam: "Выдаліць каманду",
       deleteTeamConfirm:
         "Выдаліць каманду з усімі задачамі і файламі? Вярнуць іх будзе нельга.",
@@ -169,7 +183,18 @@ export const messages: Record<Locale, Messages> = {
       addTask: "Дадаць задачу",
       created: "Створана",
       descriptionHint: "Падрабязнасці, спасылкі, што лічыць гатовым",
-      discard: "Закрыць без захавання змен?",
+      columnFailed: "Не атрымалася загрузіць задачы.",
+      discardAction: "Закрыць без захавання",
+      discardText: "Змены ў задачы не захаваныя.",
+      keyAttach: "Прымацаваць файл",
+      keyDelete: "Выдаліць задачу",
+      keyEdge: "Да краю калонкі",
+      keyUndo: "Вярнуць выдаленае",
+      offline: "Няма сувязі. Праверце інтэрнэт і паспрабуйце яшчэ раз.",
+      removed: "Выдалена",
+      retry: "Паспрабаваць яшчэ раз",
+      saving: "Захоўваем",
+      undo: "Вярнуць",
       dropFiles: "Перацягніце файлы сюды або выберыце іх",
       emptyDoing: "Перацягніце сюды задачу, за якую ўзяліся.",
       emptyDone: "Тут збярэцца ўсё зробленае.",
@@ -261,8 +286,8 @@ export const messages: Record<Locale, Messages> = {
         text: "На Mac нажмите ⌃⌥⌘K, запишите задачу и вернитесь к делу.",
       },
       {
-        title: "Быстро найти",
-        text: "Поиск по названию и описанию. Одно нажатие оставляет только ваши задачи.",
+        title: "Открытый код",
+        text: "Весь код лежит на GitHub под лицензией Apache 2.0.",
       },
     ],
     start: "Начать",
@@ -270,6 +295,11 @@ export const messages: Record<Locale, Messages> = {
     download: "Скачать для Mac",
     about: "О Kolas",
     open: "Открыть Kolas",
+    missing: {
+      title: "Страницы нет",
+      text: "Возможно, в адресе ошибка или страницу удалили.",
+      home: "На главную",
+    },
     cookies: {
       title: "Сообщение о cookie",
       text: "Нам нужны только cookie для входа. Cookie для рекламы и аналитики мы не ставим. Ещё браузер запомнит, что вы закрыли это сообщение.",
@@ -286,8 +316,6 @@ export const messages: Record<Locale, Messages> = {
       copied: "Скопировано",
       copy: "Скопировать",
       createTeam: "Создать команду",
-      deleteFile: "Удалить файл? Вернуть его будет нельзя.",
-      deleteTask: "Удалить задачу вместе с файлами? Вернуть её будет нельзя.",
       deleteTeam: "Удалить команду",
       deleteTeamConfirm:
         "Удалить команду со всеми задачами и файлами? Вернуть их будет нельзя.",
@@ -300,7 +328,18 @@ export const messages: Record<Locale, Messages> = {
       addTask: "Добавить задачу",
       created: "Создана",
       descriptionHint: "Подробности, ссылки, что считать готовым",
-      discard: "Закрыть без сохранения изменений?",
+      columnFailed: "Не получилось загрузить задачи.",
+      discardAction: "Закрыть без сохранения",
+      discardText: "Изменения в задаче не сохранены.",
+      keyAttach: "Прикрепить файл",
+      keyDelete: "Удалить задачу",
+      keyEdge: "К краю колонки",
+      keyUndo: "Вернуть удалённое",
+      offline: "Нет связи. Проверьте интернет и попробуйте ещё раз.",
+      removed: "Удалено",
+      retry: "Попробовать ещё раз",
+      saving: "Сохраняем",
+      undo: "Вернуть",
       dropFiles: "Перетащите файлы сюда или выберите их",
       emptyDoing: "Перетащите сюда задачу, за которую взялись.",
       emptyDone: "Здесь соберётся всё сделанное.",
@@ -392,8 +431,8 @@ export const messages: Record<Locale, Messages> = {
         text: "On a Mac, press ⌃⌥⌘K, write the task down and get back to what you were doing.",
       },
       {
-        title: "Easy to find",
-        text: "Search by title and description. One key press leaves only your tasks.",
+        title: "Open source",
+        text: "All the code is on GitHub under the Apache 2.0 license.",
       },
     ],
     start: "Get started",
@@ -401,6 +440,11 @@ export const messages: Record<Locale, Messages> = {
     download: "Download for Mac",
     about: "About Kolas",
     open: "Open Kolas",
+    missing: {
+      title: "Page not found",
+      text: "The address may be wrong, or the page was removed.",
+      home: "Go to the home page",
+    },
     cookies: {
       title: "Cookie notice",
       text: "We only use the cookies that keep you signed in. We do not set cookies for ads or analytics. Your browser will also remember that you closed this message.",
@@ -417,8 +461,6 @@ export const messages: Record<Locale, Messages> = {
       copied: "Copied",
       copy: "Copy",
       createTeam: "Create a team",
-      deleteFile: "Delete this file? You cannot undo this.",
-      deleteTask: "Delete this task with its files? You cannot undo this.",
       deleteTeam: "Delete the team",
       deleteTeamConfirm:
         "Delete the team with all its tasks and files? You cannot undo this.",
@@ -431,7 +473,18 @@ export const messages: Record<Locale, Messages> = {
       addTask: "Add a task",
       created: "Created",
       descriptionHint: "Details, links, what counts as done",
-      discard: "Close without saving the changes?",
+      columnFailed: "The tasks did not load.",
+      discardAction: "Close without saving",
+      discardText: "The changes to the task are not saved.",
+      keyAttach: "Attach a file",
+      keyDelete: "Delete the task",
+      keyEdge: "To the edge of the column",
+      keyUndo: "Undo the deletion",
+      offline: "No connection. Check the internet and try again.",
+      removed: "Deleted",
+      retry: "Try again",
+      saving: "Saving",
+      undo: "Undo",
       dropFiles: "Drop files here or choose them",
       emptyDoing: "Drag a task here when you start on it.",
       emptyDone: "Everything you finish will gather here.",
@@ -494,6 +547,8 @@ export const messages: Record<Locale, Messages> = {
 /** Returns the text of an API error for the user. */
 export function errorText(texts: AppMessages, code: string): string {
   switch (code) {
+    case "offline":
+      return texts.offline;
     case "file_too_large":
       return texts.fileTooLarge;
     case "invite_not_found":

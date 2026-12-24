@@ -3,11 +3,10 @@
  */
 "use client";
 
-import { Download, Keyboard, Plus } from "lucide-react";
-import type { KeyboardEvent, ReactNode } from "react";
+import { Keyboard, Plus } from "lucide-react";
+import type { KeyboardEvent } from "react";
 import { Brand } from "@/components/Brand";
 import { Key } from "@/components/Key";
-import { DOWNLOAD_URL } from "@/lib/download";
 import type { Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import type { Team } from "@/lib/types";
@@ -21,8 +20,6 @@ interface SidebarProps {
   onSelect: (teamId: string) => void;
   onNewTeam: () => void;
   onHelp: () => void;
-  /** Menu of the account. */
-  children: ReactNode;
 }
 
 /**
@@ -42,7 +39,7 @@ function moveFocus(event: KeyboardEvent<HTMLElement>): void {
   }
 }
 
-/** Side panel with the teams, the Mac app, the keys and the account. */
+/** Side panel with the teams and the list of keys. */
 export function Sidebar({
   locale,
   teams,
@@ -50,12 +47,11 @@ export function Sidebar({
   onSelect,
   onNewTeam,
   onHelp,
-  children,
 }: SidebarProps) {
-  const { app: texts, download } = messages[locale];
+  const texts = messages[locale].app;
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-hover/50">
-      <div className="flex h-14 shrink-0 items-center px-4">
+      <div className="flex h-bar shrink-0 items-center px-4">
         <Brand locale={locale} />
       </div>
       <nav
@@ -63,7 +59,7 @@ export function Sidebar({
         onKeyDown={moveFocus}
         className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-2"
       >
-        <h2 className="px-2 pb-1.5 text-[0.8125rem] font-[450] tracking-normal text-muted">
+        <h2 className="px-2 pb-1.5 text-xs font-medium tracking-normal text-muted">
           {texts.teams}
         </h2>
         {teams.map(({ id, name }) => (
@@ -73,11 +69,11 @@ export function Sidebar({
             data-team={id}
             aria-current={id === selectedId ? "true" : undefined}
             onClick={() => onSelect(id)}
-            className={`group aria-[current]:bg-white aria-[current]:font-semibold aria-[current]:shadow-xs ${UI_ITEM}`}
+            className={`group aria-[current]:bg-surface aria-[current]:font-semibold aria-[current]:shadow-xs ${UI_ITEM}`}
           >
             <span
               aria-hidden
-              className="flex size-6 shrink-0 items-center justify-center rounded-md bg-line/80 text-[0.8125rem] font-bold group-aria-[current]:bg-red-700 group-aria-[current]:text-white"
+              className="flex size-6 shrink-0 items-center justify-center rounded-md bg-line/80 text-xs font-bold group-aria-[current]:bg-mark group-aria-[current]:text-background"
             >
               {[...name.trim()][0]?.toUpperCase()}
             </span>
@@ -95,21 +91,12 @@ export function Sidebar({
           {texts.newTeam}
         </button>
       </nav>
-      <div className="flex shrink-0 flex-col gap-0.5 border-t border-line/70 p-2">
-        <a href={DOWNLOAD_URL} className={`max-md:hidden ${UI_ITEM}`}>
-          <Download aria-hidden className="mx-1 size-4 shrink-0" />
-          {download}
-        </a>
-        <button
-          type="button"
-          onClick={onHelp}
-          className={`max-md:hidden ${UI_ITEM}`}
-        >
+      <div className="shrink-0 border-t border-line/70 p-2 max-md:hidden">
+        <button type="button" onClick={onHelp} className={UI_ITEM}>
           <Keyboard aria-hidden className="mx-1 size-4 shrink-0" />
           <span className="mr-auto">{texts.keys}</span>
           <Key>?</Key>
         </button>
-        {children}
       </div>
     </div>
   );

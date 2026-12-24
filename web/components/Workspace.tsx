@@ -20,7 +20,7 @@ import { TeamForm } from "@/components/TeamForm";
 import { load, send } from "@/lib/api";
 import type { Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import type { Account, PageLink, Team } from "@/lib/types";
+import type { Account, Team } from "@/lib/types";
 import { UI_SECONDARY } from "@/lib/ui";
 
 /** Changes the parameters in the address of the page without loading it. */
@@ -35,8 +35,6 @@ interface WorkspaceProps {
   account: Account;
   initialTeams: Team[];
   accountUrl: string;
-  /** Links to the pages about the product. */
-  links: PageLink[];
 }
 
 /** Teams of the user with the board of the selected one. The address keeps the open team and task. */
@@ -45,7 +43,6 @@ export function Workspace({
   account,
   initialTeams,
   accountUrl,
-  links,
 }: WorkspaceProps) {
   const texts = messages[locale].app;
   const params = useSearchParams();
@@ -68,14 +65,8 @@ export function Workspace({
     close();
   };
 
-  const accountMenu = (side: "top" | "bottom") => (
-    <AccountMenu
-      locale={locale}
-      account={account}
-      accountUrl={accountUrl}
-      links={links}
-      side={side}
-    />
+  const accountMenu = (
+    <AccountMenu locale={locale} account={account} accountUrl={accountUrl} />
   );
 
   const sidebar = team && (
@@ -89,16 +80,14 @@ export function Workspace({
       }}
       onNewTeam={() => setDialog("newTeam")}
       onHelp={() => setDialog("keys")}
-    >
-      {accountMenu("top")}
-    </Sidebar>
+    />
   );
 
   return (
     <div className="text-sm">
       {team ? (
         <div className="flex h-dvh overflow-hidden">
-          <aside className="flex w-60 shrink-0 border-r border-line/70 max-lg:hidden">
+          <aside className="flex w-sidebar shrink-0 border-r border-line/70 max-lg:hidden">
             {sidebar}
           </aside>
           <Board
@@ -124,11 +113,13 @@ export function Workspace({
             onOpenTeam={() => setDialog("team")}
             onOpenMenu={() => setDialog("menu")}
             onHelp={() => setDialog("keys")}
-          />
+          >
+            {accountMenu}
+          </Board>
         </div>
       ) : (
         <FirstTeam locale={locale} onCreate={createTeam}>
-          {accountMenu("bottom")}
+          {accountMenu}
         </FirstTeam>
       )}
 
@@ -143,7 +134,7 @@ export function Workspace({
           <ModalHeader closeLabel={texts.close} onClose={close}>
             {texts.newTeam}
           </ModalHeader>
-          <div className="p-5">
+          <div className="p-4">
             <TeamForm
               texts={texts}
               submitLabel={texts.createTeam}

@@ -28,7 +28,7 @@ export function FirstTeam({ locale, onCreate, children }: FirstTeamProps) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(28rem,2fr)_3fr]">
       <div className="flex flex-col px-6 pb-8 sm:px-10">
-        <header className="flex h-14 items-center justify-between gap-4">
+        <header className="flex h-bar items-center justify-between gap-4">
           <Brand locale={locale} />
           <div className="max-w-52 min-w-0 max-sm:max-w-40">{children}</div>
         </header>
@@ -63,7 +63,7 @@ export function FirstTeam({ locale, onCreate, children }: FirstTeamProps) {
           {STATUSES.map((status, column) => (
             <div
               key={status}
-              className="flex h-[26rem] flex-1 flex-col gap-2 rounded-xl bg-background p-2.5"
+              className="flex h-[26rem] flex-1 flex-col gap-2 rounded-panel bg-background p-2.5"
             >
               <div className="flex items-center gap-2 px-1 py-1 font-semibold">
                 <StatusIcon status={status} />
@@ -72,15 +72,15 @@ export function FirstTeam({ locale, onCreate, children }: FirstTeamProps) {
               {texts.exampleTasks[column].map((title, row) => (
                 <div
                   key={title}
-                  className="rounded-lg border border-line/70 bg-white p-3 shadow-xs"
+                  className="rounded-control border border-line/70 bg-surface p-3 shadow-xs"
                 >
                   <p className={status === "done" ? "text-muted" : ""}>
                     {title}
                   </p>
-                  <div className="mt-3 flex items-center justify-between text-[0.8125rem] text-muted">
+                  <div className="mt-3 flex items-center justify-between text-xs text-muted">
                     {3 * row + column + 1}
                     <Avatar
-                      id={`${(row + column) % 2}`}
+                      isMe={(row + column) % 2 === 0}
                       name={texts.exampleMembers[(row + column) % 2]}
                     />
                   </div>

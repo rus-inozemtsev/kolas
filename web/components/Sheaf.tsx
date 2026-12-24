@@ -36,7 +36,7 @@ export function Sheaf({ className, label, isAnimated }: SheafProps) {
   return (
     <svg
       viewBox={`-0.7 -0.7 ${ROWS.length + 0.4} ${ROWS.length + 0.4}`}
-      className={`fill-none stroke-red-700 ${className}`}
+      className={`fill-none stroke-mark ${className}`}
       strokeWidth={0.29}
       strokeLinecap="round"
       role={label ? "img" : undefined}

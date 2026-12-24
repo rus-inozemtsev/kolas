@@ -36,12 +36,13 @@ export function TeamForm({
       {(isPending) => (
         <>
           <label className="flex flex-col gap-1.5">
-            <span className="font-[450]">{texts.name}</span>
+            <span className="font-medium">{texts.name}</span>
             <input
               ref={field}
               name="name"
               required
               autoFocus={name === undefined}
+              data-focus={name === undefined || undefined}
               autoComplete="off"
               maxLength={100}
               pattern=".*\S.*"

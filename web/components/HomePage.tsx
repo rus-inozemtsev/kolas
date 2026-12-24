@@ -5,9 +5,7 @@ import { redirect } from "next/navigation";
 import { Landing } from "@/components/Landing";
 import { Workspace } from "@/components/Workspace";
 import { accountUrl, authPageUrl } from "@/lib/env";
-import { LEGAL, LEGAL_NAMES, legalPath } from "@/lib/legal";
-import { ABOUT_PATH, LOCALES, pagePaths, type Locale } from "@/lib/locales";
-import { messages } from "@/lib/messages";
+import { LOCALES, type Locale } from "@/lib/locales";
 import { getSession } from "@/lib/session";
 
 /** Properties of the home page. */
@@ -37,20 +35,12 @@ export async function HomePage({ locale, searchParams }: HomePageProps) {
   if (!session) {
     return <Landing locale={locale} />;
   }
-  const links = [
-    { title: messages[locale].about, href: pagePaths(ABOUT_PATH)[locale] },
-    ...LEGAL_NAMES.map((name) => ({
-      title: LEGAL[name][locale].title,
-      href: pagePaths(legalPath(name))[locale],
-    })),
-  ];
   return (
     <Workspace
       locale={locale}
       account={session.account}
       initialTeams={session.teams}
       accountUrl={accountUrl(locale)}
-      links={links}
     />
   );
 }

@@ -12,6 +12,9 @@ import { messages } from "@/lib/messages";
 
 export const viewport: Viewport = { themeColor: "#fff7ed" };
 
+/** Size of the preview images. */
+const IMAGE_SIZE = { width: 1200, height: 630 };
+
 /** Contents of the metadata of one page. */
 interface PageDescription {
   locale: Locale;
@@ -43,7 +46,21 @@ async function pageMetadata({
       canonical: url,
       languages: { ...paths, "x-default": paths[DEFAULT_LOCALE] },
     },
-    openGraph: { type: "website", siteName: "Kolas", url, title, description },
+    openGraph: {
+      type: "website",
+      siteName: "Kolas",
+      url,
+      title,
+      description,
+      images: [
+        {
+          url: `/opengraph/${locale}.png`,
+          ...IMAGE_SIZE,
+          alt: messages[locale].title,
+        },
+      ],
+    },
+    twitter: { card: "summary_large_image" },
   };
 }
 
@@ -51,6 +68,11 @@ async function pageMetadata({
 export async function homeMetadata(locale: Locale): Promise<Metadata> {
   const { title, description } = messages[locale];
   return pageMetadata({ locale, title, description, paths: LOCALES });
+}
+
+/** Builds the metadata of the page for an address that does not exist. */
+export function missingMetadata(locale: Locale): Metadata {
+  return { title: `${messages[locale].missing.title} — Kolas` };
 }
 
 /** Builds the metadata of a legal document. The metadata is empty if there is no such document. */

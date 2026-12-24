@@ -22,7 +22,7 @@ export function TaskComposer({ texts, onCreate, onClose }: TaskComposerProps) {
   return (
     <ActionForm
       texts={texts}
-      className="flex shrink-0 flex-col gap-2 rounded-lg border border-foreground/60 bg-white p-2.5 shadow-md"
+      className="flex shrink-0 flex-col gap-2 rounded-control border border-foreground/60 bg-surface p-2.5 shadow-md"
       onSubmit={async () => {
         await onCreate(toLine(title));
         setTitle("");
@@ -54,7 +54,7 @@ export function TaskComposer({ texts, onCreate, onClose }: TaskComposerProps) {
             }}
             placeholder={texts.newTask}
             aria-label={texts.newTask}
-            className="field-sizing-content w-full resize-none px-0.5 leading-snug outline-none placeholder:text-neutral-500"
+            className="field-sizing-content w-full shrink-0 resize-none px-0.5 leading-snug outline-none placeholder:text-muted"
           />
           <div className="flex items-center gap-2">
             <button

@@ -4,19 +4,10 @@
  * @see https://github.com/tailwindlabs/tailwindcss-typography
  */
 @import "tailwindcss";
+@import "./plotno.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
-
-@theme inline {
-  --color-background: var(--color-orange-50);
-  --color-foreground: var(--color-neutral-950);
-  --color-muted: var(--color-neutral-600);
-  --color-line: var(--color-orange-200);
-  --color-hover: var(--color-orange-100);
-  --color-danger: var(--color-red-700);
-  --font-sans: var(--font-commissioner);
-}
 
 @theme {
   --animate-stitch: stitch 350ms ease-out backwards;

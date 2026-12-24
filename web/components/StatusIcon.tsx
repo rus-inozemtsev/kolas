@@ -9,9 +9,9 @@ const ICONS = { todo: Circle, doing: CircleDot, done: CircleCheck };
 
 /** Color of the icon of each status. */
 const COLORS: Record<Status, string> = {
-  todo: "text-neutral-500",
-  doing: "text-red-700",
-  done: "text-emerald-700",
+  todo: "text-muted",
+  doing: "text-mark",
+  done: "text-foreground",
 };
 
 /** Mark of a status of a task. */

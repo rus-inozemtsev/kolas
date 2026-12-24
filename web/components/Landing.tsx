@@ -1,10 +1,9 @@
 /**
  * @see https://tailwindcss.com/docs/responsive-design
  */
-import { Brand } from "@/components/Brand";
 import { Footer } from "@/components/Footer";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Sheaf } from "@/components/Sheaf";
+import { SiteHeader } from "@/components/SiteHeader";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { authPageUrl } from "@/lib/env";
 import { ABOUT_PATH, LOCALES, pagePaths, type Locale } from "@/lib/locales";
@@ -22,25 +21,11 @@ export function Landing({ locale, isSignedIn }: LandingProps) {
   const texts = messages[locale];
   const path = LOCALES[locale];
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-5xl flex-col px-6 py-6">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6">
-        <span className="mr-auto">
-          <Brand locale={locale} />
-        </span>
-        <LanguageSwitcher
-          current={locale}
-          label={texts.languages}
-          paths={isSignedIn ? pagePaths(ABOUT_PATH) : LOCALES}
-        />
-        {!isSignedIn && (
-          <a
-            href={authPageUrl(locale, "/sign-in", path)}
-            className={TEXT_BUTTON}
-          >
-            {texts.signIn}
-          </a>
-        )}
-      </header>
+    <div className="mx-auto flex min-h-svh w-full max-w-page flex-col px-gutter py-6">
+      <SiteHeader
+        locale={locale}
+        paths={isSignedIn ? pagePaths(ABOUT_PATH) : LOCALES}
+      />
       <main className="flex flex-1 flex-col justify-center gap-16 py-14">
         <section className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
           <div className="flex flex-col items-start gap-6">

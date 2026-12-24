@@ -25,25 +25,32 @@ Only `kolas-web` has a public domain. The services share no files, so each of th
 
 Every main function of the board works without a mouse. The `?` key shows the list on the website.
 
-| Key                    | Action                              |
-| ---------------------- | ----------------------------------- |
-| `N`                    | New task                            |
-| `/`                    | Search                              |
-| `T`                    | Choose the team                     |
-| `M`                    | Show only my tasks                  |
-| Arrows                 | Select a task                       |
-| `Enter`                | Open the task                       |
-| `Shift` + `←` `→`      | Move the task to the next column    |
-| `⌘` / `Ctrl` + `Enter` | Save the task                       |
-| `Esc`                  | Close the window or leave the field |
+| Key                   | Action                                       |
+| --------------------- | -------------------------------------------- |
+| `N`, `⌃⌥N`            | New task. The second one works in fields too |
+| `⌘K`, `/`             | Search                                       |
+| `T`                   | Choose the team                              |
+| `M`                   | Show only my tasks                           |
+| Arrows, `Home`, `End` | Select a task                                |
+| `Enter`, `E`          | Open the task                                |
+| `⇧←`, `⇧→`            | Move the task to the next column             |
+| `⌫`, `⌘⌫`             | Delete the selected task                     |
+| `⌃⌥⌫`                 | Delete the open task                         |
+| `⌘Z`                  | Return the deleted task or file              |
+| `⌘O`                  | Attach a file to the open task               |
+| `⌘↩`                  | Save the task                                |
+| `Esc`                 | Close the window or clear the search         |
+| `?`, `⌘/`             | List of keys                                 |
+
+On Windows and Linux `Ctrl` replaces `⌘`. A deleted task or file can be returned for ten seconds: the website sends the deletion to the API after that, or when the page closes.
 
 ## Pages
 
-| Language   | Home  | Legal documents                        |
-| ---------- | ----- | -------------------------------------- |
-| English    | `/`   | `/legal/privacy`, `/legal/terms`       |
-| Belarusian | `/be` | `/be/legal/privacy`, `/be/legal/terms` |
-| Russian    | `/ru` | `/ru/legal/privacy`, `/ru/legal/terms` |
+| Language   | Home  | About the product | Legal documents                        |
+| ---------- | ----- | ----------------- | -------------------------------------- |
+| English    | `/`   | `/about`          | `/legal/privacy`, `/legal/terms`       |
+| Belarusian | `/be` | `/be/about`       | `/be/legal/privacy`, `/be/legal/terms` |
+| Russian    | `/ru` | `/ru/about`       | `/ru/legal/privacy`, `/ru/legal/terms` |
 
 `/en` redirects to the address without a prefix. The texts of the documents are in `web/content/legal`. Update them and their date when the service starts to handle data in another way.
 

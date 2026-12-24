@@ -6,6 +6,7 @@
 
 import { Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { Key } from "@/components/Key";
 import { StatusIcon } from "@/components/StatusIcon";
 import { TASK_TYPE, TaskCard } from "@/components/TaskCard";
 import type { AppMessages } from "@/lib/messages";
@@ -25,6 +26,7 @@ interface TaskColumnProps {
   teamId: string;
   list: TaskList;
   members: Member[];
+  accountId: string;
   texts: AppMessages;
   /** Tells whether the tasks are limited by the search or the assignee. */
   isFiltered: boolean;
@@ -40,6 +42,7 @@ export function TaskColumn({
   teamId,
   list,
   members,
+  accountId,
   texts,
   isFiltered,
   composer,
@@ -73,7 +76,7 @@ export function TaskColumn({
           onDropTask(id);
         }
       }}
-      className={`relative flex min-h-0 min-w-0 snap-start flex-col rounded-xl ${isTarget ? "bg-line/50 ring-2 ring-foreground/30 ring-inset" : "bg-hover/50"}`}
+      className={`relative flex min-h-0 min-w-0 snap-start flex-col rounded-panel ${isTarget ? "bg-line/50 ring-2 ring-foreground/30 ring-inset" : "bg-hover/50"}`}
     >
       <div className="flex h-11 shrink-0 items-center gap-2 pr-1.5 pl-3.5">
         <StatusIcon status={status} />
@@ -106,6 +109,7 @@ export function TaskColumn({
                 assignee={members.find(
                   ({ userId }) => userId === task.assigneeId,
                 )}
+                accountId={accountId}
                 texts={texts}
                 onOpen={onOpen}
               />
@@ -114,21 +118,31 @@ export function TaskColumn({
         )}
         {tasks.length === 0 && list.isLoading && (
           <div role="status" aria-label={texts.loading} className="space-y-2">
-            <div className="h-18 animate-pulse rounded-lg bg-white/70" />
-            <div className="h-18 animate-pulse rounded-lg bg-white/70" />
+            <div className="h-18 animate-pulse rounded-control bg-surface/70" />
+            <div className="h-18 animate-pulse rounded-control bg-surface/70" />
           </div>
         )}
         {tasks.length === 0 && !list.isLoading && !composer && (
-          <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-line p-4">
+          <div className="flex flex-col items-start gap-3 rounded-control border border-dashed border-line p-4">
             <p
+              role={list.hasError ? "alert" : undefined}
               className={`text-pretty ${list.hasError ? "text-danger" : "text-muted"}`}
             >
               {list.hasError
-                ? texts.failed
+                ? texts.columnFailed
                 : isFiltered
                   ? texts.notFound
                   : texts[EMPTY_TEXTS[status]]}
             </p>
+            {list.hasError && (
+              <button
+                type="button"
+                onClick={() => void list.refresh()}
+                className={UI_SECONDARY}
+              >
+                {texts.retry}
+              </button>
+            )}
             {status === "todo" && !isFiltered && !list.hasError && (
               <button
                 type="button"
@@ -137,6 +151,7 @@ export function TaskColumn({
               >
                 <Plus aria-hidden className="size-4" />
                 {texts.addTask}
+                <Key>N</Key>
               </button>
             )}
           </div>

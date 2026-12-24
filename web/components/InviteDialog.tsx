@@ -37,7 +37,7 @@ export function InviteDialog({
       </ModalHeader>
       <ActionForm
         texts={texts}
-        className="flex flex-col gap-5 p-5"
+        className="flex flex-col gap-5 p-4"
         onSubmit={async () => {
           const { data } = await send<Team>("POST", path);
           await onJoin(data.id);

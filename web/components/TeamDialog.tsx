@@ -9,6 +9,7 @@ import { Link, X } from "lucide-react";
 import { useState } from "react";
 import useSWR from "swr";
 import { Avatar } from "@/components/Avatar";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Modal, ModalHeader } from "@/components/Modal";
 import { TeamForm } from "@/components/TeamForm";
 import { ApiError, load, send } from "@/lib/api";
@@ -16,6 +17,14 @@ import { LOCALES, type Locale } from "@/lib/locales";
 import { errorText, messages } from "@/lib/messages";
 import { type Invite, type Member, memberName, type Team } from "@/lib/types";
 import { UI_FIELD, UI_ICON, UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
+
+/** Removal that waits for a confirmation. */
+interface Question {
+  title: string;
+  text: string;
+  action: string;
+  change: () => Promise<unknown>;
+}
 
 /** Properties of the team window. */
 interface TeamDialogProps {
@@ -45,6 +54,7 @@ export function TeamDialog({
   const [inviteUrl, setInviteUrl] = useState("");
   const [isCopied, setIsCopied] = useState(false);
   const [notice, setNotice] = useState("");
+  const [question, setQuestion] = useState<Question | null>(null);
 
   /** Runs a change and shows its error. */
   const run = async (change: () => Promise<unknown>) => {
@@ -72,23 +82,44 @@ export function TeamDialog({
       setNotice(texts.revoked);
     });
 
-  const removeMember = (userId: string) => {
-    if (window.confirm(texts.removeMember)) {
-      void run(async () => {
-        await send("DELETE", `${path}/members/${encodeURIComponent(userId)}`);
-        await Promise.all([mutate(), onChange()]);
-      });
-    }
-  };
+  /** Asks for a confirmation of a removal that cannot be undone. */
+  const ask = (
+    title: string,
+    text: string,
+    action: string,
+    change: () => Promise<unknown>,
+  ) => setQuestion({ title, text, action, change });
 
-  const quit = (question: string, address: string) => {
-    if (window.confirm(question)) {
-      void run(async () => {
-        await send("DELETE", address);
+  const removeMember = (member: Member) =>
+    ask(
+      `${texts.remove}: ${memberName(member)}`,
+      texts.removeMember,
+      texts.remove,
+      async () => {
+        await send(
+          "DELETE",
+          `${path}/members/${encodeURIComponent(member.userId)}`,
+        );
+        await Promise.all([mutate(), onChange()]);
+      },
+    );
+
+  /** Deletes the team of the owner, or removes another member from it. */
+  const quit = () => {
+    const title = isOwner ? texts.deleteTeam : texts.leave;
+    ask(
+      `${title}: ${team.name}`,
+      isOwner ? texts.deleteTeamConfirm : texts.leaveConfirm,
+      title,
+      async () => {
+        await send(
+          "DELETE",
+          isOwner ? path : `${path}/members/${encodeURIComponent(accountId)}`,
+        );
         onClose();
         await onChange();
-      });
-    }
+      },
+    );
   };
 
   return (
@@ -96,39 +127,36 @@ export function TeamDialog({
       <ModalHeader closeLabel={texts.close} onClose={onClose}>
         <span className="truncate">{team.name}</span>
       </ModalHeader>
-      <div className="flex min-h-0 flex-col gap-6 overflow-y-auto p-5">
+      <div className="flex min-h-0 flex-col gap-6 overflow-y-auto p-4">
         <section className="flex flex-col gap-2">
           <h3 className="font-semibold">{texts.members}</h3>
-          <ul className="divide-y divide-line/70 rounded-lg border border-line bg-white">
+          <ul className="divide-y divide-line/70 rounded-control border border-line bg-surface">
             {members.map((member) => (
               <li
                 key={member.userId}
                 className="flex min-h-12 items-center gap-3 py-2 pr-1.5 pl-3"
               >
                 <Avatar
-                  id={member.userId}
+                  isMe={member.userId === accountId}
                   name={memberName(member)}
-                  className="size-7"
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-[450]">
+                  <span className="block truncate font-medium">
                     {memberName(member)}
                   </span>
                   {member.name && member.email && (
-                    <span className="block truncate text-[0.8125rem] text-muted">
+                    <span className="block truncate text-xs text-muted">
                       {member.email}
                     </span>
                   )}
                 </span>
                 {member.role === "owner" && (
-                  <span className="pr-2 text-[0.8125rem] text-muted">
-                    {texts.owner}
-                  </span>
+                  <span className="pr-2 text-xs text-muted">{texts.owner}</span>
                 )}
                 {isOwner && member.userId !== accountId && (
                   <button
                     type="button"
-                    onClick={() => removeMember(member.userId)}
+                    onClick={() => removeMember(member)}
                     aria-label={`${texts.remove}: ${memberName(member)}`}
                     title={texts.remove}
                     className={UI_ICON}
@@ -176,7 +204,7 @@ export function TeamDialog({
               <button
                 type="button"
                 onClick={revoke}
-                className="h-9 rounded-lg px-3 text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/20"
+                className="h-9 rounded-control px-3 text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
               >
                 {texts.revoke}
               </button>
@@ -205,20 +233,26 @@ export function TeamDialog({
         <div className="border-t border-line/70 pt-4">
           <button
             type="button"
-            onClick={() =>
-              isOwner
-                ? quit(texts.deleteTeamConfirm, path)
-                : quit(
-                    texts.leaveConfirm,
-                    `${path}/members/${encodeURIComponent(accountId)}`,
-                  )
-            }
-            className="-mx-3 h-9 rounded-lg px-3 text-danger outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/20"
+            onClick={quit}
+            className="-mx-3 h-9 rounded-control px-3 text-danger outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30"
           >
             {isOwner ? texts.deleteTeam : texts.leave}
           </button>
         </div>
       </div>
+      {question && (
+        <ConfirmDialog
+          title={question.title}
+          text={question.text}
+          action={question.action}
+          texts={texts}
+          onConfirm={() => {
+            setQuestion(null);
+            void run(question.change);
+          }}
+          onClose={() => setQuestion(null)}
+        />
+      )}
     </Modal>
   );
 }

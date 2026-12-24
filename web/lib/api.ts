@@ -16,6 +16,7 @@ export class ApiError extends Error {
 /**
  * Sends a request and decodes the answer.
  *
+ * - throws an error with its own code if there is no connection
  * - reloads the page if the session has ended
  * - throws an error with the code from the answer
  * - returns the status and the decoded answer
@@ -24,7 +25,12 @@ async function request<T>(
   path: string,
   init: RequestInit,
 ): Promise<{ status: number; data: T }> {
-  const response = await fetch(path, init);
+  let response: Response;
+  try {
+    response = await fetch(path, init);
+  } catch {
+    throw new ApiError("offline");
+  }
   if (response.status === 401) {
     window.location.reload();
   }
@@ -51,8 +57,10 @@ export async function send<T>(
   method: string,
   path: string,
   body?: unknown,
+  init?: RequestInit,
 ): Promise<{ status: number; data: T }> {
   return request(path, {
+    ...init,
     method,
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),

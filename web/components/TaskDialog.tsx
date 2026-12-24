@@ -8,6 +8,7 @@ import { Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { ActionForm } from "@/components/ActionForm";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Key } from "@/components/Key";
 import { Modal, ModalHeader } from "@/components/Modal";
 import { StatusIcon } from "@/components/StatusIcon";
@@ -27,6 +28,7 @@ interface TaskDialogProps {
   texts: AppMessages;
   /** Called after a change of the task or its files. */
   onChange: () => void;
+  onRemove: () => void;
   onClose: () => void;
 }
 
@@ -38,11 +40,12 @@ export function TaskDialog({
   locale,
   texts,
   onChange,
+  onRemove,
   onClose,
 }: TaskDialogProps) {
   const path = `/api/teams/${teamId}/tasks/${taskId}`;
   const content = useRef<HTMLDivElement>(null);
-  const [notice, setNotice] = useState("");
+  const [isAsking, setIsAsking] = useState(false);
   const { data: task, error } = useSWR<Task>(path, load, {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
@@ -63,21 +66,6 @@ export function TaskDialog({
     onClose();
   };
 
-  /** Deletes the task after a confirmation. */
-  const remove = async () => {
-    if (!window.confirm(texts.deleteTask)) {
-      return;
-    }
-    setNotice("");
-    try {
-      await send("DELETE", path);
-      onChange();
-      onClose();
-    } catch (cause) {
-      setNotice(errorText(texts, cause instanceof ApiError ? cause.code : ""));
-    }
-  };
-
   /** Closes the window. Asks for a confirmation if there are unsaved changes. */
   const close = () => {
     const form = content.current?.querySelector("form");
@@ -89,7 +77,9 @@ export function TaskDialog({
         values.description !== task.description ||
         values.status !== task.status ||
         values.assigneeId !== task.assigneeId);
-    if (!isChanged || window.confirm(texts.discard)) {
+    if (isChanged) {
+      setIsAsking(true);
+    } else {
       onClose();
     }
   };
@@ -112,16 +102,25 @@ export function TaskDialog({
         </p>
       )}
       {task && (
-        <div ref={content} className="flex min-h-0 flex-1 flex-col">
+        <div
+          ref={content}
+          onKeyDown={(event) => {
+            if (event.ctrlKey && event.altKey && event.code === "Backspace") {
+              event.preventDefault();
+              onRemove();
+            }
+          }}
+          className="flex min-h-0 flex-1 flex-col"
+        >
           <ActionForm
             texts={texts}
             className="flex min-h-0 flex-1 flex-col"
-            errorClassName="order-1 px-5 pt-3"
+            errorClassName="order-1 px-4 pt-3"
             onSubmit={save}
           >
             {(isPending) => (
               <>
-                <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-5">
+                <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
                   <textarea
                     name="title"
                     aria-label={texts.name}
@@ -149,7 +148,7 @@ export function TaskDialog({
                         event.stopPropagation();
                       }
                     }}
-                    className="-mx-2 field-sizing-content shrink-0 resize-none rounded-lg px-2 py-1 text-xl leading-snug font-semibold tracking-tight outline-none hover:bg-white focus-visible:bg-white focus-visible:ring-1 focus-visible:ring-line"
+                    className="-mx-2 field-sizing-content shrink-0 resize-none rounded-control px-2 py-1 text-xl leading-snug font-semibold tracking-tight outline-none hover:bg-surface focus-visible:bg-surface focus-visible:ring-1 focus-visible:ring-line"
                   />
                   <div className="grid grid-cols-[6rem_minmax(0,1fr)] sm:grid-cols-[7rem_minmax(0,1fr)] items-center gap-y-3">
                     <span id="status-label" className="text-muted">
@@ -158,12 +157,12 @@ export function TaskDialog({
                     <div
                       role="radiogroup"
                       aria-labelledby="status-label"
-                      className="flex w-fit max-w-full flex-wrap rounded-lg bg-hover p-1 sm:gap-1"
+                      className="flex w-fit max-w-full flex-wrap rounded-control bg-hover p-1 sm:gap-1"
                     >
                       {STATUSES.map((status) => (
                         <label
                           key={status}
-                          className="flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-muted sm:px-2.5 has-checked:bg-white has-checked:font-semibold has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-foreground/40"
+                          className="flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-muted sm:px-2.5 has-checked:bg-surface has-checked:font-semibold has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-foreground/40"
                         >
                           <input
                             type="radio"
@@ -211,7 +210,7 @@ export function TaskDialog({
                       maxLength={20000}
                       defaultValue={task.description}
                       placeholder={texts.descriptionHint}
-                      className="field-sizing-content min-h-32 w-full resize-none rounded-lg border border-line bg-white px-3 py-2.5 leading-relaxed outline-none placeholder:text-neutral-500 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/10"
+                      className="field-sizing-content min-h-32 w-full resize-none rounded-control border border-field bg-surface px-3 py-2.5 leading-relaxed outline-none placeholder:text-muted focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
                     />
                   </label>
                   <TaskFiles
@@ -222,14 +221,14 @@ export function TaskDialog({
                     onChange={onChange}
                   />
                 </div>
-                <div className="order-2 flex shrink-0 items-center gap-2 border-t border-line/70 px-5 py-3">
+                <div className="order-2 flex shrink-0 items-center gap-2 border-t border-line/70 px-4 py-3">
                   <button
                     type="submit"
                     disabled={isPending}
                     className={UI_PRIMARY}
                   >
-                    {texts.save}
-                    <Key>⌘↵</Key>
+                    {isPending ? texts.saving : texts.save}
+                    <Key>⌘↩</Key>
                   </button>
                   <button
                     type="button"
@@ -238,14 +237,9 @@ export function TaskDialog({
                   >
                     {texts.cancel}
                   </button>
-                  {notice && (
-                    <p role="alert" className="min-w-0 truncate text-danger">
-                      {notice}
-                    </p>
-                  )}
                   <button
                     type="button"
-                    onClick={remove}
+                    onClick={onRemove}
                     aria-label={texts.remove}
                     title={texts.remove}
                     className={`ml-auto hover:text-danger ${UI_ICON}`}
@@ -257,6 +251,16 @@ export function TaskDialog({
             )}
           </ActionForm>
         </div>
+      )}
+      {isAsking && (
+        <ConfirmDialog
+          title={task?.title ?? texts.task}
+          text={texts.discardText}
+          action={texts.discardAction}
+          texts={texts}
+          onConfirm={onClose}
+          onClose={() => setIsAsking(false)}
+        />
       )}
     </Modal>
   );

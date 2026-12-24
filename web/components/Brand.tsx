@@ -9,7 +9,7 @@ import { LOCALES, type Locale } from "@/lib/locales";
 /** Mark and name of the product with links to the home page and to the studio. */
 export function Brand({ locale }: { locale: Locale }) {
   return (
-    <span className="inline-flex items-center gap-3 sm:gap-4">
+    <span className="inline-flex items-center gap-2">
       <Link
         href={LOCALES[locale]}
         className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight"
