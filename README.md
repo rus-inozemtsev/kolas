@@ -29,8 +29,6 @@ Every main function of the board works without a mouse. The `?` key shows the li
 | --------------------- | -------------------------------------------- |
 | `N`, `⌃⌥N`            | New task. The second one works in fields too |
 | `⌘K`, `/`             | Search                                       |
-| `T`                   | Choose the team                              |
-| `M`                   | Show only my tasks                           |
 | Arrows, `Home`, `End` | Select a task                                |
 | `Enter`, `E`          | Open the task                                |
 | `⇧←`, `⇧→`            | Move the task to the next column             |
@@ -64,16 +62,27 @@ These pages are built once and look the same for everyone. The working part has 
 | `/app/<team>`          | Board: `task`, `who`, `q` and the number of tasks in a column |
 | `/app/<team>/settings` | Members, invitation, name and deletion of a team              |
 | `/app/invite/<token>`  | Invitation to a team                                          |
+| `/app/offline/<lang>`  | Page without user data that opens without a connection        |
 
 The old addresses with `team`, `task` and `invite` in the parameters lead to the new ones.
 
 `/en` redirects to the address without a prefix. The texts of the documents are in `web/content/legal`. Update them and their date when the service starts to handle data in another way.
+
+## Installation from the website
+
+The working part can be installed from the browser on Windows, Android, iPhone and Mac: "Install" in the account menu. The item appears if the browser can install apps, and shows the steps in Safari.
+
+- `web/app/manifest.ts` describes the installed app. The icons and the screenshots are in `web/images`.
+- `web/pwa/sw.js` is the service worker, the same in all products of the studio. It works only under `/app`. Without a connection it shows a page that says so. It never stores tasks, files or answers of the API.
+- A new version waits until the user presses "Update" at the bottom of the board.
+- `/app?new=1` opens the form of a new task in the last team.
 
 ## Sign-in
 
 Accounts belong to [plotno-auth](https://github.com/rus-inozemtsev/plotno-auth).
 
 - The website uses the session cookie of `*.plotno.by`. The API checks it with a request to the auth API.
+- The window of the Mac app sends an access token in the cookie `__Host-kolas-token`. The scripts of the page cannot read it.
 - Applications send an access token in the `Authorization: Bearer` header. The API checks its signature with the public keys of the auth API.
 
 ## API
