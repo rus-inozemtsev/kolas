@@ -20,6 +20,12 @@ export const NEW_TEAM_PATH = `${APP_PATH}/new`;
 /** Value of the filter that selects the tasks of the user. */
 export const MINE = "me";
 
+/** Name of the parameter that opens the form of a new task. */
+export const NEW_TASK_PARAM = "new";
+
+/** Address that opens the form of a new task in the last team. */
+export const NEW_TASK_PATH = `${APP_PATH}?${NEW_TASK_PARAM}=1`;
+
 /** Parameters of the address of a board. */
 export interface BoardQuery {
   /** Words to search. */
@@ -32,6 +38,8 @@ export interface BoardQuery {
   todo?: string;
   doing?: string;
   done?: string;
+  /** Request to open the form of a new task. */
+  [NEW_TASK_PARAM]?: string;
 }
 
 /** Returns the address of a board without empty parameters. */

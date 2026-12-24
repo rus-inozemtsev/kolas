@@ -3,6 +3,7 @@
  * @see https://nextjs.org/docs/app/guides/forms
  */
 import { Avatar } from "@/components/Avatar";
+import { InstallButton } from "@/components/InstallButton";
 import { Key } from "@/components/Key";
 import { SignOut } from "@/components/SignOut";
 import { setLanguage, setTheme } from "@/lib/actions";
@@ -64,6 +65,11 @@ export async function AccountMenu({ locale, account }: AccountMenuProps) {
         <a href={DOWNLOAD_URL} className={`desktop:hidden ${UI_ITEM}`}>
           {download}
         </a>
+        <InstallButton
+          label={texts.install}
+          closeLabel={texts.close}
+          steps={{ phone: texts.installPhone, mac: texts.installMac }}
+        />
         <a href={DOCS_URLS[locale]} className={UI_ITEM}>
           {docs}
         </a>

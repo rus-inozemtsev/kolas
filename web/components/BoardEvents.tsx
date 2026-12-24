@@ -16,6 +16,7 @@ import {
   moveFocus,
   moveToEdge,
   openComposer,
+  openRequestedComposer,
   statusNear,
 } from "@/lib/board-dom";
 import { chordOf, FIELDS, hasOverlay } from "@/lib/keys";
@@ -35,6 +36,7 @@ interface BoardEventsProps {
  * - handles the dragging and the keys of the selected card
  * - hides a deleted card until the server deletes the task
  * - returns the focus to the changed card when the server renders the board again
+ * - opens the form of a new task that the address requests
  * - loads the board again when the user returns to the window
  */
 export function BoardEvents({ teamId, texts }: BoardEventsProps) {
@@ -163,6 +165,8 @@ export function BoardEvents({ teamId, texts }: BoardEventsProps) {
     document.addEventListener("visibilitychange", () => refresh(), { signal });
     return () => controller.abort();
   }, []);
+
+  useEffect(openRequestedComposer, []);
 
   useEffect(() => {
     if (focused && document.activeElement === document.body) {

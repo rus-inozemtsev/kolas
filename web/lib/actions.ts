@@ -5,6 +5,7 @@
  */
 "use server";
 
+import { LANGUAGE_COOKIE, THEME_COOKIE } from "@/lib/cookie-names";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -13,13 +14,7 @@ import { errorText } from "@/lib/error-text";
 import { isLocale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import { APP_PATH, boardPath, invitePath } from "@/lib/paths";
-import {
-  isTheme,
-  LANGUAGE_COOKIE,
-  languageCookie,
-  preferenceCookie,
-  THEME_COOKIE,
-} from "@/lib/preferences";
+import { isTheme, languageCookie, preferenceCookie } from "@/lib/preferences";
 import { callApi } from "@/lib/server-api";
 import { getLocale } from "@/lib/session";
 import { toLine } from "@/lib/text";

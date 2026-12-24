@@ -2,16 +2,12 @@
  * @see https://nextjs.org/docs/app/api-reference/file-conventions/proxy
  * @see https://nextjs.org/docs/app/api-reference/functions/next-response
  */
+import { LANGUAGE_COOKIE, TEAM_COOKIE } from "@/lib/cookie-names";
 import { type NextRequest, NextResponse } from "next/server";
 import { publicUrl } from "@/lib/env";
 import { isLocale } from "@/lib/locales";
 import { APP_PATH, boardPath, invitePath } from "@/lib/paths";
-import {
-  LANGUAGE_COOKIE,
-  languageCookie,
-  preferenceCookie,
-  TEAM_COOKIE,
-} from "@/lib/preferences";
+import { languageCookie, preferenceCookie } from "@/lib/preferences";
 
 /** Address of a board with the identifier of its team. */
 const TEAM_PATTERN = new RegExp(`^${APP_PATH}/([0-9a-f-]{36})(?:/|$)`);

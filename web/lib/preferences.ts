@@ -3,17 +3,9 @@
  * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
  */
 import { cookies, headers } from "next/headers";
+import { LANGUAGE_COOKIE, THEME_COOKIE } from "@/lib/cookie-names";
 import { publicUrl } from "@/lib/env";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/locales";
-
-/** Name of the cookie with the language of the working part. All products share it. */
-export const LANGUAGE_COOKIE = "language";
-
-/** Name of the cookie with the colors of the working part. */
-export const THEME_COOKIE = "theme";
-
-/** Name of the cookie with the identifier of the last open team. */
-export const TEAM_COOKIE = "team";
 
 /** Period during which the browser keeps a preference, in seconds. */
 const LIFETIME = 365 * 24 * 60 * 60;

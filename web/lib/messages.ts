@@ -4,6 +4,14 @@ import type { Theme } from "@/lib/preferences";
 
 /** Texts of the task manager. */
 export interface AppMessages {
+  install: string;
+  installPhone: string[];
+  installMac: string[];
+  updateReady: string;
+  update: string;
+  noConnection: string;
+  noConnectionText: string;
+  retry: string;
   appSettings: string;
   installUpdate: string;
   allTasks: string;
@@ -201,6 +209,21 @@ export const messages: Record<Locale, Messages> = {
       close: "Зразумела",
     },
     app: {
+      install: "Усталяваць",
+      installPhone: [
+        "Націсніце «Падзяліцца» ў Safari.",
+        "Выберыце «На экран “Дадому”».",
+        "Адкрыйце Kolas з экрана і ўвайдзіце: у яго асобнае сховішча.",
+      ],
+      installMac: [
+        "У меню Safari выберыце «Файл».",
+        "Выберыце «Дадаць у Dock».",
+      ],
+      updateReady: "Ёсць новая версія",
+      update: "Абнавіць",
+      noConnection: "Няма сувязі",
+      noConnectionText: "Дошка адкрыецца, як толькі сувязь вернецца.",
+      retry: "Паспрабаваць яшчэ раз",
       appSettings: "Налады праграмы",
       installUpdate: "Абнавіць праграму",
       allTasks: "Усе задачы",
@@ -380,6 +403,21 @@ export const messages: Record<Locale, Messages> = {
       close: "Понятно",
     },
     app: {
+      install: "Установить",
+      installPhone: [
+        "Нажмите «Поделиться» в Safari.",
+        "Выберите «На экран „Домой“».",
+        "Откройте Kolas с экрана и войдите: у него отдельное хранилище.",
+      ],
+      installMac: [
+        "В меню Safari выберите «Файл».",
+        "Выберите «Добавить в Dock».",
+      ],
+      updateReady: "Есть новая версия",
+      update: "Обновить",
+      noConnection: "Нет связи",
+      noConnectionText: "Доска откроется, как только связь вернётся.",
+      retry: "Попробовать ещё раз",
       appSettings: "Настройки приложения",
       installUpdate: "Обновить приложение",
       allTasks: "Все задачи",
@@ -558,6 +596,18 @@ export const messages: Record<Locale, Messages> = {
       close: "Got it",
     },
     app: {
+      install: "Install",
+      installPhone: [
+        "Tap Share in Safari.",
+        "Choose Add to Home Screen.",
+        "Open Kolas from the screen and sign in: it has its own storage.",
+      ],
+      installMac: ["In the Safari menu, choose File.", "Choose Add to Dock."],
+      updateReady: "A new version is available",
+      update: "Update",
+      noConnection: "No connection",
+      noConnectionText: "Your board opens as soon as the connection returns.",
+      retry: "Try again",
       appSettings: "App settings",
       installUpdate: "Install the update",
       allTasks: "All tasks",

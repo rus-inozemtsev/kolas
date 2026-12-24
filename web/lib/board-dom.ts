@@ -1,6 +1,7 @@
 /**
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
  */
+import { NEW_TASK_PARAM } from "@/lib/paths";
 import type { Status } from "@/lib/types";
 
 /** Direction of each arrow key: the change of the column and of the position in it. */
@@ -91,6 +92,16 @@ export function adjacentCard(taskId: string): HTMLElement | undefined {
   const cards = visibleCards(column);
   const index = cards.indexOf(card);
   return cards[index + 1] ?? cards[index - 1];
+}
+
+/** Opens the form of a new task if the address requests it, and removes the request from the address. */
+export function openRequestedComposer(): void {
+  const url = new URL(window.location.href);
+  if (url.searchParams.has(NEW_TASK_PARAM)) {
+    url.searchParams.delete(NEW_TASK_PARAM);
+    window.history.replaceState(null, "", url);
+    openComposer();
+  }
 }
 
 /** Opens the form of a new task in the first visible column. */

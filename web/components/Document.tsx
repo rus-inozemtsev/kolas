@@ -7,7 +7,12 @@ import type { ReactNode } from "react";
 import { CookieNotice } from "@/components/CookieNotice";
 import type { Locale } from "@/lib/locales";
 import type { Theme } from "@/lib/preferences";
-import { APP_SCRIPT, VISITOR_SCRIPT } from "@/lib/visitor";
+import {
+  SIGNED_IN_SCRIPT,
+  THEME_COOKIE_SCRIPT,
+  THEME_SCRIPT,
+  VISITOR_SCRIPT,
+} from "@/lib/visitor";
 import "@/app/globals.css";
 
 const commissioner = localFont({
@@ -24,7 +29,21 @@ interface DocumentProps {
   locale: Locale;
   /** Colors of the working part. The other pages have no choice of colors. */
   theme?: Theme;
+  /** Whether the page opens from the cache, where the server does not know the user. */
+  isOffline?: boolean;
   children: ReactNode;
+}
+
+/** Returns the scripts that run before the first paint of a page. */
+function documentScript(theme?: Theme, isOffline?: boolean): string {
+  if (!theme) {
+    return VISITOR_SCRIPT;
+  }
+  return (
+    VISITOR_SCRIPT +
+    (isOffline ? THEME_COOKIE_SCRIPT : SIGNED_IN_SCRIPT) +
+    THEME_SCRIPT
+  );
 }
 
 /**
@@ -33,7 +52,12 @@ interface DocumentProps {
  * - runs the script that describes the visitor before the first paint
  * - shows the page and the message about cookies
  */
-export function Document({ locale, theme, children }: DocumentProps) {
+export function Document({
+  locale,
+  theme,
+  isOffline,
+  children,
+}: DocumentProps) {
   return (
     <html
       lang={locale}
@@ -45,7 +69,7 @@ export function Document({ locale, theme, children }: DocumentProps) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: theme ? VISITOR_SCRIPT + APP_SCRIPT : VISITOR_SCRIPT,
+            __html: documentScript(theme, isOffline),
           }}
         />
       </head>

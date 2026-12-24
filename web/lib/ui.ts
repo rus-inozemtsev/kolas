@@ -20,3 +20,7 @@ export const UI_FIELD =
 /** Styles of an item of a menu or a side list. */
 export const UI_ITEM =
   "flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left outline-none hover:bg-hover focus-visible:bg-selected pointer-coarse:min-h-touch";
+
+/** Styles of a message at the bottom of the window. */
+export const UI_NOTICE =
+  "fixed inset-x-4 bottom-4 mx-auto flex w-fit max-w-dialog items-center gap-3 rounded-panel border border-line bg-surface py-2 pr-2 pl-4 text-sm shadow-xl max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]";
