@@ -3,6 +3,8 @@ export interface Account {
   id: string;
   name: string | null;
   email: string | null;
+  /** Language that the user chose for all products. */
+  language: string | null;
 }
 
 /** Role of a member of a team. */
@@ -49,6 +51,15 @@ export interface TaskItem extends Task {
 export interface TaskPage {
   items: TaskItem[];
   hasMore: boolean;
+  /** Number of all tasks that meet the conditions. */
+  total: number;
+}
+
+/** Numbers of the tasks of a team. */
+export interface TaskCount {
+  all: number;
+  /** Tasks assigned to the user. */
+  mine: number;
 }
 
 /** File of a task. */
@@ -64,6 +75,6 @@ export interface Invite {
 }
 
 /** Returns the text by which a member is recognized. */
-export function memberName({ name, email }: Omit<Member, "userId" | "role">) {
+export function memberName({ name, email }: Pick<Member, "name" | "email">) {
   return name?.trim() || email || "?";
 }

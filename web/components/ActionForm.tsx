@@ -3,60 +3,28 @@
  */
 "use client";
 
-import { type ReactNode, startTransition, useActionState } from "react";
-import { ApiError } from "@/lib/api";
-import { type AppMessages, errorText } from "@/lib/messages";
+import { type ReactNode, useActionState } from "react";
+import type { ActionState } from "@/lib/actions";
 
 /** Properties of the form. */
 interface ActionFormProps {
-  texts: AppMessages;
+  /** Server action that returns the text of an error. */
+  action: (previous: ActionState, form: FormData) => Promise<ActionState>;
   className?: string;
-  errorClassName?: string;
-  onSubmit: (data: FormData) => Promise<void>;
-  /** Contents of the form. The argument tells whether a submission is in progress. */
-  children: (isPending: boolean) => ReactNode;
+  children: ReactNode;
 }
 
-/** Form that shows the error of a failed submission. Enter with Command or Control submits it from any field. */
-export function ActionForm({
-  texts,
-  className,
-  errorClassName = "basis-full",
-  onSubmit,
-  children,
-}: ActionFormProps) {
-  const [error, submit, isPending] = useActionState<string | null, FormData>(
-    async (_previous, data) => {
-      try {
-        await onSubmit(data);
-        return null;
-      } catch (cause) {
-        return errorText(texts, cause instanceof ApiError ? cause.code : "");
-      }
-    },
-    null,
-  );
+/** Form that shows the error of its action and does not accept a second submission until the first one ends. */
+export function ActionForm({ action, className, children }: ActionFormProps) {
+  const [state, submit, isPending] = useActionState(action, {});
   return (
-    <form
-      className={className}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-          event.preventDefault();
-          if (!isPending) {
-            event.currentTarget.requestSubmit();
-          }
-        }
-      }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        startTransition(() => submit(data));
-      }}
-    >
-      {children(isPending)}
-      {error && (
-        <p role="alert" className={`text-danger ${errorClassName}`}>
-          {error}
+    <form action={submit} className={className}>
+      <fieldset disabled={isPending} className="contents">
+        {children}
+      </fieldset>
+      {state.error && (
+        <p role="alert" className="basis-full text-danger">
+          {state.error}
         </p>
       )}
     </form>

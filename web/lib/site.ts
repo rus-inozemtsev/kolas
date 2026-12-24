@@ -1,3 +1,6 @@
+/** Public address of the website for the static pages. */
+export const SITE_URL = "https://kolas.plotno.by";
+
 /** Year when the product appeared. */
 export const START_YEAR = 2026;
 

@@ -38,7 +38,9 @@ Every main function of the board works without a mouse. The `?` key shows the li
 | `⌃⌥⌫`                 | Delete the open task                         |
 | `⌘Z`                  | Return the deleted task or file              |
 | `⌘O`                  | Attach a file to the open task               |
-| `⌘↩`                  | Save the task                                |
+| `T`                   | Switch the team                              |
+| `1` … `9`             | Go to a team by its number                   |
+| `M`                   | My tasks                                     |
 | `Esc`                 | Close the window or clear the search         |
 | `?`, `⌘/`             | List of keys                                 |
 
@@ -46,11 +48,24 @@ On Windows and Linux `Ctrl` replaces `⌘`. A deleted task or file can be return
 
 ## Pages
 
-| Language   | Home  | About the product | Legal documents                        |
-| ---------- | ----- | ----------------- | -------------------------------------- |
-| English    | `/`   | `/about`          | `/legal/privacy`, `/legal/terms`       |
-| Belarusian | `/be` | `/be/about`       | `/be/legal/privacy`, `/be/legal/terms` |
-| Russian    | `/ru` | `/ru/about`       | `/ru/legal/privacy`, `/ru/legal/terms` |
+| Language   | Home  | Legal documents                        |
+| ---------- | ----- | -------------------------------------- |
+| English    | `/`   | `/legal/privacy`, `/legal/terms`       |
+| Belarusian | `/be` | `/be/legal/privacy`, `/be/legal/terms` |
+| Russian    | `/ru` | `/ru/legal/privacy`, `/ru/legal/terms` |
+
+These pages are built once and look the same for everyone. The working part has one address in every language. The language comes from the account, then from the cookie and from the browser.
+
+| Address                | Screen                                                        |
+| ---------------------- | ------------------------------------------------------------- |
+| `/app`                 | The last open team, or the form of the first team             |
+| `/app/start`           | Registration for a new visitor, `/app` for a signed-in one    |
+| `/app/new`             | New team                                                      |
+| `/app/<team>`          | Board: `task`, `who`, `q` and the number of tasks in a column |
+| `/app/<team>/settings` | Members, invitation, name and deletion of a team              |
+| `/app/invite/<token>`  | Invitation to a team                                          |
+
+The old addresses with `team`, `task` and `invite` in the parameters lead to the new ones.
 
 `/en` redirects to the address without a prefix. The texts of the documents are in `web/content/legal`. Update them and their date when the service starts to handle data in another way.
 
@@ -67,7 +82,8 @@ All paths start with `/api`.
 
 | Request                                  | Action                                                                                   |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `GET /me`                                | Identifier, name and email of the user                                                   |
+| `GET /me`                                | Identifier, name, email and language of the user                                         |
+| `PATCH /me`                              | Saves the `language` in the account                                                      |
 | `POST /sign-out`                         | Ends the session on all sites of `*.plotno.by`                                           |
 | `GET /teams`, `POST /teams`              | Teams of the user; creates a team: `name`                                                |
 | `PATCH /teams/:id`, `DELETE /teams/:id`  | Renames or deletes a team. Only for the owner                                            |
@@ -75,7 +91,8 @@ All paths start with `/api`.
 | `DELETE /teams/:id/members/:userId`      | Removes a member, or leaves the team                                                     |
 | `POST /teams/:id/invite`, `DELETE …`     | Creates a new invitation instead of the previous one, or revokes it. Only for the owner  |
 | `GET /invites/:token`, `POST …`          | Name of the team of an invitation; joins the team                                        |
-| `GET /teams/:id/tasks`                   | Tasks, newest first. Filters: `status`, `assignee`, `q`, `offset`                        |
+| `GET /teams/:id/tasks`                   | Tasks, newest first. Filters: `status`, `assignee`, `q`, `offset`, `limit`               |
+| `GET /teams/:id/tasks/count`             | Numbers of all tasks and of the tasks of the user                                        |
 | `POST /teams/:id/tasks`                  | Creates a task: `title`, `description`, `status` (`todo`, `doing`, `done`), `assigneeId` |
 | `GET`, `PATCH`, `DELETE …/tasks/:taskId` | Returns, changes or deletes a task with its files                                        |
 | `GET /teams/:id/tasks/:taskId/files`     | Files of a task                                                                          |

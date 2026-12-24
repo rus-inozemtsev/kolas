@@ -6,6 +6,16 @@
 @import "./plotno.css";
 
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
+@custom-variant signed-in (&:where([data-signed-in] *));
+@custom-variant app-dark (&:where([data-theme="app-dark"] *));
+
+@theme inline {
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-faint: var(--faint);
+  --color-selected: var(--selected);
+  --color-selected-line: var(--selected-line);
+}
 
 @theme {
   --animate-grow: grow 350ms ease-out backwards;
@@ -15,6 +25,21 @@
       opacity: 0;
     }
   }
+}
+
+/** Colors of the working part inside a page of the website. */
+[data-theme="app-dark"]:not(:root) {
+  --panel: var(--color-neutral-950);
+  --card: var(--color-neutral-900);
+  --foreground: var(--color-neutral-100);
+  --background: var(--color-neutral-950);
+  --muted: var(--color-neutral-400);
+  --faint: var(--color-neutral-400);
+  --line: var(--color-neutral-800);
+  --field: var(--color-neutral-500);
+  --hover: var(--color-neutral-900);
+  --selected: var(--color-neutral-800);
+  --selected-line: var(--color-amber-400);
 }
 
 @layer base {

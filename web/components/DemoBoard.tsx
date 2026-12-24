@@ -73,7 +73,10 @@ export function DemoBoard({ locale }: { locale: Locale }) {
 
   return (
     <section aria-label={demo.title}>
-      <div className="flex h-80 snap-x gap-3 overflow-x-auto text-sm max-md:-mx-gutter max-md:scroll-px-gutter max-md:px-gutter">
+      <div
+        data-theme="app-dark"
+        className="flex h-88 snap-x gap-3 overflow-x-auto rounded-panel bg-panel px-4 pb-4 text-sm text-foreground max-md:-mx-gutter max-md:scroll-px-4 max-md:rounded-none"
+      >
         {STATUSES.map((status, column) => (
           <div
             key={status}
@@ -102,13 +105,13 @@ export function DemoBoard({ locale }: { locale: Locale }) {
             className={`h-full snap-start max-md:w-64 max-md:shrink-0 ${WIDTHS[column]}`}
           >
             <div
-              className={`flex max-h-full flex-col rounded-panel ${target === column ? "bg-line/50" : "bg-hover/60"}`}
+              className={`flex h-full flex-col rounded-control ${target === column ? "bg-hover" : ""}`}
             >
-              <p className="flex h-11 shrink-0 items-center gap-2 px-3.5 font-semibold">
+              <p className="flex h-12 shrink-0 items-center gap-2 text-[0.8125rem] font-medium">
                 <StatusIcon status={status} />
                 {texts[status]}
               </p>
-              <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-0.5 pb-2">
+              <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
                 {tasks
                   .filter((task) => task.column === column)
                   .map((task) => (
@@ -136,14 +139,14 @@ export function DemoBoard({ locale }: { locale: Locale }) {
                             move(task.number, column + step);
                           }
                         }}
-                        className="flex w-full flex-col gap-2 rounded-control border border-line/70 bg-surface p-3 text-left shadow-xs outline-none hover:border-foreground/35 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30"
+                        className="flex w-full flex-col gap-2 rounded-control border border-line bg-card p-3 text-left outline-none hover:border-field focus:border-selected-line focus:bg-selected"
                       >
                         <span
-                          className={`leading-snug font-medium ${status === "done" ? "text-muted" : ""}`}
+                          className={`leading-snug ${status === "done" ? "text-muted" : "font-medium"}`}
                         >
                           {task.title}
                         </span>
-                        <span className="flex h-7 w-full items-center justify-between text-xs text-muted tabular-nums">
+                        <span className="flex h-5 w-full items-center justify-between text-xs text-faint tabular-nums">
                           {task.number}
                           <Avatar
                             isMe={task.member === 0}

@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: "/en", destination: "/", permanent: true },
     { source: "/en/:path*", destination: "/:path*", permanent: true },
+    { source: "/about", destination: "/", permanent: true },
+    {
+      source: "/:locale(be|ru)/about",
+      destination: "/:locale",
+      permanent: true,
+    },
   ],
   headers: async () => [
     {

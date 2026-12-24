@@ -1,10 +1,10 @@
 /** Styles of the main button of the tool. */
 export const UI_PRIMARY =
-  "inline-flex h-control shrink-0 items-center justify-center gap-2 rounded-control bg-foreground px-3.5 font-semibold whitespace-nowrap text-background outline-none hover:bg-foreground/85 focus-visible:ring-3 focus-visible:ring-foreground/30 disabled:cursor-default disabled:opacity-50 pointer-coarse:h-touch";
+  "inline-flex h-control shrink-0 items-center justify-center gap-2 rounded-control bg-foreground px-3 font-medium whitespace-nowrap text-background outline-none hover:bg-foreground/85 focus-visible:ring-3 focus-visible:ring-foreground/30 disabled:cursor-default disabled:opacity-50 pointer-coarse:h-touch";
 
 /** Styles of a secondary button of the tool. */
 export const UI_SECONDARY =
-  "inline-flex h-control shrink-0 items-center justify-center gap-2 rounded-control border border-line bg-surface px-3 font-medium whitespace-nowrap outline-none hover:border-foreground/40 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 disabled:cursor-default disabled:opacity-50 pointer-coarse:h-touch";
+  "inline-flex h-control shrink-0 items-center justify-center gap-2 rounded-control border border-line bg-card px-3 font-medium whitespace-nowrap outline-none hover:border-field focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 disabled:cursor-default disabled:opacity-50 pointer-coarse:h-touch";
 
 /** Styles that turn the main button into a button of a deletion. */
 export const UI_DANGER = "bg-danger! hover:bg-danger/85!";
@@ -15,8 +15,8 @@ export const UI_ICON =
 
 /** Styles of an input field of the tool. */
 export const UI_FIELD =
-  "h-control w-full min-w-0 rounded-control border border-field bg-surface px-3 outline-none placeholder:text-muted focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 pointer-coarse:h-touch pointer-coarse:text-base";
+  "h-control w-full min-w-0 rounded-control border border-field bg-card px-3 outline-none placeholder:text-muted focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 pointer-coarse:h-touch pointer-coarse:text-base";
 
 /** Styles of an item of a menu or a side list. */
 export const UI_ITEM =
-  "flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-inset";
+  "flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left outline-none hover:bg-hover focus-visible:bg-selected pointer-coarse:min-h-touch";

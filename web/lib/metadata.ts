@@ -1,14 +1,12 @@
 /**
  * @see https://nextjs.org/docs/app/api-reference/functions/generate-metadata
  * @see https://nextjs.org/docs/app/api-reference/functions/generate-viewport
- * @see https://nextjs.org/docs/app/api-reference/functions/connection
  */
 import type { Metadata, Viewport } from "next";
-import { connection } from "next/server";
-import { publicUrl } from "@/lib/env";
 import { isLegalName, LEGAL, legalPath } from "@/lib/legal";
 import { DEFAULT_LOCALE, LOCALES, pagePaths, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
+import { SITE_URL } from "@/lib/site";
 
 export const viewport: Viewport = { themeColor: "#fff7ed" };
 
@@ -26,20 +24,18 @@ interface PageDescription {
 /**
  * Builds the metadata of a page in one language.
  *
- * - waits for a request to read the public address
  * - sets the canonical address and the addresses in the other languages
  * - fills the preview card
  */
-async function pageMetadata({
+function pageMetadata({
   locale,
   title,
   description,
   paths,
-}: PageDescription): Promise<Metadata> {
-  await connection();
+}: PageDescription): Metadata {
   const url = paths[locale];
   return {
-    metadataBase: publicUrl(),
+    metadataBase: new URL(SITE_URL),
     title,
     description,
     alternates: {
@@ -65,7 +61,7 @@ async function pageMetadata({
 }
 
 /** Builds the metadata of the home page in one language. */
-export async function homeMetadata(locale: Locale): Promise<Metadata> {
+export function homeMetadata(locale: Locale): Metadata {
   const { title, description } = messages[locale];
   return pageMetadata({ locale, title, description, paths: LOCALES });
 }
@@ -76,10 +72,7 @@ export function missingMetadata(locale: Locale): Metadata {
 }
 
 /** Builds the metadata of a legal document. The metadata is empty if there is no such document. */
-export async function legalMetadata(
-  locale: Locale,
-  name: string,
-): Promise<Metadata> {
+export function legalMetadata(locale: Locale, name: string): Metadata {
   if (!isLegalName(name)) {
     return {};
   }

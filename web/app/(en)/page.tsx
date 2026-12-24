@@ -1,8 +1,8 @@
-import { HomePage } from "@/components/HomePage";
+import { Landing } from "@/components/Landing";
 import { homeMetadata } from "@/lib/metadata";
 
-export const generateMetadata = () => homeMetadata("en");
+export const metadata = homeMetadata("en");
 
-export default function Page({ searchParams }: PageProps<"/">) {
-  return <HomePage locale="en" searchParams={searchParams} />;
+export default function Page() {
+  return <Landing locale="en" />;
 }

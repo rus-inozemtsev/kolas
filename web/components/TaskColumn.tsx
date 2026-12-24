@@ -1,18 +1,19 @@
 /**
- * @see https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API
+ * @see https://nextjs.org/docs/app/api-reference/components/link
  * @see https://lucide.dev/guide/packages/lucide-react
  */
-"use client";
-
 import { Plus } from "lucide-react";
-import { type ReactNode, useState } from "react";
-import { Key } from "@/components/Key";
+import Link from "next/link";
+import { Stage } from "@/components/Stage";
 import { StatusIcon } from "@/components/StatusIcon";
-import { TASK_TYPE, TaskCard } from "@/components/TaskCard";
+import { TaskCard } from "@/components/TaskCard";
+import { TaskComposer } from "@/components/TaskComposer";
+import { createTask } from "@/lib/actions";
+import { type Column, COLUMN_STEP } from "@/lib/board";
 import type { AppMessages } from "@/lib/messages";
+import { type BoardQuery, boardPath } from "@/lib/paths";
 import type { Member, Status } from "@/lib/types";
-import { UI_ICON, UI_SECONDARY } from "@/lib/ui";
-import type { TaskList } from "@/lib/use-tasks";
+import { UI_PRIMARY, UI_SECONDARY } from "@/lib/ui";
 
 /** Name of the text of an empty column for each status. */
 const EMPTY_TEXTS = {
@@ -21,150 +22,108 @@ const EMPTY_TEXTS = {
   done: "emptyDone",
 } as const satisfies Record<Status, keyof AppMessages>;
 
+/** Styles that show a column on a narrow screen when its tab is selected. */
+const TAB_STYLES: Record<Status, string> = {
+  todo: "max-md:group-has-[#tab-todo:checked]/board:flex",
+  doing: "max-md:group-has-[#tab-doing:checked]/board:flex",
+  done: "max-md:group-has-[#tab-done:checked]/board:flex",
+};
+
 /** Properties of the column. */
 interface TaskColumnProps {
   teamId: string;
-  list: TaskList;
+  column: Column;
+  query: BoardQuery;
   members: Member[];
   accountId: string;
+  /** User who gets the new tasks of the column. */
+  assigneeId: string | null;
+  /** Tells whether the whole board has no tasks. */
+  isBoardEmpty: boolean;
   texts: AppMessages;
-  /** Tells whether the tasks are limited by the search or the assignee. */
-  isFiltered: boolean;
-  /** Form of a new task, if it is open in this column. */
-  composer: ReactNode;
-  onCompose: () => void;
-  onOpen: (taskId: string) => void;
-  onDropTask: (taskId: string) => void;
 }
 
-/** Column with the tasks of one status. It accepts tasks dragged from the other columns. */
+/** Column with the tasks of one status. */
 export function TaskColumn({
   teamId,
-  list,
+  column: { status, items, total, hasMore, limit },
+  query,
   members,
   accountId,
+  assigneeId,
+  isBoardEmpty,
   texts,
-  isFiltered,
-  composer,
-  onCompose,
-  onOpen,
-  onDropTask,
 }: TaskColumnProps) {
-  const [isTarget, setIsTarget] = useState(false);
-  const { status, tasks } = list;
-  const addLabel = `${texts.addTask}: ${texts[status]}`;
+  const isFiltered = Boolean(query.q || query.who);
   return (
     <section
       data-column={status}
       aria-label={texts[status]}
-      onDragOver={(event) => {
-        if (event.dataTransfer.types.includes(TASK_TYPE)) {
-          event.preventDefault();
-          setIsTarget(true);
-        }
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setIsTarget(false);
-        }
-      }}
-      onDrop={(event) => {
-        setIsTarget(false);
-        const id = event.dataTransfer.getData(TASK_TYPE);
-        if (id) {
-          event.preventDefault();
-          onDropTask(id);
-        }
-      }}
-      className={`relative flex min-h-0 min-w-0 snap-start flex-col rounded-panel ${isTarget ? "bg-line/50 ring-2 ring-foreground/30 ring-inset" : "bg-hover/50"}`}
+      className={`relative min-h-0 min-w-0 flex-col rounded-control max-md:hidden data-target:bg-hover md:flex ${TAB_STYLES[status]}`}
     >
-      <div className="flex h-11 shrink-0 items-center gap-2 pr-1.5 pl-3.5">
+      <h2 className="flex h-12 shrink-0 items-center gap-2 text-[0.8125rem] font-medium tracking-normal max-md:sr-only">
         <StatusIcon status={status} />
-        <h2 className="text-sm tracking-normal">{texts[status]}</h2>
-        {tasks.length > 0 && (
-          <span className="text-muted tabular-nums">
-            {tasks.length}
-            {list.hasMore && "+"}
-          </span>
+        {texts[status]}
+        {total > 0 && (
+          <span className="font-normal text-faint tabular-nums">{total}</span>
         )}
-        <button
-          type="button"
-          onClick={onCompose}
-          aria-label={addLabel}
-          title={addLabel}
-          className={`ml-auto ${UI_ICON}`}
+      </h2>
+      <div className="-m-1 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-1 pb-4 [scrollbar-width:thin]">
+        <TaskComposer
+          action={createTask.bind(null, teamId, status, assigneeId)}
+          texts={{ newTask: texts.newTask, add: texts.add, close: texts.close }}
+          label={`${texts.addTask}: ${texts[status]}`}
         >
           <Plus aria-hidden className="size-4" />
-        </button>
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pt-0.5 pb-2">
-        {composer}
-        {tasks.length > 0 && (
-          <ul className="flex flex-col gap-2">
-            {tasks.map((task) => (
+        </TaskComposer>
+        {items.length > 0 && (
+          <ul className="flex flex-col gap-1.5">
+            {items.map((task) => (
               <TaskCard
                 key={task.id}
                 task={task}
-                teamId={teamId}
+                href={boardPath(teamId, { ...query, task: task.id })}
+                isOpen={task.id === query.task}
                 assignee={members.find(
                   ({ userId }) => userId === task.assigneeId,
                 )}
                 accountId={accountId}
                 texts={texts}
-                onOpen={onOpen}
               />
             ))}
           </ul>
         )}
-        {tasks.length === 0 && list.isLoading && (
-          <div role="status" aria-label={texts.loading} className="space-y-2">
-            <div className="h-18 animate-pulse rounded-control bg-surface/70" />
-            <div className="h-18 animate-pulse rounded-control bg-surface/70" />
-          </div>
-        )}
-        {tasks.length === 0 && !list.isLoading && !composer && (
-          <div className="flex flex-col items-start gap-3 rounded-control border border-dashed border-line p-4">
-            <p
-              role={list.hasError ? "alert" : undefined}
-              className={`text-pretty ${list.hasError ? "text-danger" : "text-muted"}`}
-            >
-              {list.hasError
-                ? texts.columnFailed
-                : isFiltered
-                  ? texts.notFound
-                  : texts[EMPTY_TEXTS[status]]}
+        {items.length === 0 && (
+          <div className="flex min-h-0 flex-1 flex-col items-start gap-4">
+            <p className="max-w-60 text-pretty text-muted">
+              {isFiltered ? texts.notFound : texts[EMPTY_TEXTS[status]]}
             </p>
-            {list.hasError && (
-              <button
-                type="button"
-                onClick={() => void list.refresh()}
-                className={UI_SECONDARY}
-              >
-                {texts.retry}
+            {isBoardEmpty && status === "todo" && (
+              <button type="button" data-compose className={UI_PRIMARY}>
+                <Plus aria-hidden className="size-4" />
+                {texts.newTask}
               </button>
             )}
-            {status === "todo" && !isFiltered && !list.hasError && (
-              <button
-                type="button"
-                onClick={onCompose}
-                className={UI_SECONDARY}
-              >
-                <Plus aria-hidden className="size-4" />
-                {texts.addTask}
-                <Key>N</Key>
-              </button>
+            {isBoardEmpty && (
+              <span className="mt-auto flex min-h-0 items-end">
+                <Stage status={status} />
+              </span>
             )}
           </div>
         )}
-        {list.hasMore && (
-          <button
-            type="button"
-            disabled={list.isValidating}
-            onClick={list.showMore}
-            className={`self-center ${UI_SECONDARY}`}
+        {hasMore && (
+          <Link
+            href={boardPath(teamId, {
+              ...query,
+              [status]: String(limit + COLUMN_STEP),
+            })}
+            scroll={false}
+            prefetch={false}
+            replace
+            className={`mt-3 self-start ${UI_SECONDARY}`}
           >
             {texts.more}
-          </button>
+          </Link>
         )}
       </div>
     </section>

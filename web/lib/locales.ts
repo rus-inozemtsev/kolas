@@ -21,8 +21,10 @@ export const DOCS_URLS: Record<Locale, string> = {
   ru: "https://plotno.by/ru/docs/kolas",
 };
 
-/** Path of the page about the product without the language. */
-export const ABOUT_PATH = "/about";
+/** Tells whether a value is a language of the website. */
+export function isLocale(value: string | null | undefined): value is Locale {
+  return Boolean(value && Object.hasOwn(LOCALES, value));
+}
 
 /** Returns the addresses of one page in each language. The path starts with a slash. */
 export function pagePaths(path: string): Record<Locale, string> {

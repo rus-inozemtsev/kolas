@@ -70,6 +70,51 @@
   --window-name-inactive: rgb(255 255 255 / 30%);
 }
 
+/**
+ * Colors of the working part of Kolas.
+ *
+ * - panel holds the board, card lies on it
+ * - faint is quieter than muted
+ * - selected fills the chosen item, selected-line outlines the chosen card
+ */
+:root[data-theme="app-light"] {
+  color-scheme: light;
+
+  --background: oklch(98% 0.016 73.684); /* orange-50 */
+  --panel: #fff; /* white */
+  --card: #fff; /* white */
+  --surface: #fff; /* white */
+  --foreground: oklch(14.5% 0 none); /* neutral-950 */
+  --muted: oklch(43.9% 0 none); /* neutral-600 */
+  --faint: oklch(43.9% 0 none / 85%); /* neutral-600 */
+  --line: oklch(92.2% 0 none); /* neutral-200 */
+  --field: oklch(55.6% 0 none); /* neutral-500 */
+  --hover: oklch(14.5% 0 none / 3%); /* neutral-950 */
+  --selected: oklch(14.5% 0 none / 6%); /* neutral-950 */
+  --selected-line: oklch(14.5% 0 none); /* neutral-950 */
+}
+
+:root[data-theme="app-dark"] {
+  color-scheme: dark;
+
+  --background: oklch(14.5% 0 none); /* neutral-950 */
+  --panel: oklch(20.5% 0 none / 55%); /* neutral-900 */
+  --card: oklch(20.5% 0 none); /* neutral-900 */
+  --surface: oklch(20.5% 0 none); /* neutral-900 */
+  --foreground: oklch(97% 0 none); /* neutral-100 */
+  --muted: oklch(70.8% 0 none); /* neutral-400 */
+  --faint: oklch(70.8% 0 none / 85%); /* neutral-400 */
+  --line: oklch(26.9% 0 none); /* neutral-800 */
+  --field: oklch(55.6% 0 none); /* neutral-500 */
+  --hover: oklch(26.9% 0 none / 60%); /* neutral-800 */
+  --selected: oklch(26.9% 0 none); /* neutral-800 */
+  --selected-line: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --danger: oklch(70.4% 0.191 22.216); /* red-400 */
+  --mark: oklch(63.7% 0.237 25.331); /* red-500 */
+  --window-name: rgb(255 255 255 / 57.5%);
+  --window-name-inactive: rgb(255 255 255 / 30%);
+}
+
 /** Colors of a product. The product is chosen by the attribute of the html element. */
 :root[data-product="sontsa"] {
   --brand: oklch(50.5% 0.213 27.518); /* red-700 */
@@ -95,12 +140,8 @@
   --brand-section: oklch(97.7% 0.013 236.62); /* sky-50 */
   --brand-tile: oklch(82.8% 0.111 230.318); /* sky-300 */
   --brand-stitch: oklch(29.3% 0.066 243.157); /* sky-950 */
-  --brand-ground: oklch(29.3% 0.066 243.157); /* sky-950 */
-  --brand-ground-text: oklch(98% 0.016 73.684); /* orange-50 */
-  --brand-ground-muted: oklch(90.1% 0.058 230.902); /* sky-200 */
-  --brand-ground-mark: oklch(82.8% 0.111 230.318); /* sky-300 */
-  --brand-outline: oklch(37.4% 0.01 67.558); /* stone-700 */
-  --brand-picture: oklch(50% 0.134 242.749); /* sky-700 */
+  --brand-outline: oklch(29.3% 0.066 243.157); /* sky-950 */
+  --brand-picture: oklch(44.3% 0.11 240.79); /* sky-800 */
 }
 
 :root[data-product="znichka"] {
@@ -136,17 +177,17 @@
 }
 
 :root[data-product="kolas"] {
-  --brand: oklch(27.9% 0.077 45.635); /* amber-950 */
-  --brand-hover: oklch(41.4% 0.112 45.904); /* amber-900 */
+  --brand: oklch(14.7% 0.004 49.25); /* stone-950 */
+  --brand-hover: oklch(26.8% 0.007 34.298); /* stone-800 */
   --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
-  --brand-text: oklch(47.3% 0.137 46.201); /* amber-800 */
+  --brand-text: oklch(14.7% 0.004 49.25); /* stone-950 */
   --brand-soft: oklch(96.2% 0.059 95.617); /* amber-100 */
   --brand-line: oklch(86.9% 0.005 56.366); /* stone-300 */
   --brand-section: oklch(98.7% 0.022 95.277); /* amber-50 */
   --brand-tile: oklch(82.8% 0.189 84.429); /* amber-400 */
   --brand-stitch: oklch(44.4% 0.177 26.899); /* red-800 */
   --brand-outline: oklch(37.4% 0.01 67.558); /* stone-700 */
-  --brand-picture: oklch(55.5% 0.163 48.998); /* amber-700 */
+  --brand-picture: oklch(44.4% 0.177 26.899); /* red-800 */
 }
 
 :root[data-product="skarb"] {

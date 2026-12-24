@@ -1,0 +1,41 @@
+/**
+ * @see https://tailwindcss.com/docs/hover-focus-and-other-states#styling-based-on-descendants
+ */
+import { StatusIcon } from "@/components/StatusIcon";
+import type { Column } from "@/lib/board";
+import type { AppMessages } from "@/lib/messages";
+
+/** Properties of the tabs. */
+interface ColumnTabsProps {
+  columns: Column[];
+  texts: AppMessages;
+}
+
+/** Tabs that choose the visible column on a narrow screen. */
+export function ColumnTabs({ columns, texts }: ColumnTabsProps) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={texts.status}
+      className="flex shrink-0 gap-1 px-4 pb-3 md:hidden"
+    >
+      {columns.map(({ status, total }) => (
+        <label
+          key={status}
+          className="flex h-touch min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-line text-[0.8125rem] font-medium text-muted has-checked:bg-selected has-checked:text-foreground has-focus-visible:border-selected-line"
+        >
+          <input
+            type="radio"
+            name="column"
+            id={`tab-${status}`}
+            defaultChecked={status === "todo"}
+            className="sr-only"
+          />
+          <StatusIcon status={status} />
+          <span className="truncate">{texts[status]}</span>
+          <span className="font-normal text-faint tabular-nums">{total}</span>
+        </label>
+      ))}
+    </div>
+  );
+}

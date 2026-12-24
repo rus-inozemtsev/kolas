@@ -1,0 +1,43 @@
+/** Address of the working part. */
+export const APP_PATH = "/app";
+
+/** Address that opens the registration to a new visitor and the teams to a signed-in one. */
+export const START_PATH = `${APP_PATH}/start`;
+
+/** Address of the form of a new team. */
+export const NEW_TEAM_PATH = `${APP_PATH}/new`;
+
+/** Value of the filter that selects the tasks of the user. */
+export const MINE = "me";
+
+/** Parameters of the address of a board. */
+export interface BoardQuery {
+  /** Words to search. */
+  q?: string;
+  /** Identifier of the assignee, or the value for the user. */
+  who?: string;
+  /** Identifier of the open task. */
+  task?: string;
+  /** Number of loaded tasks in each column. */
+  todo?: string;
+  doing?: string;
+  done?: string;
+}
+
+/** Returns the address of a board without empty parameters. */
+export function boardPath(teamId: string, query: BoardQuery = {}): string {
+  const params = new URLSearchParams(
+    Object.entries(query).filter(([, value]) => value),
+  );
+  return `${APP_PATH}/${teamId}${params.size > 0 ? `?${params}` : ""}`;
+}
+
+/** Returns the address of the settings of a team. */
+export function settingsPath(teamId: string): string {
+  return `${APP_PATH}/${teamId}/settings`;
+}
+
+/** Returns the address of an invitation. */
+export function invitePath(token: string): string {
+  return `${APP_PATH}/invite/${encodeURIComponent(token)}`;
+}

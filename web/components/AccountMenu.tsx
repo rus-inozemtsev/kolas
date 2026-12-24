@@ -1,87 +1,55 @@
 /**
- * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details
- * @see https://react.dev/reference/react/useEffect
- * @see https://lucide.dev/guide/packages/lucide-react
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
+ * @see https://nextjs.org/docs/app/guides/forms
  */
-"use client";
-
-import { ChevronsUpDown } from "lucide-react";
-import { useEffect, useRef } from "react";
 import { Avatar } from "@/components/Avatar";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { send } from "@/lib/api";
+import { SignOut } from "@/components/SignOut";
+import { setLanguage, setTheme } from "@/lib/actions";
 import { DOWNLOAD_URL } from "@/lib/download";
-import { ABOUT_PATH, DOCS_URLS, pagePaths, type Locale } from "@/lib/locales";
+import { accountUrl } from "@/lib/env";
+import { DOCS_URLS, LOCALES, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
+import { getTheme, THEMES } from "@/lib/preferences";
 import type { Account } from "@/lib/types";
 import { UI_ITEM } from "@/lib/ui";
+
+/** Identifier of the menu. */
+const MENU_ID = "account";
+
+/** Styles of a button that chooses a setting. */
+const CHOICE =
+  "border-b border-transparent text-muted outline-none hover:text-foreground focus-visible:border-foreground aria-pressed:border-foreground aria-pressed:text-foreground pointer-coarse:py-2";
 
 /** Properties of the account menu. */
 interface AccountMenuProps {
   locale: Locale;
   account: Account;
-  accountUrl: string;
-  /** Addresses of the page in each language. The home page by default. */
-  paths?: Record<Locale, string>;
 }
 
-/** Signs the user out and shows the page for visitors. */
-async function signOut(): Promise<void> {
-  await send("POST", "/api/sign-out").catch(() => undefined);
-  window.location.reload();
-}
-
-/** Name of the signed-in user that opens a menu with the account page, the Mac app, the documentation, the page about the product, the languages and the sign-out. */
-export function AccountMenu({
-  locale,
-  account,
-  accountUrl,
-  paths,
-}: AccountMenuProps) {
-  const ref = useRef<HTMLDetailsElement>(null);
+/** Avatar of the user that opens a menu with the account, the Mac app, the documentation, the language, the colors and the sign-out. */
+export async function AccountMenu({ locale, account }: AccountMenuProps) {
   const { app: texts, about, docs, download, languages } = messages[locale];
+  const theme = await getTheme();
   const name = account.name?.trim() || account.email || texts.account;
-
-  useEffect(() => {
-    const close = (event: Event) => {
-      const isInside =
-        event.type === "pointerdown" &&
-        ref.current?.contains(event.target as Node);
-      const isOtherKey =
-        event instanceof KeyboardEvent && event.key !== "Escape";
-      if (ref.current && !isInside && !isOtherKey) {
-        ref.current.open = false;
-      }
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, []);
-
   return (
-    <details ref={ref} className="relative">
-      <summary
-        className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${UI_ITEM}`}
+    <>
+      <button
+        type="button"
+        popoverTarget={MENU_ID}
+        aria-label={`${texts.account}: ${name}`}
+        className="flex shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-field focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:size-touch pointer-coarse:items-center pointer-coarse:justify-center"
       >
-        <Avatar name={name} isMe />
-        <span className="max-w-40 min-w-0 truncate max-2xl:sr-only">
-          {name}
-        </span>
-        <ChevronsUpDown
-          aria-hidden
-          className="size-4 shrink-0 text-muted max-sm:hidden"
-        />
-      </summary>
-      <div className="absolute top-full right-0 z-20 mt-2 w-60 rounded-panel border border-line bg-surface p-1.5 text-sm shadow-lg">
-        {account.email && account.email !== name && (
-          <p className="truncate px-2 pt-1 pb-2 text-xs text-muted">
-            {account.email}
-          </p>
-        )}
-        <a href={accountUrl} className={UI_ITEM}>
+        <Avatar name={name} isMe isLarge />
+      </button>
+      <div
+        id={MENU_ID}
+        popover="auto"
+        className="fixed top-14 right-3 left-auto m-0 w-64 rounded-panel border border-line bg-surface p-1.5 text-sm text-foreground shadow-xl"
+      >
+        <p className="truncate px-2 pt-1 pb-2 text-xs text-muted">
+          {account.email ?? name}
+        </p>
+        <a href={accountUrl(locale)} className={UI_ITEM}>
           {texts.account}
         </a>
         <a href={DOWNLOAD_URL} className={UI_ITEM}>
@@ -90,18 +58,47 @@ export function AccountMenu({
         <a href={DOCS_URLS[locale]} className={UI_ITEM}>
           {docs}
         </a>
-        <a href={pagePaths(ABOUT_PATH)[locale]} className={UI_ITEM}>
+        <a href={LOCALES[locale]} className={UI_ITEM}>
           {about}
         </a>
-        <div className="flex items-center justify-between gap-3 px-2 py-1.5">
-          <span>{languages}</span>
-          <LanguageSwitcher current={locale} label={languages} paths={paths} />
-        </div>
-        <div className="my-1.5 border-t border-line/70" />
-        <button type="button" onClick={signOut} className={UI_ITEM}>
-          {texts.signOut}
-        </button>
+        <form
+          action={setLanguage}
+          className="flex items-center gap-3 px-2 py-1.5"
+        >
+          <span className="mr-auto">{languages}</span>
+          {Object.keys(LOCALES).map((language) => (
+            <button
+              key={language}
+              name="language"
+              value={language}
+              lang={language}
+              aria-pressed={language === locale}
+              className={CHOICE}
+            >
+              {language}
+            </button>
+          ))}
+        </form>
+        <form
+          action={setTheme}
+          className="flex flex-wrap items-center gap-x-3 px-2 py-1.5"
+        >
+          <span className="mr-auto">{texts.theme}</span>
+          {THEMES.map((value) => (
+            <button
+              key={value}
+              name="theme"
+              value={value}
+              aria-pressed={value === theme}
+              className={CHOICE}
+            >
+              {texts.themes[value]}
+            </button>
+          ))}
+        </form>
+        <div className="my-1.5 border-t border-line" />
+        <SignOut label={texts.signOut} path={LOCALES[locale]} />
       </div>
-    </details>
+    </>
   );
 }

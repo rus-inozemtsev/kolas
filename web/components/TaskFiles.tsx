@@ -1,90 +1,66 @@
 /**
- * @see https://swr.vercel.app/docs/mutation
+ * @see https://nextjs.org/docs/app/api-reference/functions/use-router
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file
  * @see https://lucide.dev/guide/packages/lucide-react
  */
 "use client";
 
-import { FileText, Paperclip, X } from "lucide-react";
+import { FileText, Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import useSWR from "swr";
-import { Key } from "@/components/Key";
-import { ApiError, load, upload } from "@/lib/api";
-import { type AppMessages, errorText } from "@/lib/messages";
+import { UndoNotice } from "@/components/UndoNotice";
+import { ApiError, upload } from "@/lib/api";
+import { type ErrorTexts, errorText } from "@/lib/error-text";
 import type { TaskFile } from "@/lib/types";
-import { UI_ICON, UI_SECONDARY } from "@/lib/ui";
+import { UI_ICON } from "@/lib/ui";
 import { useRemoval } from "@/lib/use-removal";
-
-/** Units of the file size, each a thousand times larger than the previous one. */
-const UNITS = ["byte", "kilobyte", "megabyte"] as const;
-
-/** Formats the size of a file in the language of the page. */
-function formatSize(size: number, locale: string): string {
-  const power = Math.min(
-    Math.floor(Math.log10(Math.max(size, 1)) / 3),
-    UNITS.length - 1,
-  );
-  return new Intl.NumberFormat(locale, {
-    style: "unit",
-    unit: UNITS[power],
-    maximumFractionDigits: 1,
-  }).format(size / 1000 ** power);
-}
 
 /** Properties of the file list. */
 interface TaskFilesProps {
   teamId: string;
   taskId: string;
-  locale: string;
-  texts: AppMessages;
-  onChange: () => void;
+  files: (TaskFile & { sizeText: string })[];
+  texts: ErrorTexts & {
+    files: string;
+    addFile: string;
+    dropFiles: string;
+    uploading: string;
+    remove: string;
+    removed: string;
+    undo: string;
+  };
 }
 
 /** Files of a task with the upload, the download and the removal. */
-export function TaskFiles({
-  teamId,
-  taskId,
-  locale,
-  texts,
-  onChange,
-}: TaskFilesProps) {
-  const { data = [], mutate } = useSWR<TaskFile[]>(
-    `/api/teams/${teamId}/tasks/${taskId}/files`,
-    load,
-  );
+export function TaskFiles({ teamId, taskId, files, texts }: TaskFilesProps) {
+  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
-  /** Runs a change, shows its error and loads the list again. */
-  const run = async (change: () => Promise<unknown>) => {
+  const describe = (error: unknown) =>
+    errorText(texts, error instanceof ApiError ? error.code : "");
+
+  const removal = useRemoval((error) => {
+    setNotice(error ? describe(error) : "");
+    router.refresh();
+  });
+  const visible = files.filter(({ id }) => !removal.hidden.has(id));
+
+  /** Uploads files one by one and stops at the first error. */
+  const add = async (added: File[]) => {
     setNotice("");
     setIsBusy(true);
     try {
-      await change();
-    } catch (error) {
-      setNotice(errorText(texts, error instanceof ApiError ? error.code : ""));
-    }
-    await mutate().catch(() => undefined);
-    setIsBusy(false);
-    onChange();
-  };
-
-  const add = (added: File[]) =>
-    run(async () => {
       for (const file of added) {
         await upload(teamId, taskId, file);
       }
-    });
-
-  const removal = useRemoval((error) => {
-    if (error) {
-      setNotice(errorText(texts, error instanceof ApiError ? error.code : ""));
+    } catch (error) {
+      setNotice(describe(error));
     }
-    void mutate();
-    onChange();
-  });
-  const files = data.filter(({ id }) => !removal.hidden.has(id));
+    setIsBusy(false);
+    router.refresh();
+  };
 
   const handleKeys = useEffectEvent((event: KeyboardEvent) => {
     const isField = (event.target as Element).closest("input, textarea");
@@ -102,8 +78,8 @@ export function TaskFiles({
 
   useEffect(() => {
     const listener = (event: KeyboardEvent) => handleKeys(event);
-    document.addEventListener("keydown", listener);
-    return () => document.removeEventListener("keydown", listener);
+    document.addEventListener("keydown", listener, true);
+    return () => document.removeEventListener("keydown", listener, true);
   }, []);
 
   return (
@@ -119,59 +95,48 @@ export function TaskFiles({
           void add([...event.dataTransfer.files]);
         }
       }}
-      className="flex shrink-0 flex-col gap-3"
+      className="flex shrink-0 flex-col gap-1.5"
     >
-      <h3 className="font-semibold">{texts.files}</h3>
-      {files.length > 0 && (
-        <ul className="divide-y divide-line/70 rounded-control border border-line bg-surface">
-          {files.map(({ id, name, size }) => (
-            <li key={id} className="flex h-11 items-center gap-2.5 pr-1.5 pl-3">
-              <FileText aria-hidden className="size-4 shrink-0 text-muted" />
-              <a
-                href={`/api/teams/${teamId}/files/${id}`}
-                download={name}
-                className="min-w-0 flex-1 truncate rounded outline-none hover:underline focus-visible:underline"
-              >
-                {name}
-              </a>
-              <span className="text-xs whitespace-nowrap text-muted tabular-nums">
-                {formatSize(size, locale)}
-              </span>
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() =>
-                  removal.remove({
-                    id,
-                    name,
-                    path: `/api/teams/${teamId}/files/${id}`,
-                  })
-                }
-                aria-label={`${texts.remove}: ${name}`}
-                title={texts.remove}
-                className={UI_ICON}
-              >
-                <X aria-hidden className="size-4" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {removal.pending && (
-        <p role="status" className="flex items-center gap-3">
-          <span className="min-w-0 flex-1 truncate text-muted">
-            {texts.removed}: {removal.pending.name}
+      <h3 className="text-xs text-faint">{texts.files}</h3>
+      {visible.map(({ id, name, sizeText }) => (
+        <div
+          key={id}
+          className="flex h-10 items-center gap-2.5 rounded-control border border-line bg-card pr-1 pl-3 text-[0.8125rem] pointer-coarse:h-touch"
+        >
+          <FileText aria-hidden className="size-4 shrink-0 text-faint" />
+          <a
+            href={`/api/teams/${teamId}/files/${id}`}
+            download={name}
+            className="min-w-0 flex-1 truncate rounded outline-none hover:underline focus-visible:underline"
+          >
+            {name}
+          </a>
+          <span className="whitespace-nowrap text-faint tabular-nums">
+            {sizeText}
           </span>
-          <button type="button" onClick={removal.undo} className={UI_SECONDARY}>
-            {texts.undo}
-            <Key>⌘Z</Key>
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() =>
+              removal.remove({
+                id,
+                name,
+                path: `/api/teams/${teamId}/files/${id}`,
+              })
+            }
+            aria-label={`${texts.remove}: ${name}`}
+            title={texts.remove}
+            className={UI_ICON}
+          >
+            <X aria-hidden className="size-4" />
           </button>
-        </p>
-      )}
-      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-control border border-dashed border-foreground/25 px-3 py-3.5 text-muted hover:border-foreground/60 hover:text-foreground has-focus-visible:border-foreground has-focus-visible:text-foreground">
-        <Paperclip aria-hidden className="size-4 shrink-0" />
-        {isBusy ? texts.uploading : texts.dropFiles}
-        <Key>⌘O</Key>
+        </div>
+      ))}
+      <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-control border border-dashed border-line px-3 text-[0.8125rem] text-muted hover:border-field hover:text-foreground has-focus-visible:border-selected-line has-focus-visible:text-foreground pointer-coarse:h-touch">
+        <Plus aria-hidden className="size-4 shrink-0" />
+        <span className="min-w-0 truncate">
+          {isBusy ? texts.uploading : texts.dropFiles}
+        </span>
         <input
           ref={input}
           type="file"
@@ -192,6 +157,14 @@ export function TaskFiles({
         <p role="alert" className="text-danger">
           {notice}
         </p>
+      )}
+      {removal.pending && (
+        <UndoNotice
+          name={removal.pending.name}
+          removedText={texts.removed}
+          undoText={texts.undo}
+          onUndo={removal.undo}
+        />
       )}
     </section>
   );

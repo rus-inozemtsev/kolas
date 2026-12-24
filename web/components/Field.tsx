@@ -9,18 +9,38 @@ const ARM = 0.32;
 /** Delay between the appearance of adjacent rows, in milliseconds. */
 const ROW_DELAY = 25;
 
-/** Number of crosses of the ground to the right of the pattern. */
-const GROUND_LENGTH = 200;
+/** Distances between the crosses of the ground to the left of the pattern. */
+const LEFT_STEPS = [1, 2, 2, 3, 4, 6];
+
+/** Distances between the crosses of the ground to the right of the pattern. */
+const RIGHT_STEPS = [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 2, 2, 3, 2, 3, 3, 4, 4, 5, 6, 8,
+];
+
+/** Returns the path of one cross. */
+function drawCross(x: number, y: number): string {
+  return `M${(x - ARM).toFixed(2)} ${(y - ARM).toFixed(2)}l.64 .64m0-.64l-.64 .64`;
+}
 
 /** Returns the path of the crosses that a letter marks in a row. */
-function drawRow(row: string, y: number, mark: string): string {
+export function drawRow(row: string, y: number, mark: string): string {
   return [...row]
-    .map((cell, x) =>
-      cell === mark
-        ? `M${(x - ARM).toFixed(2)} ${(y - ARM).toFixed(2)}l.64 .64m0-.64l-.64 .64`
-        : "",
-    )
+    .map((cell, x) => (cell === mark ? drawCross(x, y) : ""))
     .join("");
+}
+
+/** Returns the path of the crosses that continue the ground on both sides and become rarer. */
+function drawGround(width: number, y: number): string {
+  const draw = (steps: number[], start: number, direction: number) => {
+    let x = start;
+    return steps
+      .map((step) => {
+        x += step * direction;
+        return drawCross(x, y);
+      })
+      .join("");
+  };
+  return draw(LEFT_STEPS, 0, -1) + draw(RIGHT_STEPS, width - 1, 1);
 }
 
 /** Properties of the picture. */
@@ -34,7 +54,7 @@ interface FieldProps {
  * Picture of three stages of an ear made of cross-stitches.
  *
  * - draws a path for each row and thread
- * - continues the ground to the right, beyond the box of the picture
+ * - continues the ground on both sides, beyond the box of the picture
  * - shows the rows one by one, from the ground to the top
  */
 export function Field({ className, label }: FieldProps) {
@@ -58,13 +78,10 @@ export function Field({ className, label }: FieldProps) {
             .map(([mark, thread]) => (
               <path
                 key={mark}
-                d={drawRow(
-                  y === SCENE.length - 1
-                    ? row + mark.repeat(GROUND_LENGTH)
-                    : row,
-                  y,
-                  mark,
-                )}
+                d={
+                  drawRow(row, y, mark) +
+                  (y === SCENE.length - 1 ? drawGround(row.length, y) : "")
+                }
                 className={thread}
               />
             ))}

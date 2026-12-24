@@ -1,21 +1,33 @@
 import type { IllustrationName } from "@/lib/illustrations";
 import type { Locale } from "@/lib/locales";
+import type { Theme } from "@/lib/preferences";
 
 /** Texts of the task manager. */
 export interface AppMessages {
+  allTasks: string;
+  copyLink: string;
+  findTeam: string;
+  inviteMember: string;
+  keyDeleteOpen: string;
+  keySwitch: string;
+  keyTeams: string;
+  myTasks: string;
+  saved: string;
+  tasks: string;
+  teamMissing: string;
+  teamSettings: string;
+  theme: string;
+  toMyTeams: string;
+  themes: Record<Theme, string>;
   addTask: string;
   created: string;
   descriptionHint: string;
-  columnFailed: string;
-  discardAction: string;
-  discardText: string;
   keyAttach: string;
   keyDelete: string;
   keyEdge: string;
   keyUndo: string;
   offline: string;
   removed: string;
-  retry: string;
   saving: string;
   undo: string;
   dropFiles: string;
@@ -60,11 +72,9 @@ export interface AppMessages {
   keyMove: string;
   keyOpen: string;
   keys: string;
-  keySave: string;
   keySelect: string;
   leave: string;
   leaveConfirm: string;
-  loading: string;
   members: string;
   mine: string;
   more: string;
@@ -105,7 +115,7 @@ export interface Messages {
   docs: string;
   /** Link to the page about the product. */
   about: string;
-  /** Link from the page about the product to the tasks. */
+  /** Button that opens the working part for a signed-in visitor. */
   open: string;
   /** Page for an address that does not exist. */
   missing: { title: string; text: string; home: string };
@@ -176,7 +186,7 @@ export const messages: Record<Locale, Messages> = {
     download: "Спампаваць для Mac",
     docs: "Дакументацыя",
     about: "Пра Kolas",
-    open: "Адкрыць Kolas",
+    open: "Адкрыць",
     missing: {
       title: "Старонка не знойдзена",
       text: "Магчыма, у адрасе памылка або старонку выдалілі.",
@@ -184,11 +194,26 @@ export const messages: Record<Locale, Messages> = {
     },
     cookies: {
       title: "Паведамленне пра cookie",
-      text: "Нам патрэбныя толькі cookie для ўваходу. Cookie для рэкламы і аналітыкі мы не ставім. Яшчэ браўзер запомніць, што вы закрылі гэта паведамленне.",
+      text: "Нам патрэбныя толькі cookie для ўваходу і вашых налад. Cookie для рэкламы і аналітыкі мы не ставім. Яшчэ браўзер запомніць, што вы закрылі гэта паведамленне.",
       more: "Падрабязней",
       close: "Зразумела",
     },
     app: {
+      allTasks: "Усе задачы",
+      copyLink: "Скапіяваць спасылку",
+      findTeam: "Знайсці каманду",
+      inviteMember: "Запрасіць",
+      keyDeleteOpen: "Выдаліць адкрытую задачу",
+      keySwitch: "Змяніць каманду",
+      keyTeams: "Перайсці ў каманду па нумары",
+      myTasks: "Мае задачы",
+      saved: "Захавана",
+      tasks: "Задачы",
+      teamMissing: "Такой каманды няма, або вы ў ёй не ўдзельнічаеце",
+      teamSettings: "Налады каманды",
+      theme: "Колеры",
+      toMyTeams: "Да маіх каманд",
+      themes: { system: "аўта", light: "светлыя", dark: "цёмныя" },
       account: "Акаўнт",
       add: "Дадаць",
       addFile: "Дадаць файлы",
@@ -210,16 +235,12 @@ export const messages: Record<Locale, Messages> = {
       addTask: "Дадаць задачу",
       created: "Створана",
       descriptionHint: "Падрабязнасці, спасылкі, што лічыць гатовым",
-      columnFailed: "Не атрымалася загрузіць задачы.",
-      discardAction: "Закрыць без захавання",
-      discardText: "Змены ў задачы не захаваныя.",
       keyAttach: "Прымацаваць файл",
       keyDelete: "Выдаліць задачу",
       keyEdge: "Да краю калонкі",
       keyUndo: "Вярнуць выдаленае",
       offline: "Няма сувязі. Праверце інтэрнэт і паспрабуйце яшчэ раз.",
       removed: "Выдалена",
-      retry: "Паспрабаваць яшчэ раз",
       saving: "Захоўваем",
       undo: "Вярнуць",
       dropFiles: "Перацягніце файлы сюды або выберыце іх",
@@ -254,14 +275,12 @@ export const messages: Record<Locale, Messages> = {
       keyMove: "Перанесці задачу ў суседнюю калонку",
       keyOpen: "Адкрыць задачу",
       keys: "Клавішы",
-      keySave: "Захаваць задачу",
       keySelect: "Выбраць задачу",
       leave: "Выйсці з каманды",
       leaveConfirm:
         "Выйсці з каманды? Вярнуцца можна будзе толькі па запрашэнні.",
-      loading: "Загрузка…",
       members: "Удзельнікі",
-      mine: "Толькі мае",
+      mine: "Мае",
       more: "Паказаць яшчэ",
       name: "Назва",
       newTask: "Новая задача",
@@ -344,7 +363,7 @@ export const messages: Record<Locale, Messages> = {
     download: "Скачать для Mac",
     docs: "Документация",
     about: "О Kolas",
-    open: "Открыть Kolas",
+    open: "Открыть",
     missing: {
       title: "Страница не найдена",
       text: "Возможно, в адресе ошибка или страницу удалили.",
@@ -352,11 +371,26 @@ export const messages: Record<Locale, Messages> = {
     },
     cookies: {
       title: "Сообщение о cookie",
-      text: "Нам нужны только cookie для входа. Cookie для рекламы и аналитики мы не ставим. Ещё браузер запомнит, что вы закрыли это сообщение.",
+      text: "Нам нужны только cookie для входа и ваших настроек. Cookie для рекламы и аналитики мы не ставим. Ещё браузер запомнит, что вы закрыли это сообщение.",
       more: "Подробнее",
       close: "Понятно",
     },
     app: {
+      allTasks: "Все задачи",
+      copyLink: "Скопировать ссылку",
+      findTeam: "Найти команду",
+      inviteMember: "Пригласить",
+      keyDeleteOpen: "Удалить открытую задачу",
+      keySwitch: "Сменить команду",
+      keyTeams: "Перейти в команду по номеру",
+      myTasks: "Мои задачи",
+      saved: "Сохранено",
+      tasks: "Задачи",
+      teamMissing: "Такой команды нет, или вы в ней не участвуете",
+      teamSettings: "Настройки команды",
+      theme: "Цвета",
+      toMyTeams: "К моим командам",
+      themes: { system: "авто", light: "светлые", dark: "тёмные" },
       account: "Аккаунт",
       add: "Добавить",
       addFile: "Добавить файлы",
@@ -378,16 +412,12 @@ export const messages: Record<Locale, Messages> = {
       addTask: "Добавить задачу",
       created: "Создана",
       descriptionHint: "Подробности, ссылки, что считать готовым",
-      columnFailed: "Не получилось загрузить задачи.",
-      discardAction: "Закрыть без сохранения",
-      discardText: "Изменения в задаче не сохранены.",
       keyAttach: "Прикрепить файл",
       keyDelete: "Удалить задачу",
       keyEdge: "К краю колонки",
       keyUndo: "Вернуть удалённое",
       offline: "Нет связи. Проверьте интернет и попробуйте ещё раз.",
       removed: "Удалено",
-      retry: "Попробовать ещё раз",
       saving: "Сохраняем",
       undo: "Вернуть",
       dropFiles: "Перетащите файлы сюда или выберите их",
@@ -422,14 +452,12 @@ export const messages: Record<Locale, Messages> = {
       keyMove: "Перенести задачу в соседнюю колонку",
       keyOpen: "Открыть задачу",
       keys: "Клавиши",
-      keySave: "Сохранить задачу",
       keySelect: "Выбрать задачу",
       leave: "Выйти из команды",
       leaveConfirm:
         "Выйти из команды? Вернуться можно будет только по приглашению.",
-      loading: "Загрузка…",
       members: "Участники",
-      mine: "Только мои",
+      mine: "Мои",
       more: "Показать ещё",
       name: "Название",
       newTask: "Новая задача",
@@ -511,7 +539,7 @@ export const messages: Record<Locale, Messages> = {
     download: "Download for Mac",
     docs: "Docs",
     about: "About Kolas",
-    open: "Open Kolas",
+    open: "Open",
     missing: {
       title: "Page not found",
       text: "The address may be wrong, or the page was removed.",
@@ -519,11 +547,26 @@ export const messages: Record<Locale, Messages> = {
     },
     cookies: {
       title: "Cookie notice",
-      text: "We only use the cookies that keep you signed in. We do not set cookies for ads or analytics. Your browser will also remember that you closed this message.",
+      text: "We only use cookies that keep you signed in and remember your settings. We do not set cookies for ads or analytics. Your browser will also remember that you closed this message.",
       more: "Learn more",
       close: "Got it",
     },
     app: {
+      allTasks: "All tasks",
+      copyLink: "Copy the link",
+      findTeam: "Find a team",
+      inviteMember: "Invite",
+      keyDeleteOpen: "Delete the open task",
+      keySwitch: "Switch the team",
+      keyTeams: "Go to a team by its number",
+      myTasks: "My tasks",
+      saved: "Saved",
+      tasks: "Tasks",
+      teamMissing: "This team does not exist, or you are not in it",
+      teamSettings: "Team settings",
+      theme: "Colors",
+      toMyTeams: "Go to my teams",
+      themes: { system: "auto", light: "light", dark: "dark" },
       account: "Account",
       add: "Add",
       addFile: "Add files",
@@ -545,16 +588,12 @@ export const messages: Record<Locale, Messages> = {
       addTask: "Add a task",
       created: "Created",
       descriptionHint: "Details, links, what counts as done",
-      columnFailed: "The tasks did not load.",
-      discardAction: "Close without saving",
-      discardText: "The changes to the task are not saved.",
       keyAttach: "Attach a file",
       keyDelete: "Delete the task",
       keyEdge: "To the edge of the column",
       keyUndo: "Undo the deletion",
       offline: "No connection. Check the internet and try again.",
       removed: "Deleted",
-      retry: "Try again",
       saving: "Saving",
       undo: "Undo",
       dropFiles: "Drop files here or choose them",
@@ -586,13 +625,11 @@ export const messages: Record<Locale, Messages> = {
       keyMove: "Move the task to the next column",
       keyOpen: "Open the task",
       keys: "Keys",
-      keySave: "Save the task",
       keySelect: "Select a task",
       leave: "Leave the team",
       leaveConfirm: "Leave the team? You will need an invitation to come back.",
-      loading: "Loading…",
       members: "Members",
-      mine: "Only mine",
+      mine: "Mine",
       more: "Show more",
       name: "Name",
       newTask: "New task",
@@ -615,19 +652,3 @@ export const messages: Record<Locale, Messages> = {
     },
   },
 };
-
-/** Returns the text of an API error for the user. */
-export function errorText(texts: AppMessages, code: string): string {
-  switch (code) {
-    case "offline":
-      return texts.offline;
-    case "file_too_large":
-      return texts.fileTooLarge;
-    case "invite_not_found":
-      return texts.inviteInvalid;
-    case "task_not_found":
-      return texts.taskMissing;
-    default:
-      return texts.failed;
-  }
-}
