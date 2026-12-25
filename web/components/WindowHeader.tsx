@@ -19,7 +19,7 @@ interface WindowHeaderProps {
 export function WindowHeader({ isInSidebar = false }: WindowHeaderProps) {
   return (
     <div
-      className={`hidden desktop:block ${isInSidebar ? "-mx-2" : "with-sidebar:hidden"}`}
+      className={`hidden desktop:block ${isInSidebar ? "-mx-2 compact:-mb-1" : "with-sidebar:hidden"}`}
     >
       <div className="window-header" data-tauri-drag-region>
         <span

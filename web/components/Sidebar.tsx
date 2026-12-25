@@ -1,7 +1,7 @@
 /**
  * @see https://lucide.dev/guide/packages/lucide-react
  */
-import { CircleUser, Layers, Settings, UserPlus } from "lucide-react";
+import { CircleUser, Layers, Search, Settings, UserPlus } from "lucide-react";
 import { AccountButton } from "@/components/AccountButton";
 import { useApp } from "@/components/AppContext";
 import { AppLink } from "@/components/AppLink";
@@ -11,6 +11,7 @@ import { SidebarHeader } from "@/components/SidebarHeader";
 import { WindowHeader } from "@/components/WindowHeader";
 import type { TeamSummary } from "@/lib/board";
 import { boardPath, MINE, settingsPath } from "@/lib/paths";
+import { focusField } from "@/lib/sidebar";
 import { memberName, type Team } from "@/lib/types";
 
 /** Identifier of the menu with the teams. */
@@ -18,6 +19,17 @@ export const TEAMS_ID = "teams";
 
 /** Identifier of the window with the keys. */
 export const KEYS_ID = "keys";
+
+/** Identifier of the search field of the sidebar. */
+const SEARCH_ID = "sidebar-search";
+
+/** Makes the sidebar wide and moves the focus to its search field. */
+function openSearch(): void {
+  const field = document.getElementById(SEARCH_ID);
+  if (field) {
+    focusField(field);
+  }
+}
 
 /** Styles of an item of the sidebar. */
 const ITEM =
@@ -42,10 +54,20 @@ export function Sidebar({ team, members, count, who, query }: SidebarProps) {
   const { account, texts } = useApp();
   const isMine = who === MINE;
   return (
-    <aside className="flex w-sidebar shrink-0 flex-col gap-1 px-2 pt-2 pb-3 text-sm max-md:hidden desktop:pt-0 compact:w-22">
+    <aside className="flex w-sidebar shrink-0 flex-col gap-1 px-2 pt-2 pb-3 text-sm phone:hidden desktop:pt-0 compact:w-22 compact:gap-2">
       <WindowHeader isInSidebar />
       <SidebarHeader team={team} isBoard={who !== null} />
+      <button
+        type="button"
+        aria-label={texts.search}
+        title={`${texts.search} /`}
+        onClick={openSearch}
+        className="ui-button ui-button-quiet ui-button-icon hidden self-center compact:flex"
+      >
+        <Search aria-hidden className="size-4" />
+      </button>
       <SearchField
+        id={SEARCH_ID}
         label={texts.search}
         query={query}
         teamId={team.id}

@@ -24,9 +24,9 @@ const EMPTY_TEXTS = {
 
 /** Styles that show a column on a narrow screen when its tab is selected. */
 const TAB_STYLES: Record<Status, string> = {
-  todo: "max-md:group-has-[#tab-todo:checked]/board:flex",
-  doing: "max-md:group-has-[#tab-doing:checked]/board:flex",
-  done: "max-md:group-has-[#tab-done:checked]/board:flex",
+  todo: "phone:group-has-[#tab-todo:checked]/board:flex",
+  doing: "phone:group-has-[#tab-doing:checked]/board:flex",
+  done: "phone:group-has-[#tab-done:checked]/board:flex",
 };
 
 /** Properties of the column. */
@@ -59,9 +59,9 @@ export function TaskColumn({
     <section
       data-column={status}
       aria-label={texts[status]}
-      className={`relative min-h-0 min-w-0 flex-col rounded-control max-md:hidden data-target:bg-hover md:flex ${TAB_STYLES[status]}`}
+      className={`relative min-h-0 min-w-0 flex-col rounded-control phone:hidden data-target:bg-hover wide:flex ${TAB_STYLES[status]}`}
     >
-      <h2 className="flex h-12 shrink-0 items-center gap-2 text-sm font-medium tracking-normal max-md:sr-only">
+      <h2 className="flex h-12 shrink-0 items-center gap-2 text-sm font-medium tracking-normal phone:sr-only">
         <StatusIcon status={status} />
         {texts[status]}
         {total > 0 && (

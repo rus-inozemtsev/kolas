@@ -11,9 +11,20 @@ import { LanguageChoice } from "@/components/LanguageChoice";
 import { openSettings, SettingsDialog } from "@/components/SettingsDialog";
 import { KEYS_ID } from "@/components/Sidebar";
 import { SignOut } from "@/components/SignOut";
+import { SignOutDialog } from "@/components/SignOutDialog";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { DOCS_URLS, LOCALES } from "@/lib/locales";
 import { ACCOUNT_PATH } from "@/lib/paths";
+
+/** Place of the menu under the header of a narrow screen of the website. */
+const ON_PHONE =
+  "phone:top-[calc(env(safe-area-inset-top)+--spacing(14))] phone:right-[calc(env(safe-area-inset-right)+--spacing(3))]";
+
+/** Place and size of the menu that opens above the sidebar. */
+const IN_SIDEBAR = `phone:w-72 wide:bottom-[calc(env(safe-area-inset-bottom)+--spacing(15.5))] wide:left-[calc(env(safe-area-inset-left)+--spacing(2))] wide:w-60 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-var(--spacing)*18)] ${ON_PHONE}`;
+
+/** Place and size of the menu on the screens without the sidebar. */
+const IN_HEADER = `w-72 wide:top-16 wide:right-3 wide:lg:right-2 wide:desktop:top-25 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-var(--spacing)*27)] ${ON_PHONE}`;
 
 /** Properties of the menu. */
 interface AccountMenuProps {
@@ -35,7 +46,7 @@ export function AccountMenu({ isInSidebar = false }: AccountMenuProps) {
         id={ACCOUNT_ID}
         popover="auto"
         aria-label={texts.account}
-        className={`ui-menu fixed top-14 right-3 left-auto m-0 desktop:top-25 ${isInSidebar ? "w-72 md:top-auto! md:right-auto md:bottom-15.5 md:left-2 md:w-60" : "w-72 md:top-16"}`}
+        className={`ui-menu fixed inset-auto m-0 overflow-y-auto overscroll-contain ${isInSidebar ? IN_SIDEBAR : IN_HEADER}`}
       >
         <p className="truncate px-3 pt-1 pb-2 text-xs text-muted">
           {account.email ?? account.name}
@@ -45,7 +56,6 @@ export function AccountMenu({ isInSidebar = false }: AccountMenuProps) {
         </a>
         <button
           type="button"
-          data-key="⌘Comma"
           onClick={() => {
             closeMenu();
             openSettings();
@@ -53,7 +63,7 @@ export function AccountMenu({ isInSidebar = false }: AccountMenuProps) {
           className="ui-menu-item"
         >
           <span className="mr-auto">{texts.settings}</span>
-          <Key>⌘,</Key>
+          <Key className="not-desktop:hidden">⌘,</Key>
         </button>
         {isInSidebar && (
           <button
@@ -87,6 +97,7 @@ export function AccountMenu({ isInSidebar = false }: AccountMenuProps) {
         <SignOut className="ui-menu-item" />
       </div>
       <SettingsDialog />
+      <SignOutDialog />
     </>
   );
 }

@@ -116,3 +116,9 @@ export function openComposer(): void {
     composer.open = true;
   }
 }
+
+/** Tells whether the open task covers the whole board. */
+export function isPanelOverBoard(): boolean {
+  const panel = document.querySelector<HTMLElement>("[data-task-panel]");
+  return panel !== null && getComputedStyle(panel).position !== "static";
+}

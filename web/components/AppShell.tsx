@@ -1,20 +1,20 @@
 /**
  * @see https://lucide.dev/guide/packages/lucide-react
  */
-import { ChevronsUpDown, CircleUser, Layers, Plus, Search } from "lucide-react";
+import { CircleUser, Layers, Plus, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { AccountMenu } from "@/components/AccountMenu";
 import { useApp } from "@/components/AppContext";
 import { AppLink } from "@/components/AppLink";
 import { AppKeys } from "@/components/AppKeys";
 import { KeysWindow } from "@/components/KeysWindow";
-import { Sidebar, TEAMS_ID } from "@/components/Sidebar";
-import { TeamMark } from "@/components/TeamMark";
+import { Sidebar } from "@/components/Sidebar";
 import { TeamMenu } from "@/components/TeamMenu";
+import { Toolbar } from "@/components/Toolbar";
 import type { TeamSummary } from "@/lib/board";
 import { boardPath, MINE } from "@/lib/paths";
 import { COMPOSE_BUTTON } from "@/lib/styles";
-import type { Team } from "@/lib/types";
+import { memberName, type Team } from "@/lib/types";
 
 /** Identifier of the search field on a narrow screen. */
 export const PHONE_SEARCH_ID = "phone-search";
@@ -35,7 +35,7 @@ interface AppShellProps extends TeamSummary {
   children: ReactNode;
 }
 
-/** Window of a team: the sidebar, or the bar at the bottom of a narrow screen, around the main panel. */
+/** Window of a team: the sidebar, or the bar at the bottom of a narrow screen, next to the toolbar and the content area. */
 export function AppShell({
   team,
   teams,
@@ -47,8 +47,15 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const { texts } = useApp();
+  const member = members.find(({ userId }) => userId === who);
+  let title = member ? memberName(member) : texts.allTasks;
+  if (who === null) {
+    title = texts.teamSettings;
+  } else if (who === MINE) {
+    title = texts.myTasks;
+  }
   return (
-    <div className="flex h-(--app-height) pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-sm max-md:flex-col">
+    <div className="flex h-(--app-height) pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-sm phone:flex-col wide:pb-[env(safe-area-inset-bottom)]">
       <Sidebar
         team={team}
         members={members}
@@ -56,13 +63,16 @@ export function AppShell({
         who={who}
         query={query}
       />
-      <main className="flex min-h-0 min-w-0 flex-1 overflow-hidden border-line md:my-2 md:mr-2 md:rounded-panel md:border md:bg-panel">
-        {children}
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col wide:pr-2 wide:pb-2">
+        <Toolbar team={team} title={title} />
+        <div className="relative flex min-h-0 flex-1 overflow-hidden border-line wide:@container/work wide:rounded-panel wide:border wide:bg-panel">
+          {children}
+        </div>
       </main>
       <nav
         data-bottom-bar
         aria-label={texts.tasks}
-        className="flex shrink-0 items-center gap-1 border-t border-line px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="flex shrink-0 items-center gap-1 border-t border-line px-2 pb-[env(safe-area-inset-bottom)] wide:hidden"
       >
         <AppLink
           href={boardPath(team.id)}
@@ -102,21 +112,5 @@ export function AppShell({
       <KeysWindow texts={texts} />
       <AppKeys />
     </div>
-  );
-}
-
-/** Button that opens the menu of the teams where the sidebar is hidden. */
-export function TeamButton({ team }: { team: Team }) {
-  return (
-    <button
-      type="button"
-      popoverTarget={TEAMS_ID}
-      aria-label={team.name}
-      className="-ml-1.5 flex h-touch min-w-0 items-center gap-2 rounded-control px-1.5 text-base font-semibold outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 md:hidden"
-    >
-      <TeamMark name={team.name} />
-      <span className="min-w-0 truncate">{team.name}</span>
-      <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-faint" />
-    </button>
   );
 }

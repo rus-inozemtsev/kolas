@@ -6,7 +6,6 @@ import { useApp } from "@/components/AppContext";
 import { Avatar } from "@/components/Avatar";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { InviteLink } from "@/components/InviteLink";
-import { PanelHeader } from "@/components/PanelHeader";
 import { TeamForm } from "@/components/TeamForm";
 import {
   deleteTeam,
@@ -29,8 +28,7 @@ export function TeamSettings({ team, members }: TeamSettingsProps) {
   const quitLabel = isOwner ? texts.deleteTeam : texts.leave;
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <PanelHeader team={team} title={texts.teamSettings} />
-      <div className="flex-1 overflow-y-auto px-4 py-6 md:px-10 md:py-10">
+      <div className="flex-1 overflow-y-auto px-4 py-6 wide:p-4">
         <div className="ui-settings max-w-xl">
           <section>
             <h2 className="text-sm">{texts.members}</h2>

@@ -7,20 +7,30 @@
 
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
 @custom-variant desktop (&:where([data-desktop] *));
-@custom-variant compact {
-  @media (width >= 48rem) {
-    &:where([data-sidebar="compact"] *) {
+/** Narrow screen of the website. The Mac app keeps the sidebar in a window of any width. */
+@custom-variant phone {
+  @media (width < 48rem) {
+    &:where(:root:not([data-desktop]) *) {
       @slot;
     }
   }
 }
-@custom-variant with-sidebar {
+
+/** Every screen with the sidebar: a wide one of the website and any window of the Mac app. */
+@custom-variant wide {
   @media (width >= 48rem) {
-    &:where(:root:has([data-bottom-bar]) *) {
+    @slot;
+  }
+
+  @media (width < 48rem) {
+    &:where([data-desktop] *) {
       @slot;
     }
   }
 }
+
+@custom-variant compact (&:where([data-sidebar="compact"] *));
+@custom-variant with-sidebar (&:where(:root:has([data-bottom-bar]) *));
 @custom-variant app-dark (&:where([data-theme="app-dark"] *));
 @custom-variant composing (&:where(:root:has([data-composer][open]) *));
 @custom-variant website (&:where(:root:not(:has([data-bottom-bar])) *));
@@ -52,10 +62,8 @@
   --app-height: calc(100dvh - var(--window-bar-height));
 }
 
-@media (width >= 48rem) {
-  :root[data-desktop]:has([data-bottom-bar]) {
-    --app-height: 100dvh;
-  }
+:root[data-desktop]:has([data-bottom-bar]) {
+  --app-height: 100dvh;
 }
 
 :root[data-fullscreen] .window-header {
@@ -63,7 +71,7 @@
 }
 
 @media (width < 48rem) {
-  :root:has([data-bottom-bar]) {
+  :root:not([data-desktop]):has([data-bottom-bar]) {
     --bottom-bar: calc(var(--bar-height) + env(safe-area-inset-bottom));
   }
 }

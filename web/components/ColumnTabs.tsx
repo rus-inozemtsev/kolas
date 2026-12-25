@@ -17,7 +17,7 @@ export function ColumnTabs({ columns }: ColumnTabsProps) {
     <div
       role="radiogroup"
       aria-label={texts.status}
-      className="flex shrink-0 gap-1 px-4 pb-3 md:hidden"
+      className="flex shrink-0 gap-1 px-4 py-3 wide:hidden"
     >
       {columns.map(({ status, total }) => (
         <label

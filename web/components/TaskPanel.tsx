@@ -28,7 +28,7 @@ interface TaskPanelProps {
   closePath: string;
 }
 
-/** Open task next to the board, or on the whole narrow screen. */
+/** Open task next to the board, over the board in a narrow content area, or on the whole narrow screen. */
 export function TaskPanel({
   teamId,
   taskId,
@@ -41,14 +41,15 @@ export function TaskPanel({
   const assignee = members.find(({ userId }) => userId === task?.assigneeId);
   return (
     <section
+      data-task-panel
       aria-label={texts.task}
-      className="flex w-80 shrink-0 flex-col xl:w-112 border-line bg-background max-md:fixed max-md:inset-0 max-md:z-30 max-md:w-full max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)] md:border-l md:bg-transparent"
+      className="flex w-80 shrink-0 flex-col xl:w-112 border-line bg-background phone:fixed phone:inset-0 phone:z-30 phone:w-full phone:pt-[env(safe-area-inset-top)] phone:pb-[env(safe-area-inset-bottom)] wide:border-l wide:bg-transparent wide:@max-xl/work:absolute wide:@max-xl/work:inset-0 wide:@max-xl/work:z-10 wide:@max-xl/work:w-full wide:@max-xl/work:border-l-0 wide:@max-xl/work:bg-background wide:@max-xl/work:bg-linear-to-b wide:@max-xl/work:from-panel wide:@max-xl/work:to-panel"
     >
-      <div className="flex h-bar shrink-0 items-center gap-1 px-2 md:pr-3 md:pl-6">
+      <div className="flex shrink-0 items-center gap-1 border-line phone:h-bar phone:px-2 wide:h-11 wide:border-b wide:pr-1 wide:pl-4">
         <AppLink
           href={closePath}
           aria-label={texts.close}
-          className="ui-button ui-button-quiet ui-button-icon md:hidden"
+          className="ui-button ui-button-quiet ui-button-icon wide:hidden"
         >
           <ArrowLeft aria-hidden className="size-5" />
         </AppLink>
@@ -78,7 +79,7 @@ export function TaskPanel({
           data-close={taskId}
           aria-label={texts.close}
           title={texts.close}
-          className="ui-button ui-button-quiet ui-button-icon max-md:hidden"
+          className="ui-button ui-button-quiet ui-button-icon phone:hidden"
         >
           <X aria-hidden className="size-4" />
         </AppLink>
@@ -127,7 +128,7 @@ export function TaskPanel({
           <TaskFiles teamId={teamId} taskId={taskId} files={details.files} />
         </TaskText>
       ) : (
-        <p className="px-6 py-4 text-muted">{texts.taskMissing}</p>
+        <p className="p-4 text-muted">{texts.taskMissing}</p>
       )}
     </section>
   );

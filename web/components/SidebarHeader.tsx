@@ -26,11 +26,11 @@ interface SidebarHeaderProps {
 }
 
 /**
- * First row of the sidebar.
+ * Top of the sidebar: a row, or a column of buttons in the narrow form.
  *
  * - makes the sidebar narrow or wide
  * - shows the team switcher and the button of a new task
- * - keeps only the buttons in the narrow sidebar
+ * - keeps only the letter of the team in the narrow sidebar
  */
 export function SidebarHeader({ team, isBoard }: SidebarHeaderProps) {
   const { texts } = useApp();
@@ -44,7 +44,7 @@ export function SidebarHeader({ team, isBoard }: SidebarHeaderProps) {
     children: <Plus aria-hidden className="size-4" />,
   };
   return (
-    <div className="flex shrink-0 items-center gap-1 px-1 compact:gap-0 compact:pointer-coarse:flex-col">
+    <div className="flex shrink-0 items-center gap-1 px-1 compact:flex-col compact:gap-2">
       <button
         type="button"
         id={SIDEBAR_BUTTON_ID}
@@ -61,12 +61,16 @@ export function SidebarHeader({ team, isBoard }: SidebarHeaderProps) {
         type="button"
         popoverTarget={TEAMS_ID}
         data-key="KeyT"
+        aria-label={`${texts.team}: ${team.name}`}
         title={team.name}
-        className="flex h-control min-w-0 flex-1 items-center gap-2 rounded-control px-1.5 text-left font-medium outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset pointer-coarse:h-touch compact:hidden"
+        className="flex h-control min-w-0 flex-1 items-center gap-2 rounded-control px-1.5 text-left font-medium outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset pointer-coarse:h-touch compact:w-control compact:flex-none compact:justify-center compact:px-0 compact:pointer-coarse:w-touch"
       >
         <TeamMark name={team.name} />
-        <span className="min-w-0 truncate">{team.name}</span>
-        <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-faint" />
+        <span className="min-w-0 truncate compact:hidden">{team.name}</span>
+        <ChevronsUpDown
+          aria-hidden
+          className="size-3.5 shrink-0 text-faint compact:hidden"
+        />
       </button>
       {isBoard ? (
         <button type="button" data-compose {...compose} />

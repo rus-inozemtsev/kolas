@@ -6,6 +6,9 @@ import { X } from "lucide-react";
 import { KEYS_ID } from "@/components/Sidebar";
 import type { AppMessages } from "@/lib/messages";
 
+/** Keys that only the Mac app has. */
+const DESKTOP_KEYS = ["⌘ ,", "⇧ ⌘ L"];
+
 /** Window with the list of the keys of the board. */
 export function KeysWindow({ texts }: { texts: AppMessages }) {
   const keys = [
@@ -25,6 +28,7 @@ export function KeysWindow({ texts }: { texts: AppMessages }) {
     ["Home End", texts.keyEdge],
     ["Esc", texts.close],
     ["⌘ ,", texts.settings],
+    ["⇧ ⌘ L", texts.signOut],
     ["?", texts.keys],
   ];
   return (
@@ -48,7 +52,10 @@ export function KeysWindow({ texts }: { texts: AppMessages }) {
       </div>
       <dl className="ui-keys">
         {keys.map(([key, action]) => (
-          <div key={key}>
+          <div
+            key={key}
+            className={DESKTOP_KEYS.includes(key) ? "not-desktop:hidden" : ""}
+          >
             <dt>
               {key.split(" ").map((part) => (
                 <kbd key={part} className="ui-key">

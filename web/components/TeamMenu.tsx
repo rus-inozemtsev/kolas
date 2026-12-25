@@ -24,7 +24,7 @@ export function TeamMenu({ team, teams }: TeamMenuProps) {
       id={TEAMS_ID}
       popover="auto"
       aria-label={texts.teams}
-      className="ui-menu fixed top-14 left-2 m-0 w-72 max-w-[calc(100vw-1rem)] md:top-12 md:left-13 desktop:top-25 md:desktop:top-21"
+      className="ui-menu fixed inset-auto m-0 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-var(--spacing)*27)] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain phone:top-[calc(env(safe-area-inset-top)+--spacing(14))] phone:left-[calc(env(safe-area-inset-left)+--spacing(2))] wide:top-[calc(env(safe-area-inset-top)+--spacing(12))] wide:left-[calc(env(safe-area-inset-left)+--spacing(13))] wide:pointer-coarse:top-[calc(env(safe-area-inset-top)+--spacing(14))] wide:pointer-coarse:left-[calc(env(safe-area-inset-left)+--spacing(15))] wide:desktop:top-21 wide:compact:top-[calc(env(safe-area-inset-top)+--spacing(13))] wide:compact:pointer-coarse:top-[calc(env(safe-area-inset-top)+--spacing(15))] wide:compact:left-[calc(env(safe-area-inset-left)+--spacing(17))] wide:compact:desktop:top-23"
     >
       <TeamList
         teams={teams}

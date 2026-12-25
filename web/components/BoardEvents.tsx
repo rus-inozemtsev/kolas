@@ -9,6 +9,7 @@ import {
   ARROWS,
   cardTitle,
   findCard,
+  isPanelOverBoard,
   moveFocus,
   moveToEdge,
   openComposer,
@@ -120,6 +121,9 @@ export function BoardEvents({ teamId }: { teamId: string }) {
     const target = event.target as Element;
     const removed = target.closest<HTMLElement>("[data-remove]");
     if (target.closest("[data-compose]")) {
+      if (isPanelOverBoard()) {
+        closePanel();
+      }
       openComposer();
     } else if (removed?.dataset.remove) {
       closePanel();
