@@ -27,7 +27,7 @@ export function AccountButton({ isRow = false }: AccountButtonProps) {
       aria-label={`${texts.account}: ${name}`}
       className={
         isRow
-          ? "flex h-touch shrink-0 items-center gap-2.5 rounded-control px-2 text-left outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset compact:mt-auto compact:size-8 compact:justify-center compact:rounded-full compact:px-0 compact:pointer-coarse:size-touch"
+          ? "flex h-touch shrink-0 items-center gap-2.5 rounded-control px-2 text-left outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 not-compact:focus-visible:ring-inset pointer-coarse:focus-visible:ring-inset compact:mt-auto compact:size-8 compact:justify-center compact:rounded-full compact:px-0 compact:pointer-coarse:size-touch"
           : "flex shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 pointer-coarse:size-touch pointer-coarse:items-center pointer-coarse:justify-center"
       }
     >

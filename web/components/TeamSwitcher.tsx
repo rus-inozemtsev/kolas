@@ -18,7 +18,7 @@ export function TeamSwitcher({ team }: { team: Team }) {
       data-key="KeyT"
       data-hint="T"
       aria-label={`${texts.team}: ${team.name}`}
-      className="flex h-control shrink-0 items-center gap-2 rounded-control px-2 text-left font-medium outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset pointer-coarse:h-touch compact:mb-1 compact:w-8 compact:justify-center compact:px-0 compact:pointer-coarse:w-touch"
+      className="flex h-control shrink-0 items-center gap-2 rounded-control px-2 text-left font-medium outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 not-compact:focus-visible:ring-inset pointer-coarse:focus-visible:ring-inset pointer-coarse:h-touch compact:mb-1 compact:w-8 compact:justify-center compact:px-0 compact:pointer-coarse:w-touch"
     >
       <TeamMark name={team.name} className="compact:size-8" />
       <span data-caption className="min-w-0 truncate compact:hidden">
