@@ -51,7 +51,7 @@ export function SearchField({
 
   return (
     <label
-      className={`flex h-8 max-lg:pointer-fine:h-control shrink-0 cursor-text items-center gap-2.5 rounded-control px-2 text-muted hover:bg-hover has-focus:bg-selected has-focus-visible:ring-3 has-focus-visible:ring-foreground/30 has-focus-visible:ring-inset has-focus:text-foreground pointer-coarse:h-touch ${className}`}
+      className={`flex h-control shrink-0 cursor-text items-center gap-2.5 rounded-control px-2 text-muted hover:bg-hover has-focus:bg-selected has-focus-visible:ring-3 has-focus-visible:ring-foreground/30 has-focus-visible:ring-inset has-focus:text-foreground pointer-coarse:h-touch ${className}`}
     >
       <Search aria-hidden className="size-4 shrink-0" />
       <input
@@ -78,7 +78,7 @@ export function SearchField({
         className="peer w-full min-w-0 text-foreground outline-none placeholder:text-muted pointer-coarse:text-base [&::-webkit-search-cancel-button]:hidden"
       />
       <span className="peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden">
-        <Key>⌘K</Key>
+        <Key>/</Key>
       </span>
     </label>
   );

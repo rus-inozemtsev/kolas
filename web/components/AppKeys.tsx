@@ -10,13 +10,14 @@ import {
   isTyping,
   KEY_ATTRIBUTE,
 } from "@/lib/keys";
+import { focusField } from "@/lib/sidebar";
 
 /**
  * Runs the element that belongs to the pressed keys.
  *
  * - skips the keys that type text and the keys under an open window
  * - finds the element by its attribute and prefers a visible one
- * - focuses a field and presses any other element
+ * - focuses a field, which makes the narrow sidebar wide, and presses any other element
  */
 function handleKeys(event: KeyboardEvent): void {
   if (
@@ -36,7 +37,7 @@ function handleKeys(event: KeyboardEvent): void {
   }
   event.preventDefault();
   if (element.matches(FIELDS)) {
-    element.focus();
+    focusField(element);
   } else {
     element.click();
   }

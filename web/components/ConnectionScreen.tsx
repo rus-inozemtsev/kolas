@@ -1,6 +1,5 @@
 import type { WorkspaceTexts } from "@/lib/messages";
-import { DESKTOP_PATHS } from "@/lib/paths";
-import { isDesktop } from "@/lib/platform";
+import { signIn } from "@/lib/sign-in";
 
 /** Properties of the screen. */
 interface ConnectionScreenProps {
@@ -15,10 +14,6 @@ export function ConnectionScreen({
   isSignedOut,
   onRetry,
 }: ConnectionScreenProps) {
-  const signIn = () =>
-    isDesktop()
-      ? window.location.assign(DESKTOP_PATHS.signIn)
-      : window.location.reload();
   return (
     <main className="mx-auto flex min-h-(--app-height) max-w-md flex-col items-start justify-center gap-6 px-6 text-sm">
       <h1 className="text-3xl">

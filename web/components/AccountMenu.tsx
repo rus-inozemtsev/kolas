@@ -3,51 +3,74 @@
  */
 "use client";
 
+import { ACCOUNT_ID } from "@/components/AccountButton";
 import { useApp } from "@/components/AppContext";
-import { Avatar } from "@/components/Avatar";
 import { InstallButton } from "@/components/InstallButton";
 import { Key } from "@/components/Key";
-import { PreferenceChoice } from "@/components/PreferenceChoice";
+import { LanguageChoice } from "@/components/LanguageChoice";
+import { openSettings, SettingsDialog } from "@/components/SettingsDialog";
+import { KEYS_ID } from "@/components/Sidebar";
 import { SignOut } from "@/components/SignOut";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { DOCS_URLS, LOCALES } from "@/lib/locales";
-import { ACCOUNT_PATH, DESKTOP_PATHS } from "@/lib/paths";
+import { ACCOUNT_PATH } from "@/lib/paths";
 
-/** Identifier of the menu. */
-const MENU_ID = "account";
+/** Properties of the menu. */
+interface AccountMenuProps {
+  /** Tells whether the button of the menu is at the bottom of the sidebar on a wide screen. */
+  isInSidebar?: boolean;
+}
 
-/** Avatar of the user that opens a menu with the account, the Mac app, the documentation, the language, the colors and the sign-out. */
-export function AccountMenu() {
+/** Closes the menu, so that the focus returns to its button before a window opens. */
+function closeMenu(): void {
+  document.getElementById(ACCOUNT_ID)?.hidePopover();
+}
+
+/** Menu with the account, the settings, the keys, the documentation, the Mac app, the language and the sign-out. */
+export function AccountMenu({ isInSidebar = false }: AccountMenuProps) {
   const { locale, texts, account } = useApp();
-  const name = account.name?.trim() || account.email || texts.account;
   return (
     <>
-      <button
-        type="button"
-        popoverTarget={MENU_ID}
-        aria-label={`${texts.account}: ${name}`}
-        className="flex shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 pointer-coarse:size-touch pointer-coarse:items-center pointer-coarse:justify-center"
-      >
-        <Avatar name={name} isMe isLarge />
-      </button>
       <div
-        id={MENU_ID}
+        id={ACCOUNT_ID}
         popover="auto"
-        className="ui-menu fixed top-14 right-3 left-auto m-0 w-72 md:top-16 desktop:top-25"
+        aria-label={texts.account}
+        className={`ui-menu fixed top-14 right-3 left-auto m-0 desktop:top-25 ${isInSidebar ? "w-72 md:top-auto! md:right-auto md:bottom-15.5 md:left-2 md:w-60" : "w-72 md:top-16"}`}
       >
         <p className="truncate px-3 pt-1 pb-2 text-xs text-muted">
-          {account.email ?? name}
+          {account.email ?? account.name}
         </p>
         <a href={ACCOUNT_PATH} className="ui-menu-item">
           {texts.account}
         </a>
-        <a
-          href={DESKTOP_PATHS.settings}
-          className="ui-menu-item not-desktop:hidden"
+        <button
+          type="button"
+          data-key="⌘Comma"
+          onClick={() => {
+            closeMenu();
+            openSettings();
+          }}
+          className="ui-menu-item"
         >
-          <span className="mr-auto">{texts.appSettings}</span>
+          <span className="mr-auto">{texts.settings}</span>
           <Key>⌘,</Key>
+        </button>
+        {isInSidebar && (
+          <button
+            type="button"
+            popoverTarget={KEYS_ID}
+            data-key="⇧Slash ⌘Slash"
+            onClick={closeMenu}
+            className="ui-menu-item pointer-coarse:hidden"
+          >
+            <span className="mr-auto">{texts.keys}</span>
+            <Key>?</Key>
+          </button>
+        )}
+        <a href={DOCS_URLS[locale]} className="ui-menu-item">
+          {texts.docs}
         </a>
+        <div className="my-1.5 border-t border-line" />
         <a href={DOWNLOAD_URL} className="ui-menu-item desktop:hidden">
           {texts.download}
         </a>
@@ -56,16 +79,14 @@ export function AccountMenu() {
           closeLabel={texts.close}
           steps={{ phone: texts.installPhone, mac: texts.installMac }}
         />
-        <a href={DOCS_URLS[locale]} className="ui-menu-item">
-          {texts.docs}
-        </a>
         <a href={LOCALES[locale]} className="ui-menu-item">
           {texts.about}
         </a>
-        <PreferenceChoice />
+        <LanguageChoice />
         <div className="my-1.5 border-t border-line" />
-        <SignOut />
+        <SignOut className="ui-menu-item" />
       </div>
+      <SettingsDialog />
     </>
   );
 }

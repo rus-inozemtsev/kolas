@@ -17,7 +17,7 @@ import { endSession } from "@/lib/workspace";
  * - ends the session and erases the data on the device
  * - opens the home page, or the small window of the Mac app
  */
-export function SignOut() {
+export function SignOut({ className }: { className: string }) {
   const { locale, texts } = useApp();
   const { queue } = useWorkspace();
   const [error, setError] = useState<string>();
@@ -42,7 +42,7 @@ export function SignOut() {
         text={texts.signOutUnsent}
         confirmLabel={texts.signOut}
         cancelLabel={texts.cancel}
-        className="ui-menu-item"
+        className={className}
       >
         {texts.signOut}
       </ConfirmButton>
@@ -53,7 +53,7 @@ export function SignOut() {
       <button
         type="button"
         onClick={async () => setError((await signOut()).error)}
-        className="ui-menu-item"
+        className={className}
       >
         {texts.signOut}
       </button>

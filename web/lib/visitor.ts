@@ -21,6 +21,21 @@ export const VISITOR_SCRIPT = `(() => {
   } catch {}
 })();`;
 
+/** Key of the local storage record about the form of the sidebar. */
+export const SIDEBAR_KEY = "sidebar";
+
+/** Value that marks the sidebar as narrow, in the storage and in the document. */
+export const SIDEBAR_COMPACT = "compact";
+
+/** Inline script of the working part that applies the stored form of the sidebar. */
+export const SIDEBAR_SCRIPT = `(() => {
+  try {
+    if (localStorage.getItem("${SIDEBAR_KEY}") === "${SIDEBAR_COMPACT}") {
+      document.documentElement.dataset.sidebar = "${SIDEBAR_COMPACT}";
+    }
+  } catch {}
+})();`;
+
 /** Inline script that takes the chosen colors from the device. It is for a page that the server prepared for all users. */
 export const THEME_COOKIE_SCRIPT = `(() => {
   let saved = /(?:^|; )${THEME_COOKIE}=(light|dark)(?:;|$)/.exec(document.cookie)?.[1];

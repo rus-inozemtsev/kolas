@@ -3,8 +3,7 @@
  */
 import { CloudAlert, CloudOff } from "lucide-react";
 import { useApp } from "@/components/AppContext";
-import { DESKTOP_PATHS } from "@/lib/paths";
-import { isDesktop } from "@/lib/platform";
+import { signIn } from "@/lib/sign-in";
 import { useWorkspace } from "@/lib/use-workspace";
 import { workspace } from "@/lib/workspace";
 
@@ -14,15 +13,6 @@ const STYLES =
 
 /** Styles of the caption that is a button. */
 const BUTTON = `rounded-control outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 ${STYLES}`;
-
-/** Opens the sign-in: the website asks for it when the page opens again, the Mac app has its own window. */
-function signIn(): void {
-  if (isDesktop()) {
-    window.location.assign(DESKTOP_PATHS.signIn);
-  } else {
-    window.location.reload();
-  }
-}
 
 /** Caption about a problem with the exchange. It is absent while the exchange works. */
 export function SyncState() {

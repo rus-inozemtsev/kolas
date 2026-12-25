@@ -2,10 +2,9 @@
  * @see https://lucide.dev/guide/packages/lucide-react
  */
 import { ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
 import { useApp } from "@/components/AppContext";
 import { AppLink } from "@/components/AppLink";
-import { AccountMenu } from "@/components/AccountMenu";
+import { AccountButton } from "@/components/AccountButton";
 import { TeamButton } from "@/components/AppShell";
 import { SyncState } from "@/components/SyncState";
 import { DOWNLOAD_URL } from "@/lib/download";
@@ -17,17 +16,15 @@ interface PanelHeaderProps {
   team: Team;
   /** Name of the open section. */
   title: string;
-  /** Buttons of the section. */
-  children?: ReactNode;
 }
 
-/** Header of the main panel: the path to the section, its buttons, the Mac app and the account. */
-export function PanelHeader({ team, title, children }: PanelHeaderProps) {
+/** Header of the main panel: the path to the section, the state of the exchange and the Mac app. A narrow screen has the team and the account in it. */
+export function PanelHeader({ team, title }: PanelHeaderProps) {
   const { texts } = useApp();
   return (
     <header className="@container flex h-bar shrink-0 items-center gap-3 border-line px-4 md:border-b">
       <TeamButton team={team} />
-      <span className="flex min-w-0 items-center gap-1.5 text-sm max-lg:hidden">
+      <span className="flex min-w-0 items-center gap-1.5 text-sm max-md:hidden">
         <AppLink
           href={boardPath(team.id)}
           className="truncate rounded @max-md:hidden text-muted outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset"
@@ -48,8 +45,9 @@ export function PanelHeader({ team, title, children }: PanelHeaderProps) {
         >
           {texts.download}
         </a>
-        {children}
-        <AccountMenu />
+        <span className="flex shrink-0 md:hidden">
+          <AccountButton />
+        </span>
       </div>
     </header>
   );

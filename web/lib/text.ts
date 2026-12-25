@@ -51,3 +51,42 @@ export function formatDate(value: string, locale: Locale): string {
     ? `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()} г.`
     : new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date);
 }
+
+/** Belarusian names of today and yesterday. */
+const RECENT_DAYS = ["сёння", "учора"];
+
+/** Duration of a day, in milliseconds. */
+const DAY = 86_400_000;
+
+/** Returns the number of days between a date and today. */
+function countDays(date: Date): number {
+  const [from, to] = [date, new Date()].map((day) =>
+    Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()),
+  );
+  return Math.round((to - from) / DAY);
+}
+
+/**
+ * Formats a moment with its time in the given language.
+ *
+ * - names today and yesterday by words
+ * - writes other days as dates
+ */
+export function formatMoment(moment: number, locale: Locale): string {
+  const date = new Date(moment);
+  const days = countDays(date);
+  const time = new Intl.DateTimeFormat(NUMBER_LOCALES[locale], {
+    timeStyle: "short",
+  }).format(date);
+  if (days < 0 || days >= RECENT_DAYS.length) {
+    return `${formatDate(date.toISOString(), locale)}, ${time}`;
+  }
+  const day =
+    locale === "be"
+      ? RECENT_DAYS[days]
+      : new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
+          -days,
+          "day",
+        );
+  return `${day}, ${time}`;
+}

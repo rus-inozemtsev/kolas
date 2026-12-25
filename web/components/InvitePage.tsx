@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountButton } from "@/components/AccountButton";
 import { AccountMenu } from "@/components/AccountMenu";
 import { ActionForm } from "@/components/ActionForm";
 import { useApp } from "@/components/AppContext";
@@ -21,6 +22,7 @@ export function InvitePage({ token, teamName }: InvitePageProps) {
   return (
     <div className="flex min-h-(--app-height) flex-col px-6 text-sm">
       <AppHeader locale={locale}>
+        <AccountButton />
         <AccountMenu />
       </AppHeader>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 pt-12 pb-24">

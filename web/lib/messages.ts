@@ -19,6 +19,21 @@ export interface AppMessages {
   signOutUnsent: string;
   retry: string;
   appSettings: string;
+  /** What the settings of the Mac app contain. */
+  appSettingsText: string;
+  settings: string;
+  sync: string;
+  synced: string;
+  syncing: string;
+  syncNow: string;
+  server: string;
+  lastSync: string;
+  notYet: string;
+  /** Reason of a failure when the service answers with an error. */
+  serverFailed: string;
+  keySidebar: string;
+  compactPanel: string;
+  widePanel: string;
   allTasks: string;
   copyLink: string;
   findTeam: string;
@@ -115,7 +130,10 @@ export interface AppMessages {
 
 /** Texts of the working part with the common texts that it shows. */
 export type WorkspaceTexts = AppMessages &
-  Pick<Messages, "about" | "docs" | "download" | "languages" | "signIn">;
+  Pick<
+    Messages,
+    "about" | "docs" | "download" | "languages" | "open" | "signIn"
+  >;
 
 /** Texts of the website in one language. */
 export interface Messages {
@@ -244,6 +262,20 @@ export const messages: Record<Locale, Messages> = {
         "На прыладзе ёсць змены, якія яшчэ не адпраўлены. Калі выйсці цяпер, яны знікнуць.",
       retry: "Паспрабаваць яшчэ раз",
       appSettings: "Налады праграмы",
+      appSettingsText: "Глабальная клавіша, запуск пры ўваходзе, абнаўленні.",
+      settings: "Налады",
+      sync: "Сінхранізацыя",
+      synced: "Сінхранізавана",
+      syncing: "Сінхранізуем…",
+      syncNow: "Сінхранізаваць зараз",
+      server: "Сервер",
+      lastSync: "Апошняя сінхранізацыя",
+      notYet: "Яшчэ не было",
+      serverFailed:
+        "Сервер адказаў памылкай. Змены захаваны на прыладзе, паспрабуйце пазней.",
+      keySidebar: "Шырокая або вузкая панэль",
+      compactPanel: "Звузіць панэль",
+      widePanel: "Пашырыць панэль",
       allTasks: "Усе задачы",
       copyLink: "Скапіяваць спасылку",
       findTeam: "Знайсці каманду",
@@ -256,9 +288,9 @@ export const messages: Record<Locale, Messages> = {
       tasks: "Задачы",
       teamMissing: "Такой каманды няма, або вы ў ёй не ўдзельнічаеце",
       teamSettings: "Налады каманды",
-      theme: "Колеры",
+      theme: "Тэма",
       toMyTeams: "Да маіх каманд",
-      themes: { system: "аўта", light: "светлыя", dark: "цёмныя" },
+      themes: { system: "Як у сістэме", light: "Светлая", dark: "Цёмная" },
       account: "Акаўнт",
       add: "Дадаць",
       addFile: "Дадаць файлы",
@@ -446,6 +478,20 @@ export const messages: Record<Locale, Messages> = {
         "На устройстве есть изменения, которые ещё не отправлены. Если выйти сейчас, они пропадут.",
       retry: "Попробовать ещё раз",
       appSettings: "Настройки приложения",
+      appSettingsText: "Глобальная клавиша, запуск при входе, обновления.",
+      settings: "Настройки",
+      sync: "Синхронизация",
+      synced: "Синхронизировано",
+      syncing: "Синхронизируем…",
+      syncNow: "Синхронизировать сейчас",
+      server: "Сервер",
+      lastSync: "Последняя синхронизация",
+      notYet: "Ещё не было",
+      serverFailed:
+        "Сервер ответил ошибкой. Изменения сохранены на устройстве, попробуйте позже.",
+      keySidebar: "Широкая или узкая панель",
+      compactPanel: "Сузить панель",
+      widePanel: "Расширить панель",
       allTasks: "Все задачи",
       copyLink: "Скопировать ссылку",
       findTeam: "Найти команду",
@@ -458,9 +504,9 @@ export const messages: Record<Locale, Messages> = {
       tasks: "Задачи",
       teamMissing: "Такой команды нет, или вы в ней не участвуете",
       teamSettings: "Настройки команды",
-      theme: "Цвета",
+      theme: "Тема",
       toMyTeams: "К моим командам",
-      themes: { system: "авто", light: "светлые", dark: "тёмные" },
+      themes: { system: "Как в системе", light: "Светлая", dark: "Тёмная" },
       account: "Аккаунт",
       add: "Добавить",
       addFile: "Добавить файлы",
@@ -644,6 +690,20 @@ export const messages: Record<Locale, Messages> = {
         "This device has changes that have not been sent yet. If you sign out now, they will be lost.",
       retry: "Try again",
       appSettings: "App settings",
+      appSettingsText: "Global shortcut, launch at login, updates.",
+      settings: "Settings",
+      sync: "Sync",
+      synced: "Synced",
+      syncing: "Syncing…",
+      syncNow: "Sync now",
+      server: "Server",
+      lastSync: "Last sync",
+      notYet: "Not yet",
+      serverFailed:
+        "The server answered with an error. Your changes are saved on this device, try again later.",
+      keySidebar: "Wide or narrow panel",
+      compactPanel: "Make the panel narrow",
+      widePanel: "Make the panel wide",
       allTasks: "All tasks",
       copyLink: "Copy the link",
       findTeam: "Find a team",
@@ -656,9 +716,9 @@ export const messages: Record<Locale, Messages> = {
       tasks: "Tasks",
       teamMissing: "This team does not exist, or you are not in it",
       teamSettings: "Team settings",
-      theme: "Colors",
+      theme: "Theme",
       toMyTeams: "Go to my teams",
-      themes: { system: "auto", light: "light", dark: "dark" },
+      themes: { system: "System", light: "Light", dark: "Dark" },
       account: "Account",
       add: "Add",
       addFile: "Add files",
@@ -747,6 +807,7 @@ export const messages: Record<Locale, Messages> = {
 
 /** Returns the texts of the working part in one language. */
 export function workspaceTexts(locale: Locale): WorkspaceTexts {
-  const { app, about, docs, download, languages, signIn } = messages[locale];
-  return { ...app, about, docs, download, languages, signIn };
+  const { app, about, docs, download, languages, open, signIn } =
+    messages[locale];
+  return { ...app, about, docs, download, languages, open, signIn };
 }

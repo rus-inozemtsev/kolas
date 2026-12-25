@@ -54,10 +54,18 @@ Every main function of the board works without a mouse. The `?` key shows the li
 | `T`                   | Switch the team                              |
 | `1` … `9`             | Go to a team by its number                   |
 | `M`                   | My tasks                                     |
+| `⌘B`                  | Make the sidebar narrow or wide              |
+| `⌘,`                  | Settings                                     |
 | `Esc`                 | Close the window or clear the search         |
 | `?`, `⌘/`             | List of keys                                 |
 
 On Windows and Linux `Ctrl` replaces `⌘`. A deleted task or file can be returned for ten seconds: the deletion is sent after that, or when the page closes.
+
+## Sidebar and settings
+
+From 768 px the sidebar is always on the screen: the team switcher, the search, the filters, the members and the account menu. The user can make it narrow, and the device remembers the choice. A narrower screen has a bar at the bottom instead.
+
+The settings open from the account menu. They show with what the board is synchronized, the time of the last exchange and the theme. In the Mac app they also lead to the settings of the app. The app can open them with the event `kolas:settings` of the window.
 
 ## Pages
 

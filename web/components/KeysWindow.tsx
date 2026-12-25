@@ -20,9 +20,11 @@ export function KeysWindow({ texts }: { texts: AppMessages }) {
     ["M", texts.myTasks],
     ["T", texts.keySwitch],
     ["1 … 9", texts.keyTeams],
+    ["⌘ B", texts.keySidebar],
     ["← ↑ ↓ →", texts.keySelect],
     ["Home End", texts.keyEdge],
     ["Esc", texts.close],
+    ["⌘ ,", texts.settings],
     ["?", texts.keys],
   ];
   return (

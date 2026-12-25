@@ -5,6 +5,7 @@
 import { Download } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import { AppLink } from "@/components/AppLink";
+import { AccountButton } from "@/components/AccountButton";
 import { AccountMenu } from "@/components/AccountMenu";
 import { AppHeader } from "@/components/AppHeader";
 import { Avatar } from "@/components/Avatar";
@@ -28,6 +29,7 @@ export function FirstTeam({ backPath }: FirstTeamProps) {
       <div className="flex flex-col px-6 pb-8 sm:px-10">
         <AppHeader locale={locale}>
           <div className="lg:absolute lg:top-0 lg:right-6 lg:z-10 lg:flex lg:h-bar lg:items-center">
+            <AccountButton />
             <AccountMenu />
           </div>
         </AppHeader>
