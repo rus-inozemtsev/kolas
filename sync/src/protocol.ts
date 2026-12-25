@@ -1,8 +1,11 @@
 /** Fields of a record. The library does not read them. */
 export type Fields = Record<string, unknown>;
 
-/** Types of a change. An update contains only the fields that the user changed. */
-export const CHANGE_TYPES = ["create", "update", "delete"] as const;
+/**
+ * Types of a change. An update contains only the fields that the user changed.
+ * A restoration returns a deleted record with the given fields and does nothing if the record exists.
+ */
+export const CHANGE_TYPES = ["create", "update", "delete", "restore"] as const;
 
 /** Type of a change. */
 export type ChangeType = (typeof CHANGE_TYPES)[number];
@@ -21,6 +24,10 @@ export interface Change {
   fields: Fields;
   /** Time of the change on the device, in milliseconds. */
   createdAt: number;
+  /** Revision of the scope that the device knew when the user made the change. */
+  base?: number;
+  /** Identifiers of the earlier changes of the record that the server had not confirmed at that time. */
+  after?: string[];
 }
 
 /** State of a record on the server. */
@@ -72,3 +79,9 @@ export const MAX_CHANGES = 100;
 
 /** Error code of a change in a scope that is not available to the user. */
 export const NO_ACCESS = "no_access";
+
+/** Error code of a change of a record that is deleted or unknown. */
+export const NOT_FOUND = "not_found";
+
+/** Error code of a deletion of a record that has a change unknown to the device. */
+export const CHANGED = "changed";

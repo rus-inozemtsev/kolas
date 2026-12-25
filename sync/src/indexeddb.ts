@@ -12,6 +12,9 @@ const VERSION = 1;
 /** Key of the account in its store. */
 const ACCOUNT_KEY = "account";
 
+/** Key of the time of the last successful exchange in the same store. */
+const SYNCED_AT_KEY = "syncedAt";
+
 /** Names of the stores. */
 const STORES = ["meta", "cursors", "rows", "queue"] as const;
 
@@ -85,10 +88,10 @@ export function indexedDbStorage<Account>(name: string): Storage<Account> {
     async load() {
       const transaction = (await open()).transaction(STORES);
       const cursors = transaction.objectStore("cursors");
-      const [account, ids, values, rows, queue] = await Promise.all([
-        read<Account | undefined>(
-          transaction.objectStore("meta").get(ACCOUNT_KEY),
-        ),
+      const meta = transaction.objectStore("meta");
+      const [account, syncedAt, ids, values, rows, queue] = await Promise.all([
+        read<Account | undefined>(meta.get(ACCOUNT_KEY)),
+        read<number | undefined>(meta.get(SYNCED_AT_KEY)),
         read(cursors.getAllKeys()),
         read<number[]>(cursors.getAll()),
         read<StoredRow[]>(transaction.objectStore("rows").getAll()),
@@ -110,6 +113,7 @@ export function indexedDbStorage<Account>(name: string): Storage<Account> {
       }
       return {
         account: account ?? null,
+        syncedAt: syncedAt ?? null,
         scopes: scopes satisfies ReadonlyMap<string, ScopeState>,
         queue: queue.sort((a, b) => a.createdAt - b.createdAt),
       };
@@ -125,6 +129,9 @@ export function indexedDbStorage<Account>(name: string): Storage<Account> {
 
       if (batch.account) {
         meta.put(batch.account, ACCOUNT_KEY);
+      }
+      if (batch.syncedAt) {
+        meta.put(batch.syncedAt, SYNCED_AT_KEY);
       }
       for (const scope of [
         ...(batch.dropped ?? []),

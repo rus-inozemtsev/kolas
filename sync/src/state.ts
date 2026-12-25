@@ -1,4 +1,11 @@
-import type { Change, ExchangeAnswer, Fields, Row } from "./protocol";
+import {
+  type Change,
+  type ExchangeAnswer,
+  type Fields,
+  MAX_CHANGES,
+  NOT_FOUND,
+  type Row,
+} from "./protocol";
 
 /** Change in the queue of a device. */
 export interface QueuedChange extends Change {
@@ -22,6 +29,8 @@ export interface State<Account> {
   scopes: ReadonlyMap<string, ScopeState>;
   /** Changes in the order in which the user made them. */
   queue: readonly QueuedChange[];
+  /** Time of the last successful exchange in milliseconds, or null before the first one. */
+  syncedAt: number | null;
 }
 
 /** Update of the data. The same update applied twice gives the same result. */
@@ -38,6 +47,7 @@ export interface Batch<Account> {
   sent?: string[];
   /** Identifiers of the changes that leave the queue. */
   dequeued?: string[];
+  syncedAt?: number;
 }
 
 /** Record with the changes of the user. */
@@ -45,7 +55,7 @@ export type RecordOf<T> = T & { id: string };
 
 /** Returns the data of a device without an account. */
 export function emptyState<Account>(): State<Account> {
-  return { account: null, scopes: new Map(), queue: [] };
+  return { account: null, scopes: new Map(), queue: [], syncedAt: null };
 }
 
 /** Returns the key of a record inside its scope. */
@@ -118,6 +128,7 @@ export function applyBatch<Account>(
     kept.length === state.queue.length && added.length === 0 && sent.size === 0;
   return {
     account: batch.account ?? state.account,
+    syncedAt: batch.syncedAt ?? state.syncedAt,
     scopes,
     queue: isQueueSame
       ? state.queue
@@ -127,10 +138,84 @@ export function applyBatch<Account>(
   };
 }
 
+/** Tells whether two changes belong to the same record. */
+export function isSameRecord(
+  a: Pick<Change, "scope" | "kind" | "record">,
+  b: Pick<Change, "scope" | "kind" | "record">,
+): boolean {
+  return a.scope === b.scope && a.kind === b.kind && a.record === b.record;
+}
+
+/**
+ * Returns the changes that bring back the records deleted on another device.
+ *
+ * - takes the changes that the server rejected and the waiting changes of the deleted records
+ * - skips a record that this device deletes too, does not have or has just tried to restore
+ * - puts a restoration with the known fields before the changes of each record
+ */
+function restoreChanges(
+  { scopes, queue }: Pick<State<unknown>, "scopes" | "queue">,
+  sent: readonly Change[],
+  answer: ExchangeAnswer,
+): QueuedChange[] {
+  const accepted = new Set(sent.map(({ id }) => id));
+  const lost = new Set<string>();
+  for (const { id, error } of answer.rejected) {
+    if (error === NOT_FOUND) {
+      accepted.delete(id);
+      lost.add(id);
+    }
+  }
+  const deleted = new Set(
+    answer.scopes.flatMap(({ id, rows }) =>
+      rows.flatMap((row) =>
+        row.fields ? [] : `${id}/${rowKey(row.kind, row.id)}`,
+      ),
+    ),
+  );
+  const waiting = queue.filter(({ id }) => !accepted.has(id));
+  const handled = new Set<string>();
+  return waiting.flatMap((first): QueuedChange[] => {
+    const { scope, kind, record } = first;
+    const key = `${scope}/${rowKey(kind, record)}`;
+    if (handled.has(key)) {
+      return [];
+    }
+    handled.add(key);
+    const fields = scopes.get(scope)?.rows.get(rowKey(kind, record))?.fields;
+    const changes = waiting.filter((change) => isSameRecord(change, first));
+    const isLost = deleted.has(key) || changes.some(({ id }) => lost.has(id));
+    const isRestored = sent.some(
+      (change) => change.type === "restore" && isSameRecord(change, first),
+    );
+    const isDeletedHere = changes.some(({ type }) => type === "delete");
+    if (!isLost || !fields || isRestored || isDeletedHere) {
+      return [];
+    }
+    const id = crypto.randomUUID();
+    return [
+      {
+        id,
+        type: "restore",
+        scope,
+        kind,
+        record,
+        fields,
+        createdAt: first.createdAt - 1,
+      },
+      ...changes.map((change) => ({
+        ...change,
+        after: [id, ...(change.after ?? [])].slice(0, MAX_CHANGES),
+      })),
+    ];
+  });
+}
+
 /**
  * Turns an answer of the server into an update.
  *
  * - removes the sent changes from the queue
+ * - returns the changes of the records deleted on another device to the queue with their restorations
  * - drops the scopes that are not in the answer
  * - moves the cursor of each scope to the revision of the answer
  */
@@ -146,6 +231,7 @@ export function describeAnswer<Account>(
   ]);
   return {
     dequeued: sent.map(({ id }) => id),
+    queued: restoreChanges(state, sent, answer),
     dropped: [...known].filter((id) => !available.has(id)),
     cleared: answer.scopes.filter(({ isReset }) => isReset).map(({ id }) => id),
     rows: answer.scopes.map(({ id, rows }) => ({ scope: id, rows })),
@@ -180,7 +266,7 @@ export function readRecords(
     const known = records.get(id);
     if (type === "delete") {
       records.delete(id);
-    } else if (known || type === "create") {
+    } else if (known || type !== "update") {
       records.set(id, { ...known, ...fields, id });
     }
   }

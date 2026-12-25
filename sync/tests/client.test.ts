@@ -10,8 +10,10 @@ import {
 } from "../src/client";
 import {
   type Change,
+  CHANGED,
   type ExchangeRequest,
   NO_ACCESS,
+  NOT_FOUND,
   type Row,
 } from "../src/protocol";
 import { answerExchange, type ServerAdapter } from "../src/server";
@@ -29,19 +31,23 @@ interface ServerScope {
 }
 
 let scopes: Map<string, ServerScope>;
-let applied: string[];
+/** Applied changes with the revisions that they gave to their records. */
+let applied: Map<string, number | null>;
 let failure: ExchangeFailure | null;
 /** Tells whether the server loses its answer after it has applied the changes. */
 let isAnswerLost: boolean;
+/** Tells whether the server refuses to restore the records. */
+let isRestorationRejected: boolean;
 
 beforeEach(() => {
   scopes = new Map([
     ["s", { users: new Set(["a", "b"]), revision: 0, rows: new Map() }],
     ["other", { users: new Set(["b"]), revision: 0, rows: new Map() }],
   ]);
-  applied = [];
+  applied = new Map();
   failure = null;
   isAnswerLost = false;
+  isRestorationRejected = false;
 });
 
 /** Access to the scopes in memory. */
@@ -50,18 +56,32 @@ const adapter: ServerAdapter<string> = {
     [...scopes].filter(([, { users }]) => users.has(user)).map(([id]) => id),
   apply: async (_, change: Change) => {
     const scope = scopes.get(change.scope);
-    if (!scope || applied.includes(change.id)) {
+    if (!scope || applied.has(change.id)) {
       return null;
     }
     const known = scope.rows.get(change.record);
-    applied.push(change.id);
+    const isKnown =
+      !known?.fields ||
+      known.revision <= (change.base ?? -1) ||
+      !!change.after?.some((id) => applied.get(id) === known.revision);
+    if (change.type === "delete" && !isKnown) {
+      return CHANGED;
+    }
     if (change.type === "update" && !known?.fields) {
-      return "not_found";
+      return NOT_FOUND;
+    }
+    if (change.type === "restore" && isRestorationRejected) {
+      return "invalid_change";
+    }
+    if (change.type === "restore" && known?.fields) {
+      applied.set(change.id, isKnown ? known.revision : null);
+      return null;
     }
     if (change.type === "create" && known) {
       return "invalid_change";
     }
     scope.revision += 1;
+    applied.set(change.id, isKnown ? scope.revision : null);
     scope.rows.set(change.record, {
       kind: change.kind,
       id: change.record,
@@ -348,18 +368,96 @@ test("keeps a change made while the creation is on its way when the page closes"
   expect(again.read()).toEqual([{ id: "1", title: "Two" }]);
 });
 
-test("deletion wins over a change", async () => {
+/** Creates two devices that both have the same record. */
+async function connectTwo() {
   const a = await connect("a");
   const b = await connect("b");
-  a.client.create("s", "k", "1", { title: "One" });
+  a.client.create("s", "k", "1", { title: "One", note: "x" });
   await a.client.exchange();
   await b.client.exchange();
+  return { a, b };
+}
+
+test("a change brings back a record that another device has deleted", async () => {
+  const { a, b } = await connectTwo();
   a.client.remove("s", "k", "1");
   await a.client.exchange();
   b.client.update("s", "k", "1", { title: "Two" });
   await b.client.exchange();
-  expect(b.rejected).toEqual(["not_found"]);
+  await a.client.exchange();
+  const record = { id: "1", title: "Two", note: "x" };
+  expect(b.rejected).toEqual([]);
+  expect(b.read()).toEqual([record]);
+  expect(a.read()).toEqual([record]);
+  expect(b.client.getSnapshot().queue).toEqual([]);
+});
+
+test("a deletion does not remove a change that the device did not know", async () => {
+  const { a, b } = await connectTwo();
+  a.client.remove("s", "k", "1");
+  b.client.update("s", "k", "1", { title: "Two" });
+  await b.client.exchange();
+  await a.client.exchange();
+  expect(a.rejected).toEqual([CHANGED]);
+  expect(a.read()).toEqual([{ id: "1", title: "Two", note: "x" }]);
+});
+
+test("a deletion after the own change does not remove the change of another device", async () => {
+  const { a, b } = await connectTwo();
+  a.client.update("s", "k", "1", { note: "y" });
+  a.client.remove("s", "k", "1");
+  b.client.update("s", "k", "1", { title: "Two" });
+  await b.client.exchange();
+  await a.client.exchange();
+  expect(a.read()).toEqual([{ id: "1", title: "Two", note: "y" }]);
+});
+
+test("deletes a record after the own changes that the server has not confirmed", async () => {
+  const { a, b } = await connectTwo();
+  a.client.update("s", "k", "1", { title: "Two" });
+  a.client.remove("s", "k", "1");
+  await a.client.exchange();
+  await b.client.exchange();
+  expect(a.rejected).toEqual([]);
+  expect(a.read()).toEqual([]);
   expect(b.read()).toEqual([]);
+});
+
+test("brings a record back once when two devices have changed it", async () => {
+  const { a, b } = await connectTwo();
+  const c = await connect("a");
+  await c.client.exchange();
+  a.client.remove("s", "k", "1");
+  await a.client.exchange();
+  b.client.update("s", "k", "1", { title: "Two" });
+  c.client.update("s", "k", "1", { note: "y" });
+  await b.client.exchange();
+  await c.client.exchange();
+  expect(c.read()).toEqual([{ id: "1", title: "Two", note: "y" }]);
+});
+
+test("does not repeat a restoration that the server rejects", async () => {
+  const { a, b } = await connectTwo();
+  a.client.remove("s", "k", "1");
+  await a.client.exchange();
+  b.client.update("s", "k", "1", { title: "Two" });
+  isRestorationRejected = true;
+  await b.client.exchange();
+  expect(b.rejected).toEqual(["invalid_change", NOT_FOUND]);
+  expect(b.read()).toEqual([]);
+});
+
+test("remembers the time of the last successful exchange until the sign-out", async () => {
+  const { client, storage } = await connect("a");
+  failure = "offline";
+  await client.exchange();
+  expect(client.getSnapshot().syncedAt).toBeNull();
+  failure = null;
+  await client.exchange();
+  await client.settle();
+  expect(storage.state.syncedAt).toBeGreaterThan(0);
+  await client.erase();
+  expect(storage.state.syncedAt).toBeNull();
 });
 
 test("joins the changes of a record that have not been sent", async () => {

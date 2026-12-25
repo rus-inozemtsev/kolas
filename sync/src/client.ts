@@ -12,6 +12,7 @@ import {
   type Batch,
   describeAnswer,
   emptyState,
+  isSameRecord,
   type QueuedChange,
   type State,
 } from "./state";
@@ -214,9 +215,12 @@ export function createSyncClient<Account extends { id: string }>({
       if (started !== generation) {
         return;
       }
-      commit(describeAnswer(snapshot, sent, answer));
-      if (answer.rejected.length > 0) {
-        onReject?.(answer.rejected, sent);
+      const news = describeAnswer(snapshot, sent, answer);
+      const returned = new Set(news.queued?.map(({ id }) => id));
+      const rejected = answer.rejected.filter(({ id }) => !returned.has(id));
+      commit(news);
+      if (rejected.length > 0) {
+        onReject?.(rejected, sent);
       }
       hasMore =
         answer.scopes.some((scope) => scope.hasMore) ||
@@ -250,6 +254,7 @@ export function createSyncClient<Account extends { id: string }>({
       await lock(exchangeAll);
       if (started === generation) {
         retry = MIN_RETRY;
+        commit({ syncedAt: Date.now() });
         setStatus("synced");
       }
     } catch (error) {
@@ -293,6 +298,7 @@ export function createSyncClient<Account extends { id: string }>({
    *
    * - joins an update with the last change of the same record if it has not been sent
    * - gives the joined change a new identifier
+   * - remembers what the device knew about the record before the change
    * - plans an exchange after a pause
    */
   const add = (
@@ -300,16 +306,18 @@ export function createSyncClient<Account extends { id: string }>({
     holdFor?: number,
   ): string => {
     const id = crypto.randomUUID();
-    const last = snapshot.queue.findLast(
-      ({ scope, kind, record }) =>
-        scope === change.scope &&
-        kind === change.kind &&
-        record === change.record,
-    );
+    const earlier = snapshot.queue.filter((item) => isSameRecord(item, change));
+    const last = earlier.at(-1);
     const joined =
-      change.type === "update" && last && last.type !== "delete" && !last.isSent
+      change.type === "update" &&
+      (last?.type === "create" || last?.type === "update") &&
+      !last.isSent
         ? last
         : undefined;
+    const { base, after } = joined ?? {
+      base: snapshot.scopes.get(change.scope)?.cursor,
+      after: earlier.slice(-MAX_CHANGES).map((item) => item.id),
+    };
     const previous = snapshot.queue.at(-1)?.createdAt ?? 0;
     const createdAt = Math.max(Date.now(), previous + 1);
     commit({
@@ -321,6 +329,8 @@ export function createSyncClient<Account extends { id: string }>({
           createdAt: joined?.createdAt ?? createdAt,
           type: joined?.type ?? change.type,
           fields: { ...joined?.fields, ...change.fields },
+          base,
+          after,
           ...(holdFor && { holdUntil: createdAt + holdFor }),
         },
       ],

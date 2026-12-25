@@ -18,6 +18,9 @@ export interface ServerAdapter<User> {
   /**
    * Applies a change and returns the code of the error if the change is not accepted.
    * One transaction has to check the access, skip a change that was applied earlier and save the change.
+   * A rejected change is not remembered, so that its repetition gets the same answer.
+   * A deletion is rejected if the record has a revision that is later than the base of the deletion
+   * and does not come from the changes listed in it.
    */
   apply(user: User, change: Change): Promise<string | null>;
   /** Returns the revision of a scope, or null if the scope does not exist. */
