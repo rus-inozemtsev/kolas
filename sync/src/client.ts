@@ -4,6 +4,7 @@ import {
   type ExchangeRequest,
   type Fields,
   MAX_CHANGES,
+  NOT_FOUND,
   type Rejection,
   type Row,
 } from "./protocol";
@@ -13,6 +14,7 @@ import {
   describeAnswer,
   emptyState,
   isSameRecord,
+  rowKey,
   type QueuedChange,
   type State,
 } from "./state";
@@ -217,7 +219,17 @@ export function createSyncClient<Account extends { id: string }>({
       }
       const news = describeAnswer(snapshot, sent, answer);
       const returned = new Set(news.queued?.map(({ id }) => id));
-      const rejected = answer.rejected.filter(({ id }) => !returned.has(id));
+      const deletions = snapshot.queue.filter(({ type }) => type === "delete");
+      const isExpected = ({ id, error }: Rejection) => {
+        const change = sent.find((item) => item.id === id);
+        return (
+          error === NOT_FOUND &&
+          deletions.some((item) => change && isSameRecord(item, change))
+        );
+      };
+      const rejected = answer.rejected.filter(
+        (item) => !returned.has(item.id) && !isExpected(item),
+      );
       commit(news);
       if (rejected.length > 0) {
         onReject?.(rejected, sent);
@@ -314,8 +326,10 @@ export function createSyncClient<Account extends { id: string }>({
       !last.isSent
         ? last
         : undefined;
+    const scope = snapshot.scopes.get(change.scope);
+    const row = scope?.rows.get(rowKey(change.kind, change.record));
     const { base, after } = joined ?? {
-      base: snapshot.scopes.get(change.scope)?.cursor,
+      base: Math.max(scope?.cursor ?? 0, row?.revision ?? 0),
       after: earlier.slice(-MAX_CHANGES).map((item) => item.id),
     };
     const previous = snapshot.queue.at(-1)?.createdAt ?? 0;

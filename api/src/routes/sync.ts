@@ -74,8 +74,8 @@ const exchangeSchema = t.Object({
 const restoredTaskSchema = t.Composite([
   newTaskSchema,
   t.Object({
-    number: t.Integer({ minimum: 1 }),
-    createdAt: t.String({ maxLength: 40 }),
+    number: t.Optional(t.Integer({ minimum: 1 })),
+    createdAt: t.Optional(t.String({ maxLength: 40 })),
   }),
 ]);
 
@@ -179,22 +179,26 @@ async function findFreeNumber(
  * Returns a deleted task with the fields that the device has.
  *
  * - does nothing if the task exists in this team
- * - rejects a task that was not deleted in this team
- * - keeps the number and the time of creation
+ * - rejects a task that exists in another team or was not deleted in this one
+ * - keeps the number and the time of creation if the device knows them
  * - removes the record of the deletion
  */
 async function applyRestoration(
   tx: Transaction,
   userId: string,
-  { scope: teamId, record: id, fields }: Change,
+  { scope: teamId, record: id, fields, createdAt: changedAt }: Change,
 ): Promise<Outcome> {
   const task = parse(restoredTaskSchema, fields);
-  const createdAt = Date.parse(task?.createdAt ?? "");
+  const createdAt = task?.createdAt ? Date.parse(task.createdAt) : changedAt;
   if (!task || Number.isNaN(createdAt)) {
     return { error: INVALID };
   }
-  if ((await tx.$count(tasks, isTask(teamId, id))) > 0) {
-    return {};
+  const [known] = await tx
+    .select({ teamId: tasks.teamId })
+    .from(tasks)
+    .where(eq(tasks.id, id));
+  if (known) {
+    return known.teamId === teamId ? {} : { error: INVALID };
   }
   if (!(await isDeleted(tx, teamId, id))) {
     return { error: INVALID };
@@ -204,8 +208,8 @@ async function applyRestoration(
     id,
     teamId,
     createdBy: userId,
-    createdAt: new Date(Math.min(createdAt, Date.now())),
-    number: await findFreeNumber(tx, teamId, task.number),
+    createdAt: new Date(Math.max(0, Math.min(createdAt, Date.now()))),
+    number: task.number && (await findFreeNumber(tx, teamId, task.number)),
     fields: await checkAssignee(tx, teamId, task),
   });
   return {};

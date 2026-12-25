@@ -735,7 +735,7 @@ test("restores only the tasks that were deleted in the same team", async () => {
   const { body } = await exchange(owner, [
     change(teamId, "restore", id, fields),
     change(teamId, "restore", crypto.randomUUID(), fields),
-    change(teamId, "restore", id, { title: "Mine" }),
+    change(teamId, "restore", id, { status: "done" }),
     change(otherTeam, "restore", id, fields),
   ]);
   expect(body.rejected.map(({ error }: { error: string }) => error)).toEqual([
@@ -744,4 +744,36 @@ test("restores only the tasks that were deleted in the same team", async () => {
     "invalid_change",
     "no_access",
   ]);
+});
+
+test("refuses to restore a task whose identifier another team has taken", async () => {
+  const owner = unique("a");
+  const other = unique("b");
+  const teamId = await createTeam(owner);
+  const otherTeam = await createTeam(other);
+  const { id } = await createTask(owner, teamId);
+  await exchange(owner, [change(teamId, "delete", id)]);
+  await exchange(other, [change(otherTeam, "create", id, { title: "Taken" })]);
+  const restored = change(teamId, "restore", id, { title: "Mine" });
+  const { status, body } = await exchange(owner, [restored]);
+  expect(status).toBe(200);
+  expect(body.rejected).toEqual([{ id: restored.id, error: "invalid_change" }]);
+});
+
+test("restores a task without a number and with a wrong time", async () => {
+  const owner = unique("a");
+  const teamId = await createTeam(owner);
+  const { id } = await createTask(owner, teamId);
+  await exchange(owner, [change(teamId, "delete", id)]);
+  const fields = { title: "Back", createdAt: "-200000-01-01T00:00:00.000Z" };
+  const { body } = await exchange(owner, [
+    change(teamId, "restore", id, fields),
+  ]);
+  expect(body.rejected).toEqual([]);
+  const { body: task } = await call(
+    owner,
+    "GET",
+    `/teams/${teamId}/tasks/${id}`,
+  );
+  expect(task).toMatchObject({ title: "Back", number: 2 });
 });

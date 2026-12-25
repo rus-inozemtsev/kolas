@@ -119,6 +119,8 @@ function memoryStorage(): Storage<Account> & { state: State<Account> } {
 /** Creates a client of a user whose data is loaded. */
 async function connect(user: string, storage = memoryStorage()) {
   const rejected: string[] = [];
+  /** Number of the exchange whose answer is lost, counted from the first one. */
+  const transportCalls = { count: 0, loseAt: 0 };
   const client = createSyncClient<Account>({
     storage,
     transport: async (request: ExchangeRequest) => {
@@ -133,7 +135,8 @@ async function connect(user: string, storage = memoryStorage()) {
         user,
         structuredClone(request),
       );
-      if (isAnswerLost) {
+      transportCalls.count += 1;
+      if (isAnswerLost || transportCalls.count === transportCalls.loseAt) {
         isAnswerLost = false;
         throw new ExchangeError("offline");
       }
@@ -144,7 +147,7 @@ async function connect(user: string, storage = memoryStorage()) {
   await client.load();
   await client.setAccount({ id: user });
   const read = (scope = "s") => readRecords(client.getSnapshot(), scope, "k");
-  return { client, storage, rejected, read };
+  return { client, storage, rejected, read, transportCalls };
 }
 
 test("shows a change at once and delivers it to another device", async () => {
@@ -445,6 +448,90 @@ test("does not repeat a restoration that the server rejects", async () => {
   await b.client.exchange();
   expect(b.rejected).toEqual(["invalid_change", NOT_FOUND]);
   expect(b.read()).toEqual([]);
+});
+
+test("does not bring back a record that both devices have deleted", async () => {
+  const { a, b } = await connectTwo();
+  b.client.remove("s", "k", "1");
+  await b.client.exchange();
+  a.client.update("s", "k", "1", { title: "Two" });
+  a.client.remove("s", "k", "1");
+  await a.client.exchange();
+  await b.client.exchange();
+  expect(a.rejected).toEqual([]);
+  expect(a.read()).toEqual([]);
+  expect(b.read()).toEqual([]);
+});
+
+test("restores a record with the changes whose answer was lost", async () => {
+  const { a, b } = await connectTwo();
+  a.client.update("s", "k", "1", { title: "Two" });
+  isAnswerLost = true;
+  await a.client.exchange();
+  await b.client.exchange();
+  b.client.remove("s", "k", "1");
+  await b.client.exchange();
+  a.client.update("s", "k", "1", { note: "y" });
+  await a.client.exchange();
+  await b.client.exchange();
+  expect(b.read()).toEqual([{ id: "1", title: "Two", note: "y" }]);
+});
+
+test("restores a record whose creation has lost its answer", async () => {
+  const a = await connect("a");
+  const b = await connect("b");
+  a.client.create("s", "k", "1", { title: "One" });
+  isAnswerLost = true;
+  await a.client.exchange();
+  await b.client.exchange();
+  b.client.remove("s", "k", "1");
+  await b.client.exchange();
+  a.client.update("s", "k", "1", { note: "y" });
+  await a.client.exchange();
+  expect(a.read()).toEqual([{ id: "1", title: "One", note: "y" }]);
+});
+
+test("restores a record again when it is deleted after a restoration", async () => {
+  const { a, b } = await connectTwo();
+  b.client.remove("s", "k", "1");
+  await b.client.exchange();
+  failure = "offline";
+  a.client.update("s", "k", "1", { title: "Two" });
+  await a.client.exchange();
+  failure = null;
+  a.transportCalls.loseAt = a.transportCalls.count + 2;
+  await a.client.exchange();
+  await b.client.exchange();
+  expect(b.read()).toHaveLength(1);
+  b.client.remove("s", "k", "1");
+  await b.client.exchange();
+  a.client.update("s", "k", "1", { note: "y" });
+  await a.client.exchange();
+  expect(a.read()).toEqual([{ id: "1", title: "Two", note: "y" }]);
+});
+
+test("a cancelled deletion returns the changed record", async () => {
+  const { a, b } = await connectTwo();
+  b.client.remove("s", "k", "1");
+  await b.client.exchange();
+  a.client.update("s", "k", "1", { title: "Two" });
+  const removal = a.client.remove("s", "k", "1", 10_000);
+  await a.client.exchange();
+  expect(a.read()).toEqual([]);
+  a.client.cancel(removal);
+  expect(a.read()).toEqual([{ id: "1", title: "Two", note: "x" }]);
+});
+
+test("deletes a record that came with the page before the first exchange", async () => {
+  const { a } = await connectTwo();
+  const c = await connect("b");
+  const row = scopes.get("s")?.rows.get("1") as Row;
+  c.client.seed([{ scope: "s", rows: [row] }]);
+  c.client.remove("s", "k", "1");
+  await c.client.exchange();
+  await a.client.exchange();
+  expect(c.rejected).toEqual([]);
+  expect(a.read()).toEqual([]);
 });
 
 test("remembers the time of the last successful exchange until the sign-out", async () => {

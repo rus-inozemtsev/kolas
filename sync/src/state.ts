@@ -146,68 +146,116 @@ export function isSameRecord(
   return a.scope === b.scope && a.kind === b.kind && a.record === b.record;
 }
 
-/**
- * Returns the changes that bring back the records deleted on another device.
- *
- * - takes the changes that the server rejected and the waiting changes of the deleted records
- * - skips a record that this device deletes too, does not have or has just tried to restore
- * - puts a restoration with the known fields before the changes of each record
- */
-function restoreChanges(
-  { scopes, queue }: Pick<State<unknown>, "scopes" | "queue">,
-  sent: readonly Change[],
-  answer: ExchangeAnswer,
-): QueuedChange[] {
-  const accepted = new Set(sent.map(({ id }) => id));
-  const lost = new Set<string>();
-  for (const { id, error } of answer.rejected) {
-    if (error === NOT_FOUND) {
-      accepted.delete(id);
-      lost.add(id);
-    }
-  }
-  const deleted = new Set(
+/** Returns the keys of the records whose deletion an answer reports. */
+function listDeleted(answer: ExchangeAnswer): Set<string> {
+  return new Set(
     answer.scopes.flatMap(({ id, rows }) =>
       rows.flatMap((row) =>
         row.fields ? [] : `${id}/${rowKey(row.kind, row.id)}`,
       ),
     ),
   );
-  const waiting = queue.filter(({ id }) => !accepted.has(id));
-  const handled = new Set<string>();
-  return waiting.flatMap((first): QueuedChange[] => {
-    const { scope, kind, record } = first;
-    const key = `${scope}/${rowKey(kind, record)}`;
-    if (handled.has(key)) {
-      return [];
-    }
-    handled.add(key);
-    const fields = scopes.get(scope)?.rows.get(rowKey(kind, record))?.fields;
-    const changes = waiting.filter((change) => isSameRecord(change, first));
-    const isLost = deleted.has(key) || changes.some(({ id }) => lost.has(id));
-    const isRestored = sent.some(
-      (change) => change.type === "restore" && isSameRecord(change, first),
-    );
-    const isDeletedHere = changes.some(({ type }) => type === "delete");
-    if (!isLost || !fields || isRestored || isDeletedHere) {
-      return [];
-    }
-    const id = crypto.randomUUID();
-    return [
-      {
-        id,
-        type: "restore",
-        scope,
-        kind,
-        record,
-        fields,
-        createdAt: first.createdAt - 1,
-      },
-      ...changes.map((change) => ({
-        ...change,
-        after: [id, ...(change.after ?? [])].slice(0, MAX_CHANGES),
-      })),
-    ];
+}
+
+/**
+ * Creates the change that restores a record.
+ *
+ * - takes the row of the server and all changes of the record on this device
+ * - returns null if the device has neither the row nor the creation
+ */
+function createRestoration(
+  row: Row | undefined,
+  changes: readonly QueuedChange[],
+): QueuedChange | null {
+  const edits = changes.filter(({ type }) => type !== "delete");
+  if (!row?.fields && edits.every(({ type }) => type === "update")) {
+    return null;
+  }
+  const [{ scope, kind, record, createdAt }] = changes;
+  return {
+    id: crypto.randomUUID(),
+    type: "restore",
+    scope,
+    kind,
+    record,
+    fields: Object.assign(
+      {},
+      row?.fields,
+      ...edits.map(({ fields }) => fields),
+    ),
+    createdAt: createdAt - 1,
+  };
+}
+
+/**
+ * Returns the changes that bring back a record deleted on another device.
+ *
+ * - returns nothing if this device has deleted the record too or its restoration is rejected
+ * - puts a restoration before the changes that the server has not accepted
+ * - keeps a deletion that the user can still cancel
+ */
+function restoreRecord(
+  row: Row | undefined,
+  changes: readonly QueuedChange[],
+  sent: ReadonlySet<string>,
+  errors: ReadonlyMap<string, string>,
+): QueuedChange[] {
+  const isRefused = changes.some(
+    ({ id, type }) => type === "restore" && errors.has(id),
+  );
+  const isDeletedHere = changes.some(
+    ({ id, type, holdUntil }) =>
+      type === "delete" && (sent.has(id) || holdUntil === undefined),
+  );
+  const waiting = changes.filter(
+    ({ id, type }) =>
+      type !== "restore" && (!sent.has(id) || errors.get(id) === NOT_FOUND),
+  );
+  if (
+    isRefused ||
+    isDeletedHere ||
+    waiting.every(({ type }) => type === "delete")
+  ) {
+    return [];
+  }
+  const restoration = createRestoration(row, changes);
+  if (!restoration) {
+    return [];
+  }
+  return [
+    restoration,
+    ...waiting.map((change) => ({
+      ...change,
+      after: [...(change.after ?? []), restoration.id].slice(-MAX_CHANGES),
+    })),
+  ];
+}
+
+/**
+ * Returns the changes that bring back the records deleted on another device.
+ *
+ * - finds the records with a change that the server did not find or with a reported deletion
+ * - restores each of them once
+ */
+function restoreChanges(
+  { scopes, queue }: Pick<State<unknown>, "scopes" | "queue">,
+  sent: readonly Change[],
+  answer: ExchangeAnswer,
+): QueuedChange[] {
+  const sentIds = new Set(sent.map(({ id }) => id));
+  const errors = new Map(answer.rejected.map(({ id, error }) => [id, error]));
+  const deleted = listDeleted(answer);
+  const records = Map.groupBy(
+    queue,
+    ({ scope, kind, record }) => `${scope}/${rowKey(kind, record)}`,
+  );
+  return [...records].flatMap(([key, changes]) => {
+    const isLost =
+      deleted.has(key) ||
+      changes.some(({ id }) => errors.get(id) === NOT_FOUND);
+    const [{ scope, kind, record }] = changes;
+    const row = scopes.get(scope)?.rows.get(rowKey(kind, record));
+    return isLost ? restoreRecord(row, changes, sentIds, errors) : [];
   });
 }
 
