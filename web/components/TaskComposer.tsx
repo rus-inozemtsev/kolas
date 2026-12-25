@@ -73,7 +73,7 @@ export function TaskComposer({
     >
       <summary
         aria-label={label}
-        title={label}
+        data-hint=""
         className="ui-button ui-button-quiet ui-button-icon absolute top-1.5 right-0 phone:hidden cursor-pointer list-none [&::-webkit-details-marker]:hidden"
       >
         <Plus aria-hidden className="size-4" />

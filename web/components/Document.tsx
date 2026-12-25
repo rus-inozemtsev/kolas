@@ -5,6 +5,7 @@
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { CookieNotice } from "@/components/CookieNotice";
+import { Tooltip } from "@/components/Tooltip";
 import type { Locale } from "@/lib/locales";
 import type { Theme } from "@/lib/themes";
 import {
@@ -53,7 +54,7 @@ function documentScript(theme?: Theme, isOffline?: boolean): string {
  * HTML document in one language.
  *
  * - runs the script that describes the visitor before the first paint
- * - shows the page and the message about cookies
+ * - shows the page, the tooltips of the working part and the message about cookies
  */
 export function Document({
   locale,
@@ -81,6 +82,7 @@ export function Document({
       </head>
       <body>
         {children}
+        {theme && <Tooltip />}
         {!desktopSite && <CookieNotice locale={locale} />}
       </body>
     </html>

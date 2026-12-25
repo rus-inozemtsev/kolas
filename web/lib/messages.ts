@@ -83,6 +83,8 @@ export interface AppMessages {
   assignee: string;
   cancel: string;
   close: string;
+  /** Button that closes the settings. */
+  finish: string;
   copied: string;
   copy: string;
   createTeam: string;
@@ -297,6 +299,7 @@ export const messages: Record<Locale, Messages> = {
       assignee: "Выканаўца",
       cancel: "Скасаваць",
       close: "Закрыць",
+      finish: "Гатова",
       copied: "Скапіявана",
       copy: "Скапіяваць",
       createTeam: "Стварыць каманду",
@@ -513,6 +516,7 @@ export const messages: Record<Locale, Messages> = {
       assignee: "Исполнитель",
       cancel: "Отмена",
       close: "Закрыть",
+      finish: "Готово",
       copied: "Скопировано",
       copy: "Скопировать",
       createTeam: "Создать команду",
@@ -725,6 +729,7 @@ export const messages: Record<Locale, Messages> = {
       assignee: "Assignee",
       cancel: "Cancel",
       close: "Close",
+      finish: "Done",
       copied: "Copied",
       copy: "Copy",
       createTeam: "Create a team",

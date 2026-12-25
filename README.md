@@ -64,7 +64,9 @@ On Windows and Linux `Ctrl` replaces `⌘`. A deleted task or file can be return
 
 ## Sidebar and settings
 
-In the Mac app, and from 768 px on the website, the sidebar is always on the screen: the team switcher, the search, the filters, the members and the account menu. The user can make it narrow, and the device remembers the choice. A narrower screen of the website has a bar at the bottom instead.
+In the Mac app, and from 768 px on the website, the sidebar is always on the screen: the team switcher, the search, the filters, the members and the account menu. The first button of the toolbar makes it narrow, one column of icons, and the device remembers the choice. A narrower screen of the website has a bar at the bottom instead.
+
+The toolbar is above the board: the button of the sidebar, the name of the section, the state of the exchange, the link to the Mac app on the website and the button of a new task. The settings of the team open from the menu of the teams. A button that shows only an icon has a tooltip with its name and key: the attribute `data-hint` holds the key, `aria-label` holds the name.
 
 The settings open from the account menu. They show with what the board is synchronized, the time of the last exchange and the theme. In the Mac app they also lead to the settings of the app. The app can open them with the event `kolas:settings` of the window.
 

@@ -64,8 +64,8 @@ export function AppShell({
         query={query}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col wide:pr-2 wide:pb-2">
-        <Toolbar team={team} title={title} />
-        <div className="relative flex min-h-0 flex-1 overflow-hidden border-line wide:@container/work wide:rounded-panel wide:border wide:bg-panel">
+        <Toolbar team={team} title={title} isBoard={who !== null} />
+        <div className="relative flex min-h-0 flex-1 overflow-hidden border-line bg-panel wide:@container/work wide:rounded-panel wide:border">
           {children}
         </div>
       </main>

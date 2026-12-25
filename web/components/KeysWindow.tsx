@@ -47,6 +47,7 @@ export function KeysWindow({ texts }: { texts: AppMessages }) {
           popoverTarget={KEYS_ID}
           popoverTargetAction="hide"
           aria-label={texts.close}
+          data-hint="Esc"
           className="ui-button ui-button-quiet ui-button-icon"
         >
           <X aria-hidden className="size-4" />

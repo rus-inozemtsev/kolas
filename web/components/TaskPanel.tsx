@@ -43,7 +43,7 @@ export function TaskPanel({
     <section
       data-task-panel
       aria-label={texts.task}
-      className="flex w-80 shrink-0 flex-col xl:w-112 border-line bg-background phone:fixed phone:inset-0 phone:z-30 phone:w-full phone:pt-[env(safe-area-inset-top)] phone:pb-[env(safe-area-inset-bottom)] wide:border-l wide:bg-transparent wide:@max-xl/work:absolute wide:@max-xl/work:inset-0 wide:@max-xl/work:z-10 wide:@max-xl/work:w-full wide:@max-xl/work:border-l-0 wide:@max-xl/work:bg-background wide:@max-xl/work:bg-linear-to-b wide:@max-xl/work:from-panel wide:@max-xl/work:to-panel"
+      className="flex w-80 shrink-0 flex-col xl:w-112 border-line bg-background phone:fixed phone:inset-0 phone:z-30 phone:w-full phone:pt-[env(safe-area-inset-top)] phone:pb-[env(safe-area-inset-bottom)] phone:bg-linear-to-b phone:from-panel phone:to-panel wide:border-l wide:bg-transparent wide:@max-xl/work:absolute wide:@max-xl/work:inset-0 wide:@max-xl/work:z-10 wide:@max-xl/work:w-full wide:@max-xl/work:border-l-0 wide:@max-xl/work:bg-background wide:@max-xl/work:bg-linear-to-b wide:@max-xl/work:from-panel wide:@max-xl/work:to-panel"
     >
       <div className="flex shrink-0 items-center gap-1 border-line phone:h-bar phone:px-2 wide:h-11 wide:border-b wide:pr-1 wide:pl-4">
         <AppLink
@@ -67,7 +67,7 @@ export function TaskPanel({
               type="button"
               data-remove={taskId}
               aria-label={texts.keyDelete}
-              title={texts.keyDelete}
+              data-hint="⌃⌥⌫"
               className="ui-button ui-button-quiet ui-button-icon hover:text-danger"
             >
               <Trash2 aria-hidden className="size-4" />
@@ -78,7 +78,7 @@ export function TaskPanel({
           href={closePath}
           data-close={taskId}
           aria-label={texts.close}
-          title={texts.close}
+          data-hint="Esc"
           className="ui-button ui-button-quiet ui-button-icon phone:hidden"
         >
           <X aria-hidden className="size-4" />

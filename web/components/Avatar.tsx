@@ -24,7 +24,7 @@ export function Avatar({ name, isMe, isLarge, className = "" }: AvatarProps) {
   const text = initials(name, isLarge ? 2 : 1);
   return (
     <span
-      title={name}
+      title={isLarge ? undefined : name}
       className={`ui-avatar relative ${isLarge ? "" : "ui-avatar-small"} ${isMe ? "ui-avatar-own" : ""} ${className}`}
     >
       <span aria-hidden>{text}</span>

@@ -23,9 +23,16 @@ export function SyncState() {
   }
   if (status === "offline") {
     return (
-      <span role="status" title={texts.noConnection} className={STYLES}>
+      <span
+        role="status"
+        data-hint=""
+        aria-label={texts.noConnection}
+        className={STYLES}
+      >
         <CloudOff aria-hidden className="size-4" />
-        <span className="@max-xl:sr-only">{texts.noConnection}</span>
+        <span data-caption className="@max-xl:sr-only">
+          {texts.noConnection}
+        </span>
       </span>
     );
   }
@@ -34,12 +41,15 @@ export function SyncState() {
   return (
     <button
       type="button"
-      title={label}
+      data-hint=""
+      aria-label={label}
       onClick={isSignedOut ? signIn : () => void workspace().exchange()}
       className={BUTTON}
     >
       <CloudAlert aria-hidden className="size-4" />
-      <span className="@max-xl:sr-only">{label}</span>
+      <span data-caption className="@max-xl:sr-only">
+        {label}
+      </span>
     </button>
   );
 }

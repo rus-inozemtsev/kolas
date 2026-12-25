@@ -46,7 +46,7 @@ export function ConfirmButton({
         type="button"
         onClick={() => dialog.current?.showModal()}
         aria-label={label}
-        title={label}
+        data-hint={label && ""}
         className={className}
       >
         {children}

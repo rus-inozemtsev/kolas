@@ -1,14 +1,13 @@
 /**
  * @see https://lucide.dev/guide/packages/lucide-react
  */
-import { CircleUser, Layers, Search, Settings, UserPlus } from "lucide-react";
+import { CircleUser, Layers, Search, UserPlus } from "lucide-react";
 import { AccountButton } from "@/components/AccountButton";
 import { useApp } from "@/components/AppContext";
 import { AppLink } from "@/components/AppLink";
 import { Avatar } from "@/components/Avatar";
 import { SearchField } from "@/components/SearchField";
-import { SidebarHeader } from "@/components/SidebarHeader";
-import { WindowHeader } from "@/components/WindowHeader";
+import { TeamSwitcher } from "@/components/TeamSwitcher";
 import type { TeamSummary } from "@/lib/board";
 import { boardPath, MINE, settingsPath } from "@/lib/paths";
 import { focusField } from "@/lib/sidebar";
@@ -27,7 +26,7 @@ function openSearch(): void {
 
 /** Styles of an item of the sidebar. */
 const ITEM =
-  "flex h-8 w-full shrink-0 items-center gap-2.5 rounded-control px-2 text-left text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset aria-[current]:bg-selected aria-[current]:font-medium aria-[current]:text-foreground";
+  "flex h-8 w-full shrink-0 items-center gap-2.5 rounded-control px-2 text-left text-muted outline-none hover:bg-hover hover:text-foreground focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset aria-[current]:bg-selected aria-[current]:font-medium aria-[current]:text-foreground compact:w-8 compact:justify-center compact:px-0 compact:pointer-coarse:size-touch";
 
 /** Properties of the sidebar. */
 interface SidebarProps extends TeamSummary {
@@ -40,23 +39,22 @@ interface SidebarProps extends TeamSummary {
 /**
  * Sidebar of a team.
  *
- * - shows the team switcher, the search, the filters, the members and the settings of the team
+ * - shows the team switcher, the search, the filters, the members and the invitation
  * - shows the user at the bottom
- * - keeps only the buttons in the narrow form
+ * - keeps one column of icons in the narrow form
  */
 export function Sidebar({ team, members, count, who, query }: SidebarProps) {
   const { account, texts } = useApp();
   const isMine = who === MINE;
   return (
-    <aside className="flex w-sidebar shrink-0 flex-col gap-1 px-2 pt-2 pb-3 text-sm phone:hidden desktop:pt-0 compact:w-22 compact:gap-2">
-      <WindowHeader isInSidebar />
-      <SidebarHeader team={team} isBoard={who !== null} />
+    <aside className="flex w-sidebar shrink-0 flex-col gap-1 px-2 pt-2 pb-3 text-sm phone:hidden desktop:pt-0 compact:w-12 compact:items-center compact:px-0">
+      <TeamSwitcher team={team} />
       <button
         type="button"
         aria-label={texts.search}
-        title={`${texts.search} /`}
+        data-hint="/"
         onClick={openSearch}
-        className="ui-button ui-button-quiet ui-button-icon hidden self-center compact:flex"
+        className="ui-button ui-button-quiet ui-button-icon hidden size-8 compact:flex compact:pointer-coarse:size-touch"
       >
         <Search aria-hidden className="size-4" />
       </button>
@@ -69,35 +67,43 @@ export function Sidebar({ team, members, count, who, query }: SidebarProps) {
       />
       <nav
         aria-label={texts.tasks}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin] compact:hidden"
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto [scrollbar-width:thin] compact:w-full compact:items-center"
       >
         <AppLink
           href={boardPath(team.id)}
           aria-current={who === "" ? "page" : undefined}
+          aria-label={texts.allTasks}
+          data-hint=""
           className={ITEM}
         >
           <Layers aria-hidden className="size-4 shrink-0" />
-          {texts.allTasks}
-          <span className="ml-auto font-normal text-faint tabular-nums">
+          <span data-caption className="compact:hidden">
+            {texts.allTasks}
+          </span>
+          <span className="ml-auto font-normal text-faint tabular-nums compact:hidden">
             {count.all || ""}
           </span>
         </AppLink>
         <AppLink
           href={boardPath(team.id, { who: isMine ? undefined : MINE })}
           aria-current={isMine ? "page" : undefined}
+          aria-label={texts.myTasks}
           data-key="KeyM"
+          data-hint="M"
           className={ITEM}
         >
           <CircleUser aria-hidden className="size-4 shrink-0" />
-          {texts.myTasks}
-          <span className="ml-auto font-normal text-faint tabular-nums">
+          <span data-caption className="compact:hidden">
+            {texts.myTasks}
+          </span>
+          <span className="ml-auto font-normal text-faint tabular-nums compact:hidden">
             {count.mine || ""}
           </span>
         </AppLink>
-        <h2 className="mt-5 flex h-7 shrink-0 items-center px-2 text-xs font-normal tracking-normal text-faint">
+        <h2 className="mt-4 flex h-7 shrink-0 items-center px-2 text-xs font-normal tracking-normal text-faint compact:hidden">
           {texts.members}
         </h2>
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1 compact:hidden">
           {members.map((member) => (
             <AppLink
               key={member.userId}
@@ -117,19 +123,14 @@ export function Sidebar({ team, members, count, who, query }: SidebarProps) {
           ))}
         </div>
         {team.role === "owner" && (
-          <AppLink href={settingsPath(team.id)} className={ITEM}>
+          <AppLink
+            href={settingsPath(team.id)}
+            className={`${ITEM} compact:hidden`}
+          >
             <UserPlus aria-hidden className="size-4 shrink-0" />
             {texts.inviteMember}
           </AppLink>
         )}
-        <AppLink
-          href={settingsPath(team.id)}
-          aria-current={who === null ? "page" : undefined}
-          className={`mt-5 ${ITEM}`}
-        >
-          <Settings aria-hidden className="size-4 shrink-0" />
-          {texts.teamSettings}
-        </AppLink>
       </nav>
       <AccountButton isRow />
     </aside>

@@ -26,7 +26,7 @@ export function CopyButton({ value, label, copiedLabel }: CopyButtonProps) {
       }}
       onBlur={() => setIsCopied(false)}
       aria-label={text}
-      title={text}
+      data-hint=""
       className="ui-button ui-button-quiet ui-button-icon"
     >
       {isCopied ? (

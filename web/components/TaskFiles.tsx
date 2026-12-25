@@ -109,7 +109,7 @@ export function TaskFiles({ teamId, taskId, files }: TaskFilesProps) {
             disabled={isBusy}
             onClick={() => removal.remove(id, name)}
             aria-label={`${texts.remove}: ${name}`}
-            title={texts.remove}
+            data-hint=""
             className="ui-button ui-button-quiet ui-button-icon"
           >
             <X aria-hidden className="size-4" />

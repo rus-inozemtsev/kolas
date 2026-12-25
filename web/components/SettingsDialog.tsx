@@ -20,6 +20,7 @@ export function openSettings(): void {
   if (!document.querySelector("dialog[open]")) {
     const dialog = document.getElementById(SETTINGS_ID) as HTMLDialogElement;
     dialog.showModal();
+    dialog.focus();
   }
 }
 
@@ -39,8 +40,9 @@ export function SettingsDialog() {
   return (
     <dialog
       id={SETTINGS_ID}
+      tabIndex={-1}
       aria-label={texts.settings}
-      className="ui-dialog ui-dialog-wide"
+      className="ui-dialog ui-dialog-wide outline-none"
     >
       <h2 className="ui-dialog-title">{texts.settings}</h2>
       <div className="ui-settings">
@@ -58,8 +60,8 @@ export function SettingsDialog() {
         </section>
       </div>
       <form method="dialog" className="ui-dialog-buttons">
-        <button type="submit" className="ui-button ui-button-secondary">
-          {texts.close}
+        <button type="submit" className="ui-button ui-button-primary">
+          {texts.finish}
         </button>
       </form>
     </dialog>

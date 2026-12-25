@@ -23,17 +23,20 @@ export function AccountButton({ isRow = false }: AccountButtonProps) {
     <button
       type="button"
       popoverTarget={ACCOUNT_ID}
+      data-hint=""
       aria-label={`${texts.account}: ${name}`}
       className={
         isRow
-          ? "flex h-touch shrink-0 items-center gap-2.5 rounded-control px-2 text-left outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset compact:mt-auto compact:justify-center compact:px-0"
+          ? "flex h-touch shrink-0 items-center gap-2.5 rounded-control px-2 text-left outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset compact:mt-auto compact:size-8 compact:justify-center compact:rounded-full compact:px-0 compact:pointer-coarse:size-touch"
           : "flex shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 pointer-coarse:size-touch pointer-coarse:items-center pointer-coarse:justify-center"
       }
     >
       <Avatar name={name} isMe isLarge />
       {isRow && (
         <>
-          <span className="min-w-0 truncate compact:hidden">{name}</span>
+          <span data-caption className="min-w-0 truncate compact:hidden">
+            {name}
+          </span>
           <ChevronsUpDown
             aria-hidden
             className="ml-auto size-4 shrink-0 text-faint compact:hidden"

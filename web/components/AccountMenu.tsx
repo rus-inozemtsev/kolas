@@ -19,7 +19,7 @@ const ON_PHONE =
   "phone:top-[calc(env(safe-area-inset-top)+--spacing(14))] phone:right-[calc(env(safe-area-inset-right)+--spacing(3))]";
 
 /** Place and size of the menu that opens above the sidebar. */
-const IN_SIDEBAR = `phone:w-72 wide:bottom-[calc(env(safe-area-inset-bottom)+--spacing(15.5))] wide:left-[calc(env(safe-area-inset-left)+--spacing(2))] wide:w-60 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-var(--spacing)*18)] ${ON_PHONE}`;
+const IN_SIDEBAR = `phone:w-72 wide:bottom-[calc(env(safe-area-inset-bottom)+--spacing(15))] wide:left-[calc(env(safe-area-inset-left)+--spacing(2))] wide:w-56 wide:compact:bottom-[calc(env(safe-area-inset-bottom)+--spacing(3))] wide:compact:left-[calc(env(safe-area-inset-left)+--spacing(12))] wide:compact:pointer-coarse:left-[calc(env(safe-area-inset-left)+--spacing(13.5))] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-var(--spacing)*18)] ${ON_PHONE}`;
 
 /** Place and size of the menu on the screens without the sidebar. */
 const IN_HEADER = `w-72 wide:top-16 wide:right-3 wide:lg:right-2 wide:desktop:top-25 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-var(--spacing)*27)] ${ON_PHONE}`;
