@@ -160,7 +160,7 @@ function listDeleted(answer: ExchangeAnswer): Set<string> {
 /**
  * Creates the change that restores a record.
  *
- * - takes the row of the server and all changes of the record on this device
+ * - takes the row of the server and the changes of the record on this device
  * - returns null if the device has neither the row nor the creation
  */
 function createRestoration(
@@ -218,7 +218,9 @@ function restoreRecord(
   ) {
     return [];
   }
-  const restoration = createRestoration(row, changes);
+  const isValid = ({ id }: QueuedChange) =>
+    (errors.get(id) ?? NOT_FOUND) === NOT_FOUND;
+  const restoration = createRestoration(row, changes.filter(isValid));
   if (!restoration) {
     return [];
   }

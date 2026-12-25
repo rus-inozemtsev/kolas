@@ -11,7 +11,7 @@ import { LOCALES } from "@/lib/locales";
 import { DESKTOP_PATHS } from "@/lib/paths";
 import { isDesktop } from "@/lib/platform";
 import { useWorkspace } from "@/lib/use-workspace";
-import { endSession } from "@/lib/workspace";
+import { endSession, workspace } from "@/lib/workspace";
 
 /** Event of the window with which a button starts the sign-out. */
 const SIGN_OUT_EVENT = "kolas:sign-out";
@@ -27,6 +27,7 @@ export function requestSignOut(): void {
 /**
  * Window of the sign-out, which starts with a button or with the keys of the Mac app.
  *
+ * - saves the text that the user is typing
  * - asks the user if some changes have not been sent
  * - ends the session and erases the data on the device
  * - opens the home page, or the small window of the Mac app
@@ -56,12 +57,18 @@ export function SignOutDialog() {
     );
   };
 
-  const start = useEffectEvent(() => {
+  const start = useEffectEvent(async () => {
     if (isPending || dialog.current?.open) {
       return;
     }
     setError("");
-    if (queue.length > 0) {
+    setIsPending(true);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    await workspace().load();
+    if (workspace().getSnapshot().queue.length > 0) {
+      setIsPending(false);
       dialog.current?.showModal();
     } else {
       void signOut();
@@ -71,14 +78,14 @@ export function SignOutDialog() {
   const handleKeys = useEffectEvent((event: KeyboardEvent) => {
     if (isDesktop() && !event.repeat && chordOf(event) === SIGN_OUT_KEYS) {
       event.preventDefault();
-      start();
+      void start();
     }
   });
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    window.addEventListener(SIGN_OUT_EVENT, () => start(), { signal });
+    window.addEventListener(SIGN_OUT_EVENT, () => void start(), { signal });
     document.addEventListener("keydown", (event) => handleKeys(event), {
       signal,
     });

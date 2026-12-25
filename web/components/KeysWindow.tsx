@@ -3,8 +3,10 @@
  * @see https://lucide.dev/guide/packages/lucide-react
  */
 import { X } from "lucide-react";
-import { KEYS_ID } from "@/components/Sidebar";
 import type { AppMessages } from "@/lib/messages";
+
+/** Identifier of the window. */
+export const KEYS_ID = "keys";
 
 /** Keys that only the Mac app has. */
 const DESKTOP_KEYS = ["⌘ ,", "⇧ ⌘ L"];

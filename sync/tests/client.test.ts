@@ -59,6 +59,9 @@ const adapter: ServerAdapter<string> = {
     if (!scope || applied.has(change.id)) {
       return null;
     }
+    if (change.fields.title === "Wrong") {
+      return "invalid_change";
+    }
     const known = scope.rows.get(change.record);
     const isKnown =
       !known?.fields ||
@@ -508,6 +511,20 @@ test("restores a record again when it is deleted after a restoration", async () 
   a.client.update("s", "k", "1", { note: "y" });
   await a.client.exchange();
   expect(a.read()).toEqual([{ id: "1", title: "Two", note: "y" }]);
+});
+
+test("restores a record without the change that the server rejects", async () => {
+  const { a, b } = await connectTwo();
+  b.client.remove("s", "k", "1");
+  await b.client.exchange();
+  failure = "offline";
+  a.client.update("s", "k", "1", { title: "Wrong" });
+  await a.client.exchange();
+  failure = null;
+  a.client.update("s", "k", "1", { note: "y" });
+  await a.client.exchange();
+  expect(a.rejected).toEqual(["invalid_change"]);
+  expect(a.read()).toEqual([{ id: "1", title: "One", note: "y" }]);
 });
 
 test("a cancelled deletion returns the changed record", async () => {

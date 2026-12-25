@@ -1,15 +1,13 @@
 /**
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
  */
-"use client";
-
 import { ACCOUNT_ID } from "@/components/AccountButton";
 import { useApp } from "@/components/AppContext";
 import { InstallButton } from "@/components/InstallButton";
 import { Key } from "@/components/Key";
 import { LanguageChoice } from "@/components/LanguageChoice";
 import { openSettings, SettingsDialog } from "@/components/SettingsDialog";
-import { KEYS_ID } from "@/components/Sidebar";
+import { KEYS_ID } from "@/components/KeysWindow";
 import { SignOut } from "@/components/SignOut";
 import { SignOutDialog } from "@/components/SignOutDialog";
 import { DOWNLOAD_URL } from "@/lib/download";

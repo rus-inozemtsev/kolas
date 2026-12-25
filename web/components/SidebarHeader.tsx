@@ -5,8 +5,8 @@
 import { ChevronsUpDown, PanelLeft, Plus } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import { AppLink } from "@/components/AppLink";
-import { TEAMS_ID } from "@/components/Sidebar";
 import { TeamMark } from "@/components/TeamMark";
+import { TEAMS_ID } from "@/components/TeamMenu";
 import { boardPath, NEW_TASK_PARAM } from "@/lib/paths";
 import {
   SIDEBAR_BUTTON_ID,

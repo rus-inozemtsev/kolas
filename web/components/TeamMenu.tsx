@@ -5,10 +5,12 @@
 import { Plus, Settings } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import { AppLink } from "@/components/AppLink";
-import { TEAMS_ID } from "@/components/Sidebar";
 import { TeamList } from "@/components/TeamList";
 import { NEW_TEAM_PATH, settingsPath } from "@/lib/paths";
 import type { Team } from "@/lib/types";
+
+/** Identifier of the menu. */
+export const TEAMS_ID = "teams";
 
 /** Properties of the menu. */
 interface TeamMenuProps {

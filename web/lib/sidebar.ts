@@ -68,7 +68,8 @@ export function toggleSidebar(): void {
 
 /** Moves the focus to a field. Makes the sidebar wide if its narrow form hides the field. */
 export function focusField(field: HTMLElement): void {
-  if (!field.checkVisibility() && isSidebarCompact()) {
+  const button = document.getElementById(SIDEBAR_BUTTON_ID);
+  if (!field.checkVisibility() && button?.checkVisibility()) {
     setSidebarCompact(false);
   }
   field.focus();

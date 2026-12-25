@@ -1,3 +1,7 @@
+/**
+ * @see https://react.dev/reference/react-compiler/directives/use-no-memo
+ * @see https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled
+ */
 import { useApp } from "@/components/AppContext";
 import { SignOut } from "@/components/SignOut";
 import type { WorkspaceTexts } from "@/lib/messages";
@@ -27,6 +31,7 @@ const REASON_TEXTS = {
 
 /** Section of the settings that shows with what the tasks are synchronized. It is absent until the page has read the data on the device. */
 export function SyncDetails() {
+  "use no memo";
   const { locale, texts } = useApp();
   const { account, isLoaded, status, syncedAt } = useWorkspace();
   if (!isLoaded || !account) {
@@ -82,8 +87,12 @@ export function SyncDetails() {
         ) : (
           <button
             type="button"
-            disabled={status === "syncing"}
-            onClick={() => void workspace().exchange()}
+            aria-disabled={status === "syncing"}
+            onClick={() => {
+              if (status !== "syncing") {
+                void workspace().exchange();
+              }
+            }}
             className="ui-button ui-button-secondary"
           >
             {isFailed ? texts.retry : texts.syncNow}

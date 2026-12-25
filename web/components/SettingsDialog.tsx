@@ -1,5 +1,7 @@
 /**
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog#usage_notes
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
+ * @see https://react.dev/reference/react/useEffect
  */
 import { useEffect } from "react";
 import { useApp } from "@/components/AppContext";
@@ -10,7 +12,7 @@ import { DESKTOP_PATHS } from "@/lib/paths";
 /** Identifier of the window. */
 const SETTINGS_ID = "settings";
 
-/** Event of the window with which the menu of the Mac app opens the settings. */
+/** Event of the window with which the menu of the Mac app opens the settings. The app opens its own ones if nothing cancels the event. */
 const SETTINGS_EVENT = "kolas:settings";
 
 /** Opens the window with the settings unless another window covers the page. */
@@ -26,8 +28,12 @@ export function SettingsDialog() {
   const { texts } = useApp();
 
   useEffect(() => {
-    window.addEventListener(SETTINGS_EVENT, openSettings);
-    return () => window.removeEventListener(SETTINGS_EVENT, openSettings);
+    const listener = (event: Event) => {
+      event.preventDefault();
+      openSettings();
+    };
+    window.addEventListener(SETTINGS_EVENT, listener);
+    return () => window.removeEventListener(SETTINGS_EVENT, listener);
   }, []);
 
   return (

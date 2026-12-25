@@ -4,8 +4,8 @@
  */
 import { ChevronsUpDown } from "lucide-react";
 import { useApp } from "@/components/AppContext";
-import { TEAMS_ID } from "@/components/Sidebar";
 import { TeamMark } from "@/components/TeamMark";
+import { TEAMS_ID } from "@/components/TeamMenu";
 import type { Team } from "@/lib/types";
 
 /** Button that opens the menu of the teams where the sidebar is hidden. */

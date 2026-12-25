@@ -14,12 +14,6 @@ import { boardPath, MINE, settingsPath } from "@/lib/paths";
 import { focusField } from "@/lib/sidebar";
 import { memberName, type Team } from "@/lib/types";
 
-/** Identifier of the menu with the teams. */
-export const TEAMS_ID = "teams";
-
-/** Identifier of the window with the keys. */
-export const KEYS_ID = "keys";
-
 /** Identifier of the search field of the sidebar. */
 const SEARCH_ID = "sidebar-search";
 
