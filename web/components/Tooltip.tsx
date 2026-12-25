@@ -32,7 +32,7 @@ function hintOf(control: HTMLElement): Hint | null {
     return null;
   }
   return {
-    label: control.getAttribute("aria-label") ?? "",
+    label: control.getAttribute("aria-label") ?? caption?.textContent ?? "",
     keys: control.dataset.hint ?? "",
     box: control.getBoundingClientRect(),
     isInSidebar: control.closest("aside") !== null,

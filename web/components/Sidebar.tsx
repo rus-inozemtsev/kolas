@@ -72,12 +72,11 @@ export function Sidebar({ team, members, count, who, query }: SidebarProps) {
         <AppLink
           href={boardPath(team.id)}
           aria-current={who === "" ? "page" : undefined}
-          aria-label={texts.allTasks}
           data-hint=""
           className={ITEM}
         >
           <Layers aria-hidden className="size-4 shrink-0" />
-          <span data-caption className="compact:hidden">
+          <span data-caption className="compact:sr-only">
             {texts.allTasks}
           </span>
           <span className="ml-auto font-normal text-faint tabular-nums compact:hidden">
@@ -87,13 +86,12 @@ export function Sidebar({ team, members, count, who, query }: SidebarProps) {
         <AppLink
           href={boardPath(team.id, { who: isMine ? undefined : MINE })}
           aria-current={isMine ? "page" : undefined}
-          aria-label={texts.myTasks}
           data-key="KeyM"
           data-hint="M"
           className={ITEM}
         >
           <CircleUser aria-hidden className="size-4 shrink-0" />
-          <span data-caption className="compact:hidden">
+          <span data-caption className="compact:sr-only">
             {texts.myTasks}
           </span>
           <span className="ml-auto font-normal text-faint tabular-nums compact:hidden">

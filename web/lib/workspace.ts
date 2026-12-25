@@ -86,6 +86,7 @@ export function followWorkspace(): () => void {
  * Ends the session and erases the data on the device.
  *
  * - returns the code of the error and keeps the data if the session is not ended
+ * - returns the code of the error if the data cannot be erased
  */
 export async function endSession(): Promise<string | null> {
   try {
@@ -96,6 +97,10 @@ export async function endSession(): Promise<string | null> {
       return code;
     }
   }
-  await workspace().erase();
+  try {
+    await workspace().erase();
+  } catch {
+    return "internal";
+  }
   return null;
 }

@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useApp } from "@/components/AppContext";
 import { forgetTeam } from "@/lib/device-preferences";
 import { errorText } from "@/lib/error-text";
-import { chordOf } from "@/lib/keys";
+import { chordOf, FIELDS } from "@/lib/keys";
 import { LOCALES } from "@/lib/locales";
 import { DESKTOP_PATHS } from "@/lib/paths";
 import { isDesktop } from "@/lib/platform";
@@ -63,10 +63,13 @@ export function SignOutDialog() {
     }
     setError("");
     setIsPending(true);
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && focused.matches(FIELDS)) {
+      focused.blur();
     }
-    await workspace().load();
+    await workspace()
+      .load()
+      .catch(() => undefined);
     if (workspace().getSnapshot().queue.length > 0) {
       setIsPending(false);
       dialog.current?.showModal();
