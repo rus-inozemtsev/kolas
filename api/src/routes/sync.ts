@@ -5,14 +5,16 @@
  */
 import type { Static, TSchema } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
-import { and, asc, eq, gt, lt, lte } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, lt, lte } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { Elysia, t } from "elysia";
 import {
   type Change,
   CHANGE_TYPES,
+  CHANGED,
   MAX_CHANGES,
   NO_ACCESS,
+  NOT_FOUND,
   type Row,
 } from "plotno-sync/protocol";
 import { answerExchange, type ServerAdapter } from "plotno-sync/server";
@@ -21,6 +23,7 @@ import {
   createTask,
   deleteFiles,
   deleteTask,
+  isTask,
   newTaskSchema,
   taskChangeSchema,
   taskFields,
@@ -46,9 +49,6 @@ const MEMORY_PERIOD = 90 * 24 * 60 * 60 * 1000;
 /** Error code of a change that breaks the rules of its fields. */
 const INVALID = "invalid_change";
 
-/** Error code of a change of a record that does not exist. */
-const NOT_FOUND = "not_found";
-
 const uuidSchema = t.String({ format: "uuid" });
 
 const exchangeSchema = t.Object({
@@ -62,11 +62,22 @@ const exchangeSchema = t.Object({
       record: uuidSchema,
       fields: t.Record(t.String({ maxLength: 50 }), t.Unknown()),
       createdAt: t.Integer({ minimum: 0 }),
+      base: t.Optional(t.Integer({ minimum: 0 })),
+      after: t.Optional(t.Array(uuidSchema, { maxItems: MAX_CHANGES })),
     }),
     { maxItems: MAX_CHANGES },
   ),
   cursors: t.Record(uuidSchema, t.Integer({ minimum: 0 })),
 });
+
+/** Fields of a deleted task that a device returns. */
+const restoredTaskSchema = t.Composite([
+  newTaskSchema,
+  t.Object({
+    number: t.Integer({ minimum: 1 }),
+    createdAt: t.String({ maxLength: 40 }),
+  }),
+]);
 
 /** Result of a change: the code of the error and the files whose contents have to be deleted. */
 interface Outcome {
@@ -93,18 +104,111 @@ async function checkAssignee<T extends { assigneeId?: string | null }>(
     : { ...fields, assigneeId: undefined };
 }
 
+/** Condition that selects the deletion of a task. */
+function isDeletionOf(teamId: string, taskId: string) {
+  return and(
+    eq(deletions.teamId, teamId),
+    eq(deletions.kind, "task"),
+    eq(deletions.recordId, taskId),
+  );
+}
+
 /** Tells whether a task of a team was deleted. */
 async function isDeleted(
   tx: Transaction,
   teamId: string,
   taskId: string,
 ): Promise<boolean> {
-  const isRecord = and(
-    eq(deletions.teamId, teamId),
-    eq(deletions.kind, "task"),
-    eq(deletions.recordId, taskId),
+  return (await tx.$count(deletions, isDeletionOf(teamId, taskId))) > 0;
+}
+
+/** Returns the revision of a task, or null if the task does not exist. */
+async function readTaskRevision(
+  tx: Transaction,
+  { scope, record }: Change,
+): Promise<number | null> {
+  const [task] = await tx
+    .select({ revision: tasks.revision })
+    .from(tasks)
+    .where(isTask(scope, record));
+  return task?.revision ?? null;
+}
+
+/**
+ * Tells whether the device knew the current state of a task when the user made a change.
+ *
+ * - compares the revision of the task with the revision that the device had
+ * - otherwise looks for the revision among the earlier changes of the same device
+ */
+async function isKnownTo(
+  tx: Transaction,
+  { base, after }: Change,
+  revision: number | null,
+): Promise<boolean> {
+  if (revision === null) {
+    return true;
+  }
+  if (base === undefined) {
+    return false;
+  }
+  if (revision <= base) {
+    return true;
+  }
+  const isEarlier = and(
+    inArray(appliedChanges.id, after ?? []),
+    eq(appliedChanges.revision, revision),
   );
-  return (await tx.$count(deletions, isRecord)) > 0;
+  return (await tx.$count(appliedChanges, isEarlier)) > 0;
+}
+
+/** Returns the number of a deleted task if its team has used the number and no task has it now. */
+async function findFreeNumber(
+  tx: Transaction,
+  teamId: string,
+  number: number,
+): Promise<number | undefined> {
+  const isUsed = and(eq(teams.id, teamId), gte(teams.lastTaskNumber, number));
+  const isTaken = and(eq(tasks.teamId, teamId), eq(tasks.number, number));
+  const isFree =
+    (await tx.$count(teams, isUsed)) > 0 &&
+    (await tx.$count(tasks, isTaken)) === 0;
+  return isFree ? number : undefined;
+}
+
+/**
+ * Returns a deleted task with the fields that the device has.
+ *
+ * - does nothing if the task exists in this team
+ * - rejects a task that was not deleted in this team
+ * - keeps the number and the time of creation
+ * - removes the record of the deletion
+ */
+async function applyRestoration(
+  tx: Transaction,
+  userId: string,
+  { scope: teamId, record: id, fields }: Change,
+): Promise<Outcome> {
+  const task = parse(restoredTaskSchema, fields);
+  const createdAt = Date.parse(task?.createdAt ?? "");
+  if (!task || Number.isNaN(createdAt)) {
+    return { error: INVALID };
+  }
+  if ((await tx.$count(tasks, isTask(teamId, id))) > 0) {
+    return {};
+  }
+  if (!(await isDeleted(tx, teamId, id))) {
+    return { error: INVALID };
+  }
+  await tx.delete(deletions).where(isDeletionOf(teamId, id));
+  await createTask(tx, {
+    id,
+    teamId,
+    createdBy: userId,
+    createdAt: new Date(Math.min(createdAt, Date.now())),
+    number: await findFreeNumber(tx, teamId, task.number),
+    fields: await checkAssignee(tx, teamId, task),
+  });
+  return {};
 }
 
 /**
@@ -179,9 +283,41 @@ async function applyToRecord(
       return applyCreation(tx, userId, change);
     case "update":
       return applyUpdate(tx, teamId, record, change.fields);
+    case "restore":
+      return applyRestoration(tx, userId, change);
     case "delete":
       return { files: (await deleteTask(tx, teamId, record)) ?? [] };
   }
+}
+
+/**
+ * Applies a change once.
+ *
+ * - skips a change that was applied earlier
+ * - rejects a deletion of a task that has a change unknown to the device
+ * - applies the change and remembers it if it is accepted
+ */
+async function applyOnce(
+  tx: Transaction,
+  userId: string,
+  change: Change,
+): Promise<Outcome> {
+  if ((await tx.$count(appliedChanges, eq(appliedChanges.id, change.id))) > 0) {
+    return {};
+  }
+  const revision = await readTaskRevision(tx, change);
+  const isKnown = await isKnownTo(tx, change, revision);
+  if (change.type === "delete" && change.base !== undefined && !isKnown) {
+    return { error: CHANGED };
+  }
+  const outcome = await applyToRecord(tx, userId, change);
+  if (!outcome.error) {
+    await tx.insert(appliedChanges).values({
+      id: change.id,
+      revision: isKnown ? await readTaskRevision(tx, change) : null,
+    });
+  }
+  return outcome;
 }
 
 /**
@@ -189,8 +325,8 @@ async function applyToRecord(
  *
  * - locks the team, so that its changes go one after another
  * - checks that the user is still in the team
- * - skips a change that was applied earlier
- * - applies the change and deletes the contents of the deleted files
+ * - applies the change if it was not applied earlier
+ * - deletes the contents of the deleted files
  */
 async function apply(userId: string, change: Change): Promise<string | null> {
   const teamId = change.scope;
@@ -201,12 +337,7 @@ async function apply(userId: string, change: Change): Promise<string | null> {
     if (!isAvailable) {
       return { error: NO_ACCESS };
     }
-    const added = await tx
-      .insert(appliedChanges)
-      .values({ id: change.id })
-      .onConflictDoNothing()
-      .returning({ id: appliedChanges.id });
-    return added.length > 0 ? applyToRecord(tx, userId, change) : {};
+    return applyOnce(tx, userId, change);
   });
   const keys = outcome.files?.map((id) => fileKey(teamId, id)) ?? [];
   await deleteObjects(keys);

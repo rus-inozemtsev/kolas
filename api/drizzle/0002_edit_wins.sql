@@ -1,0 +1,1 @@
+ALTER TABLE "applied_changes" ADD COLUMN "revision" integer;

@@ -68,19 +68,29 @@ interface NewTask {
   /** Identifier and time that the device has set. */
   id?: string;
   createdAt?: Date;
+  /** Number that the task had before its deletion. */
+  number?: number;
 }
 
-/** Creates a task with the next number of its team. */
-export async function createTask(
+/** Takes the next number of the tasks of a team. */
+async function takeTaskNumber(
   tx: Transaction,
-  { teamId, createdBy, fields, id, createdAt }: NewTask,
-) {
-  const revision = await takeRevisions(tx, teamId);
+  teamId: string,
+): Promise<number> {
   const [{ number }] = await tx
     .update(teams)
     .set({ lastTaskNumber: sql`${teams.lastTaskNumber} + 1` })
     .where(eq(teams.id, teamId))
     .returning({ number: teams.lastTaskNumber });
+  return number;
+}
+
+/** Creates a task with the given number or with the next number of its team. */
+export async function createTask(
+  tx: Transaction,
+  { teamId, createdBy, fields, id, createdAt, number }: NewTask,
+) {
+  const revision = await takeRevisions(tx, teamId);
   const { title, description, status, assigneeId } = fields;
   const [task] = await tx
     .insert(tasks)
@@ -92,7 +102,7 @@ export async function createTask(
       status,
       assigneeId,
       teamId,
-      number,
+      number: number ?? (await takeTaskNumber(tx, teamId)),
       createdBy,
       revision,
     })

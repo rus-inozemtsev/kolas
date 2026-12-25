@@ -29,6 +29,7 @@ The board works from a copy on the device, on the website and in the Mac app. Th
 
 - A change is saved on the device at once and waits in a queue for the connection.
 - Two people can change different fields of a task, and both changes stay. In the same field the change that reached the server last wins.
+- If one person deletes a task and another one changes it without knowing about that, the task stays with the change. The files of the task do not come back if the deletion reached the server first.
 - The server checks the access for every change. If the user is no longer in a team, its changes are rejected, and its copy disappears from the device.
 - The copy belongs to one account. It is erased at the sign-out and when another user signs in.
 - An invitation, a new member and the contents of files need a connection.

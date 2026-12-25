@@ -3,6 +3,7 @@
  */
 import { createBrowserClient, followWindow } from "plotno-sync/browser";
 import type { Snapshot, SyncClient } from "plotno-sync/client";
+import { CHANGED } from "plotno-sync/protocol";
 import { ApiError, load, send } from "@/lib/api";
 import type { WorkspaceView } from "@/lib/board";
 import { DATABASE_NAME, EXCHANGE_PATH } from "@/lib/local-data";
@@ -22,7 +23,11 @@ export function workspace(): SyncClient<Account> {
   client ??= createBrowserClient<Account>({
     name: DATABASE_NAME,
     address: EXCHANGE_PATH,
-    onReject: () => window.dispatchEvent(new Event(REJECTION_EVENT)),
+    onReject: (rejected) => {
+      if (rejected.some(({ error }) => error !== CHANGED)) {
+        window.dispatchEvent(new Event(REJECTION_EVENT));
+      }
+    },
   });
   return client;
 }

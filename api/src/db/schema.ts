@@ -158,6 +158,11 @@ export const deletions = pgTable(
 /** Changes that the devices have sent, by which the service recognizes a repeated one. */
 export const appliedChanges = pgTable(
   "applied_changes",
-  { id: uuid("id").primaryKey(), createdAt },
+  {
+    id: uuid("id").primaryKey(),
+    /** Revision that the change gave to its record, or null if the device did not know the previous one. */
+    revision: integer("revision"),
+    createdAt,
+  },
   (table) => [index("applied_changes_created_at_idx").on(table.createdAt)],
 );
