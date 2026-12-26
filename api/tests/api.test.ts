@@ -8,12 +8,16 @@ import { migrate } from "drizzle-orm/bun-sql/migrator";
 import { decodeJwt, exportJWK, generateKeyPair, SignJWT } from "jose";
 
 const ORIGIN = "https://kolas.test";
-const ISSUER = "https://auth.test/api/auth";
+const ISSUER = "https://account.test/api/auth";
+const PREVIOUS_ISSUER = "https://auth.test/api/auth";
 
 const { publicKey, privateKey } = await generateKeyPair("EdDSA");
 
 /** Languages that the users chose. */
 const languages = new Map<string, string>();
+
+/** Users whose access tokens the auth API rejects. */
+const rejectedUsers = new Set<string>();
 
 /** Returns the user of a session. */
 const sessionUser = (request: Request) =>
@@ -50,7 +54,7 @@ const authServer = Bun.serve({
     },
     "/api/auth/oauth2/userinfo": (request) => {
       const user = tokenUser(request);
-      return user
+      return user && !rejectedUsers.has(user)
         ? Response.json({
             name: "Token User",
             email: "token@a.test",
@@ -72,7 +76,7 @@ const authServer = Bun.serve({
 });
 
 process.env.AUTH_API_URL = authServer.url.href;
-process.env.AUTH_ISSUER = ISSUER;
+process.env.AUTH_ISSUER = `${ISSUER}, ${PREVIOUS_ISSUER}`;
 process.env.PUBLIC_URL = ORIGIN;
 
 const { app } = await import("../src/app");
@@ -167,11 +171,11 @@ test("rejects requests without a user and changes from another origin", async ()
 });
 
 /** Signs an access token of the Mac app. */
-const sign = (audience: string, user = "tokenuser") =>
+const sign = (audience: string, user = "tokenuser", issuer = ISSUER) =>
   new SignJWT({ azp: "kolas-desktop" })
     .setProtectedHeader({ alg: "EdDSA", kid: "k", typ: "at+jwt" })
     .setSubject(user)
-    .setIssuer(ISSUER)
+    .setIssuer(issuer)
     .setAudience(audience)
     .setExpirationTime("5m")
     .sign(privateKey);
@@ -208,6 +212,39 @@ test("accepts only access tokens issued for this service", async () => {
     ).status;
   expect(await send(ORIGIN)).toBe(200);
   expect(await send("https://other.test")).toBe(401);
+});
+
+test("accepts access tokens of the listed issuers only", async () => {
+  const send = async (issuer: string) =>
+    (
+      await call("", "GET", "/teams", undefined, {
+        authorization: `Bearer ${await sign(ORIGIN, unique("t"), issuer)}`,
+      })
+    ).status;
+  expect(await send(ISSUER)).toBe(200);
+  expect(await send(PREVIOUS_ISSUER)).toBe(200);
+  expect(await send("https://other.test/api/auth")).toBe(401);
+  expect(await send(`${ISSUER}, ${PREVIOUS_ISSUER}`)).toBe(401);
+});
+
+test("asks the app for a new token if the auth API rejects the current one", async () => {
+  const owner = unique("o");
+  const user = unique("t");
+  const teamId = await createTeam(owner);
+  const { body: invite } = await call(owner, "POST", `/teams/${teamId}/invite`);
+  const headers = { authorization: `Bearer ${await sign(ORIGIN, user)}` };
+  const send = async (method: string, path: string, body?: unknown) =>
+    (await call("", method, path, body, headers)).status;
+
+  rejectedUsers.add(user);
+  expect(await send("GET", "/me")).toBe(401);
+  expect(await send("POST", "/teams", { name: "Team" })).toBe(401);
+  expect(await send("POST", `/invites/${invite.token}`)).toBe(401);
+  rejectedUsers.delete(user);
+  expect((await call("", "GET", "/teams", undefined, headers)).body).toEqual(
+    [],
+  );
+  expect(await send("POST", `/invites/${invite.token}`)).toBe(200);
 });
 
 test("hides everything in a team from other users", async () => {

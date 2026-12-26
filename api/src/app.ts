@@ -12,6 +12,7 @@ import { syncRoutes } from "./routes/sync";
 import { taskRoutes } from "./routes/tasks";
 import { teamRoutes } from "./routes/teams";
 import { MAX_FILE_SIZE } from "./storage";
+import { UnauthorizedError } from "./user";
 
 /** HTTP application of the service. */
 export const app = new Elysia({ serve: { maxRequestBodySize: MAX_FILE_SIZE } })
@@ -21,6 +22,9 @@ export const app = new Elysia({ serve: { maxRequestBodySize: MAX_FILE_SIZE } })
     }
     if (code === "NOT_FOUND") {
       return status(404, { error: "not_found" });
+    }
+    if (error instanceof UnauthorizedError) {
+      return status(401, { error: "unauthorized" });
     }
     console.error(error);
     return status(500, { error: "internal" });

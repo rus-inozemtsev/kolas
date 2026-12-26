@@ -29,6 +29,11 @@ export interface User {
   token?: string;
 }
 
+/** Error of a request whose access token the auth service rejected. */
+export class UnauthorizedError extends Error {
+  override name = "UnauthorizedError";
+}
+
 /** Public keys of the auth service. */
 const keys = createRemoteJWKSet(new URL("/api/auth/jwks", env.authApiUrl));
 
@@ -42,7 +47,7 @@ const keys = createRemoteJWKSet(new URL("/api/auth/jwks", env.authApiUrl));
 async function verifyToken(token: string): Promise<string | null> {
   try {
     const { payload } = await jwtVerify(token, keys, {
-      issuer: env.authIssuer,
+      issuer: env.authIssuers,
       audience: env.publicUrl,
       typ: "at+jwt",
       requiredClaims: ["sub", "exp", "azp"],
@@ -76,7 +81,8 @@ async function findTokenUser(token: string): Promise<User | null> {
  *
  * - returns the user of a session cookie unchanged
  * - requests the data of the user of an access token from the auth API
- * - leaves them empty if the token does not permit to read them
+ * - throws UnauthorizedError if the auth API rejects the token
+ * - leaves the data empty if the token does not permit to read it
  */
 export async function loadProfile(user: User): Promise<User> {
   if (!user.token) {
@@ -86,6 +92,9 @@ export async function loadProfile(user: User): Promise<User> {
     new URL("/api/auth/oauth2/userinfo", env.authApiUrl),
     { headers: { authorization: `Bearer ${user.token}` } },
   );
+  if (response.status === 401) {
+    throw new UnauthorizedError("Auth API rejected the access token");
+  }
   if (response.status >= 500) {
     throw new Error(`Auth API answered with status ${response.status}`);
   }
