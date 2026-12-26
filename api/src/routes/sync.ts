@@ -3,7 +3,7 @@
  * @see https://github.com/sinclairzx81/typebox#values
  * @see https://orm.drizzle.team/docs/transactions
  */
-import type { Static, TSchema } from "@sinclair/typebox";
+import { CloneType, type Static, type TSchema } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { and, asc, eq, gt, gte, inArray, lt, lte } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
@@ -69,6 +69,12 @@ const exchangeSchema = t.Object({
   ),
   cursors: t.Record(uuidSchema, t.Integer({ minimum: 0 })),
 });
+
+/** Fields of a task that a device creates. */
+const createdTaskSchema = CloneType(newTaskSchema);
+
+/** Fields of a task that a device changes. */
+const changedTaskSchema = CloneType(taskChangeSchema);
 
 /** Fields of a deleted task that a device returns. */
 const restoredTaskSchema = t.Composite([
@@ -226,7 +232,7 @@ async function applyCreation(
   userId: string,
   { scope: teamId, record: id, fields, createdAt }: Change,
 ): Promise<Outcome> {
-  const task = parse(newTaskSchema, fields);
+  const task = parse(createdTaskSchema, fields);
   if (!task) {
     return { error: INVALID };
   }
@@ -259,7 +265,7 @@ async function applyUpdate(
   record: string,
   fields: unknown,
 ): Promise<Outcome> {
-  const change = parse(taskChangeSchema, fields);
+  const change = parse(changedTaskSchema, fields);
   if (!change) {
     return { error: INVALID };
   }

@@ -777,3 +777,29 @@ test("restores a task without a number and with a wrong time", async () => {
   );
   expect(task).toMatchObject({ title: "Back", number: 2 });
 });
+
+test("accepts extra fields in the exchange after a request to the tasks", async () => {
+  const user = unique("w");
+  const scope = await createTeam(user);
+  const { id } = await createTask(user, scope);
+  await call(user, "PATCH", `/teams/${scope}/tasks/${id}`, { status: "doing" });
+  const createdAt = new Date().toISOString();
+  const changes = [
+    { type: "create", record: crypto.randomUUID(), title: "New" },
+    { type: "update", record: id, title: "Changed" },
+  ].map(({ type, record, title }) => ({
+    id: crypto.randomUUID(),
+    type,
+    scope,
+    kind: "task",
+    record,
+    fields: { title, createdAt },
+    createdAt: Date.now(),
+  }));
+  const { body } = await call(user, "POST", "/sync", {
+    account: user,
+    changes,
+    cursors: {},
+  });
+  expect(body.rejected).toEqual([]);
+});
