@@ -6,12 +6,13 @@
  */
 import { Elysia, t } from "elysia";
 import { env } from "../env";
-import { loadProfile, userPlugin } from "../user";
+import { loadProfile, UnauthorizedError, userPlugin } from "../user";
 
 /**
  * Sends a change of the account to the auth API.
  *
  * - passes the cookies or the access token of the user on
+ * - throws UnauthorizedError if the API rejects the access token
  * - throws an error if the API rejects the change
  * - returns an empty answer with the new cookies
  */
@@ -32,6 +33,9 @@ async function forward(
     },
     body: JSON.stringify(body),
   });
+  if (token && response.status === 401) {
+    throw new UnauthorizedError("Auth API rejected the access token");
+  }
   if (!response.ok) {
     throw new Error(`Auth API answered with status ${response.status}`);
   }

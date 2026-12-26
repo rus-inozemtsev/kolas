@@ -64,7 +64,11 @@ const authServer = Bun.serve({
     },
     "/api/auth/oauth2/language": async (request) => {
       const { language } = await request.json();
-      languages.set(tokenUser(request) ?? "", language);
+      const user = tokenUser(request);
+      if (!user || rejectedUsers.has(user)) {
+        return new Response(null, { status: 401 });
+      }
+      languages.set(user, language);
       return Response.json({ language });
     },
     "/api/auth/update-user": async (request) => {
@@ -238,6 +242,7 @@ test("asks the app for a new token if the auth API rejects the current one", asy
 
   rejectedUsers.add(user);
   expect(await send("GET", "/me")).toBe(401);
+  expect(await send("PATCH", "/me", { language: "be" })).toBe(401);
   expect(await send("POST", "/teams", { name: "Team" })).toBe(401);
   expect(await send("POST", `/invites/${invite.token}`)).toBe(401);
   rejectedUsers.delete(user);
