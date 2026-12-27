@@ -1,6 +1,9 @@
 /** Address of the working part. */
 export const APP_PATH = "/app";
 
+/** Path of the description of the installed app. */
+export const MANIFEST_PATH = "/manifest.webmanifest";
+
 /**
  * Addresses that the Mac app replaces with its own actions.
  * The website has no pages at them and shows the links only in the app.

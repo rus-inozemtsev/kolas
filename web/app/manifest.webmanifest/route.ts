@@ -1,5 +1,6 @@
 /**
- * @see https://nextjs.org/docs/app/api-reference/file-conventions/metadata/manifest
+ * @see https://nextjs.org/docs/app/api-reference/file-conventions/route#caching
+ * @see https://nextjs.org/docs/app/api-reference/file-conventions/metadata/manifest#manifest-object
  * @see https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest
  */
 import type { MetadataRoute } from "next";
@@ -13,6 +14,8 @@ import { messages } from "@/lib/messages";
 import { APP_PATH, NEW_TASK_PATH } from "@/lib/paths";
 import { APP_COLORS } from "@/lib/theme-color";
 
+export const dynamic = "force-static";
+
 /** Describes an image with its size. */
 function describeImage(image: { src: string; width: number; height: number }) {
   return {
@@ -23,7 +26,7 @@ function describeImage(image: { src: string; width: number; height: number }) {
 }
 
 /** Describes the installed app: its name, colors, icons, screenshots and main action. */
-export default function manifest(): MetadataRoute.Manifest {
+function manifest(): MetadataRoute.Manifest {
   const { description, app } = messages.en;
   return {
     id: APP_PATH,
@@ -49,4 +52,14 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [{ name: app.newTask, url: NEW_TASK_PATH }],
   };
+}
+
+/** Returns the description of the installed app. */
+export function GET(): Response {
+  return Response.json(manifest(), {
+    headers: {
+      "cache-control": "public, max-age=0, must-revalidate",
+      "content-type": "application/manifest+json",
+    },
+  });
 }
