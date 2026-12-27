@@ -19,26 +19,26 @@ interface SiteHeaderProps {
  * Header of the pages of the website.
  *
  * - shows the name, the documentation and the languages in one row
- * - moves the documentation and the languages to the second row on a small screen
+ * - moves the documentation to the second row on a small screen
  */
 export function SiteHeader({ locale, paths }: SiteHeaderProps) {
   const texts = messages[locale];
   return (
-    <header className="flex flex-wrap items-center justify-between gap-y-4 md:h-10 md:flex-nowrap">
-      <Brand locale={locale} />
-      <div className="flex w-full items-center justify-between md:ml-8 md:w-auto md:flex-1">
-        <a
-          href={DOCS_URLS[locale]}
-          className={`text-base underline-offset-4 hover:underline ${TOUCH_AREA}`}
-        >
-          {texts.docs.toLowerCase()}
-        </a>
-        <LanguageSwitcher
-          current={locale}
-          label={texts.languages}
-          paths={paths}
-        />
-      </div>
+    <header className="grid grid-cols-[1fr_auto] items-center gap-y-4 md:flex">
+      <span className="inline-flex h-10 items-center pointer-coarse:h-touch">
+        <Brand locale={locale} />
+      </span>
+      <a
+        href={DOCS_URLS[locale]}
+        className={`justify-self-start text-base underline-offset-4 hover:underline max-md:order-last md:mr-auto md:ml-8 ${TOUCH_AREA}`}
+      >
+        {texts.docs.toLowerCase()}
+      </a>
+      <LanguageSwitcher
+        current={locale}
+        label={texts.languages}
+        paths={paths}
+      />
     </header>
   );
 }
