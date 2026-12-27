@@ -1,5 +1,7 @@
 # Kolas
 
+**Status: alpha.**
+
 Task manager for several teams with files, available at <https://kolas.plotno.by>. The Mac app that shows the same board in its own window and writes a task down with a shortcut is in [kolas-desktop](https://github.com/rus-inozemtsev/kolas-desktop).
 
 ## Services
