@@ -153,7 +153,7 @@ export interface Messages {
   docs: string;
   /** Link to the page about the product. */
   about: string;
-  /** Button that opens the working part on a small screen. */
+  /** Button that opens the settings of the Mac app. */
   open: string;
   /** Page for an address that does not exist. */
   missing: { title: string; text: string; home: string };
