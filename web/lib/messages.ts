@@ -155,8 +155,6 @@ export interface Messages {
   about: string;
   /** Button that opens the working part on a small screen. */
   open: string;
-  /** Button that opens the working part. */
-  openInBrowser: string;
   /** Page for an address that does not exist. */
   missing: { title: string; text: string; home: string };
   cookies: { title: string; text: string; more: string; close: string };
@@ -226,7 +224,6 @@ export const messages: Record<Locale, Messages> = {
     docs: "Дакументацыя",
     about: "Пра Kolas",
     open: "Адкрыць",
-    openInBrowser: "Адкрыць у браўзеры",
     missing: {
       title: "Старонка не знойдзена",
       text: "Магчыма, у адрасе памылка або старонку выдалілі.",
@@ -443,7 +440,6 @@ export const messages: Record<Locale, Messages> = {
     docs: "Документация",
     about: "О Kolas",
     open: "Открыть",
-    openInBrowser: "Открыть в браузере",
     missing: {
       title: "Страница не найдена",
       text: "Возможно, в адресе ошибка или страницу удалили.",
@@ -659,7 +655,6 @@ export const messages: Record<Locale, Messages> = {
     docs: "Docs",
     about: "About Kolas",
     open: "Open",
-    openInBrowser: "Open in the browser",
     missing: {
       title: "Page not found",
       text: "The address may be wrong, or the page was removed.",

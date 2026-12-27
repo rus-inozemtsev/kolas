@@ -1,26 +1,26 @@
 /**
  * @see https://tailwindcss.com/docs/responsive-design
  */
+import { ComingSoon } from "@/components/ComingSoon";
 import { DemoBoard } from "@/components/DemoBoard";
 import { Field } from "@/components/Field";
 import { Footer } from "@/components/Footer";
 import { Illustration } from "@/components/Illustration";
 import { SiteHeader } from "@/components/SiteHeader";
-import { DOWNLOAD_URL } from "@/lib/download";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 
 /** Number of the advantages that all products share. They come first. */
 const COMMON_COUNT = 4;
 
-/** Page about the product. The button that downloads the Mac app is hidden on a small screen. */
+/** Page about the product. It names the future release in place of the main button. */
 export function Landing({ locale }: { locale: Locale }) {
   const texts = messages[locale];
   const [main, ...others] = texts.features.slice(COMMON_COUNT);
   return (
     <div className="overflow-x-clip">
       <div className="mx-auto flex min-h-svh w-full max-w-page flex-col px-gutter py-6">
-        <SiteHeader locale={locale} paths={LOCALES} isMain />
+        <SiteHeader locale={locale} paths={LOCALES} />
         <main className="flex flex-1 flex-col justify-center gap-16 py-16">
           <section className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
             <div className="flex flex-col items-start gap-4">
@@ -28,12 +28,7 @@ export function Landing({ locale }: { locale: Locale }) {
                 {texts.headline}
               </h1>
               <p className="max-w-xl text-xl">{texts.lead}</p>
-              <a
-                href={DOWNLOAD_URL}
-                className="ui-button ui-button-brand ui-page-size mt-4 hidden md:inline-flex"
-              >
-                {texts.download}
-              </a>
+              <ComingSoon className="mt-4" />
             </div>
             <Field
               label={texts.picture}
