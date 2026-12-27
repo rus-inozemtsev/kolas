@@ -175,7 +175,7 @@ export const messages: Record<Locale, Messages> = {
     picture: "Вышыўка: парастак, малады колас і спелы колас",
     demo: {
       title: "Прыклад дошкі",
-      hint: "Паспрабуйце: перацягніце задачу або перасуньце яе клавішамі ⇧← і ⇧→.",
+      hint: "Паспрабуйце: перацягніце задачу або націсніце на яе, а потым перасоўвайце яе клавішамі ⇧← і ⇧→.",
       touchHint:
         "Паспрабуйце: націсніце на задачу, і яна пяройдзе ў наступную калонку.",
     },
@@ -193,7 +193,7 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "light",
         title: "Мала важыць",
-        text: "Праграма для Mac займае 10 МБ на дыску, а спампаваць трэба толькі 4,7 МБ.",
+        text: "Праграма для Mac займае 10 МБ на дыску, а спампаваць трэба каля 5 МБ.",
       },
       {
         illustration: "fast",
@@ -392,7 +392,7 @@ export const messages: Record<Locale, Messages> = {
     picture: "Вышивка: росток, молодой колос и спелый колос",
     demo: {
       title: "Пример доски",
-      hint: "Попробуйте: перетащите задачу или сдвиньте её клавишами ⇧← и ⇧→.",
+      hint: "Попробуйте: перетащите задачу или нажмите на неё, а потом двигайте её клавишами ⇧← и ⇧→.",
       touchHint:
         "Попробуйте: нажмите на задачу, и она перейдёт в следующую колонку.",
     },
@@ -410,7 +410,7 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "light",
         title: "Мало весит",
-        text: "Приложение для Mac занимает 10 МБ на диске, а скачать нужно всего 4,7 МБ.",
+        text: "Приложение для Mac занимает 10 МБ на диске, а скачать нужно около 5 МБ.",
       },
       {
         illustration: "fast",
@@ -609,7 +609,7 @@ export const messages: Record<Locale, Messages> = {
     picture: "Cross-stitch: a sprout, a young ear and a ripe ear of grain",
     demo: {
       title: "Example of a board",
-      hint: "Try it: drag a task, or move it with ⇧← and ⇧→.",
+      hint: "Try it: drag a task or click it, then move it with ⇧← and ⇧→.",
       touchHint: "Try it: tap a task and it moves to the next column.",
     },
     features: [
@@ -626,7 +626,7 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "light",
         title: "Lightweight",
-        text: "The Mac app takes 10 MB on the disk, and the download is only 4.7 MB.",
+        text: "The Mac app takes 10 MB on the disk, and the download is about 5 MB.",
       },
       {
         illustration: "fast",
