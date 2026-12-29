@@ -109,18 +109,18 @@ export function SignOutDialog() {
       <div className="ui-dialog-buttons">
         <button
           type="button"
+          onClick={() => dialog.current?.close()}
+          className="ui-button ui-button-secondary"
+        >
+          {texts.cancel}
+        </button>
+        <button
+          type="button"
           disabled={isPending}
           onClick={() => void signOut()}
           className="ui-button ui-button-danger"
         >
           {texts.signOut}
-        </button>
-        <button
-          type="button"
-          onClick={() => dialog.current?.close()}
-          className="ui-button ui-button-secondary"
-        >
-          {texts.cancel}
         </button>
       </div>
     </dialog>

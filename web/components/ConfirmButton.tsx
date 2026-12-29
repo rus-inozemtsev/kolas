@@ -62,18 +62,18 @@ export function ConfirmButton({
         <div className="ui-dialog-buttons">
           <button
             type="button"
+            onClick={() => dialog.current?.close()}
+            className="ui-button ui-button-secondary"
+          >
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
             disabled={isPending}
             onClick={run}
             className="ui-button ui-button-danger"
           >
             {confirmLabel}
-          </button>
-          <button
-            type="button"
-            onClick={() => dialog.current?.close()}
-            className="ui-button ui-button-secondary"
-          >
-            {cancelLabel}
           </button>
         </div>
       </dialog>
