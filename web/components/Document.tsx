@@ -4,6 +4,7 @@
  */
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { Analytics } from "@/components/Analytics";
 import { CookieNotice } from "@/components/CookieNotice";
 import { Tooltip } from "@/components/Tooltip";
 import type { Locale } from "@/lib/locales";
@@ -83,7 +84,12 @@ export function Document({
       <body>
         {children}
         {theme && <Tooltip />}
-        {!desktopSite && <CookieNotice locale={locale} />}
+        {!desktopSite && (
+          <>
+            <CookieNotice locale={locale} />
+            <Analytics />
+          </>
+        )}
       </body>
     </html>
   );

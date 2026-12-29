@@ -7,6 +7,7 @@
  * @see https://nextjs.org/docs/app/api-reference/config/next-config-js/pageExtensions
  * @see https://nextjs.org/docs/app/guides/mdx
  * @see https://nextjs.org/docs/app/api-reference/config/next-config-js/redirects
+ * @see https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites
  */
 import { join } from "node:path";
 import createMDX from "@next/mdx";
@@ -30,6 +31,12 @@ const common: NextConfig = {
 const website: NextConfig = {
   ...common,
   output: "standalone",
+  rewrites: async () => [
+    {
+      source: "/stats/:path(script.js|api/send)",
+      destination: "http://umami-web:3000/:path",
+    },
+  ],
   redirects: async () => [
     { source: "/en", destination: "/", permanent: true },
     { source: "/en/:path*", destination: "/:path*", permanent: true },
